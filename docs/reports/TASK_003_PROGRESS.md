@@ -14,30 +14,100 @@ Branch `feat/amr-intelligence-v2`, branched from `chore/security-reliability`. W
 - **Tests updated on purpose** in `web/tests/data-integrity.test.mjs`: the dossier order changed, model versions are now shown on the medicine and methodology pages (model transparency), and `/methods` became `/methodology`. Infrastructure and credential terms are still forbidden everywhere.
 - After screenshots in `docs/reports/visual/after/` (partial).
 
-## Not done (resume here)
+## Remaining work, checked against the original Task 003 brief
 
-Everything below is still to do. Items marked **needs review** must not be done by engineering alone.
+Status key: **Done**, **Partial** (built but incomplete), **Open** (not started), **Review** (must not be done by engineering alone). Section numbers are those of the brief.
 
-**Pages and design**
-1. **Quiet the methodology page.** The owner said both new pages are too busy. `/future` has the calm version (`PageSection`, quiet tiles). `/methodology` still has the denser layout (side-column `Block`, `Phase` and `Step` circles, many cards). Rewrite it with `PageSection`, about six groups, and keep the SVG training figures from the old `/methods` page.
-2. Restyle the **homepage, overview, dashboard, medicine search, footer, loading, empty and error states** (spec section 9). Only the medicine page, `/methodology` and `/future` have been reworked. Add a loading skeleton and an error view for the medicine dossier.
-3. Fix the **`/dashboard` overflow at 820px** (pre-existing).
-4. `/future` polish: conceptual ecosystem architecture diagram (SVG), the Studio transition strip (prototype to website to software to cloud to institution), the "Beyond CPU" architecture diagram, restrained section transitions, an interactive roadmap. All labelled planned or Future Product Concept, no fake numbers.
-5. Verify visually at 1440, 820 and 400, keyboard and screen-reader pass, reduced-motion, contrast, image optimisation, bundle impact, layout stability (spec section 15). Capture the remaining after-screenshots.
+### Sections 2 to 4: audit and model quality
+| Brief item | Status | What is left |
+| --- | --- | --- |
+| Inspect repo, docs, PRDs, DB, tests, deck | Done | The deck slides are images; only its speaker notes were readable. Re-read the slides visually if the original vision needs quoting. |
+| Before screenshots | Done | 18 images in `docs/reports/visual/before/`. |
+| Model audit (versions, provenance, features, labels, metrics, split, leakage, overlap, imbalance, calibration, reproducibility, artifacts, resistance coverage) | Done | `docs/reports/MODEL_QUALITY_AUDIT.md`. A bit-identical retrain check was not run (not authorised). |
+| Percentages: probability or model score | Done | Model score. Site wording changed. |
+| Four model cards | Done | `docs/models/`. Link them from `/methodology` (they are in the repo, not yet served by the site). |
+| **Model tuning, calibration, retraining, promotion** | **Review** | Not authorised in Task 003. Needs the PRD-007 gates: a calibration study on held-out data, hyperparameter review, an external validation set, resistance-phenotype evaluation, per-prediction uncertainty, a validated explanation method, an independent reviewer, and owner approval. |
 
-**Model quality (needs review)**
-6. **Model tuning, calibration and any retraining are not done and were not authorised in Task 003.** The audit found the four random forests are uncalibrated (ECE 0.058 to 0.183). Candidate work, to be scoped under PRD-007 and approved by an independent scientific reviewer before anything runs: a calibration study (isotonic or Platt) on held-out data, hyperparameter review, an external validation set, resistance-phenotype evaluation, per-prediction uncertainty, and a validated explanation method. Until then the site says "model score".
-7. Re-run the artifact integrity and reproducibility check (checksums, library versions, a known-answer test) when anyone touches the environment.
+### Sections 5 and 6: interpretation layer and three levels
+| Item | Status | What is left |
+| --- | --- | --- |
+| Deterministic ten-answer layer with tests | Done | |
+| Source links on every answer | Partial | Medical background cites sources; the ten answers name their record but do not link each one. Add per-answer provenance. |
+| Level 1 plain language, Level 3 technical | Done | |
+| Level 2 medical interpretation | Partial | Approved use, ATC group, FDA class and registered studies are shown. Drug-class pharmacology from authoritative references and published evidence are not stored, so they are shown as unavailable. Decide whether to ingest such references. |
+| Links from a score to model card and methodology | Partial | Methodology link exists; model-card pages are not served. |
 
-**Data contracts**
-8. If explanation metadata is ever added: typed contract, authoritative source, validation rules, model-version match. No schema change or production migration was made.
+### Section 7: medicine dossier A to I
+| Section | Status | What is left |
+| --- | --- | --- |
+| A header | Partial | Has classification, role, structure, facts, score date. Missing an explicit "data coverage" line and a true "last verified data update" (only the model score date is shown). |
+| B summary | Done | |
+| C prediction cards | Partial | Has organism, score, version, training status, threshold, explanation availability. Add a visible "methodology" link per card and a per-card limitation line. |
+| D understanding | Done | |
+| E medical background | Done | |
+| F experimental | Done | Raw rows are in an expandable panel. |
+| G structural | Done | |
+| H clinical | Partial | Search, condition and status filters and pagination exist. "Published results", "established outcomes" and "directly relevant evidence" are not captured by the database, so they are stated as unavailable; the design for them is open. |
+| I limitations | Done | |
+| Loading and error states for the dossier | Open | Add `loading.tsx` skeleton and an error view. |
+| Regression tests for the dossier components | Partial | Logic is tested; rendered component and responsive behaviour are not. |
 
-**Docs and verification**
-9. Final numbers into `WEBSITE_REDESIGN_REPORT.md` and `EXPLAINABILITY_IMPLEMENTATION_REPORT.md`; add the new routes and components to `docs/architecture/CODEBASE_MAP.md`.
-10. Regression tests still missing: responsive component behaviour, loading and error states of the dossier.
-11. Last `npm run test:data` run (after the intentional test edits): 84 of 87 passed. The 3 failures are dashboard count checks ("the activity ranges partition each list", "MRSA: all candidates = documented candidates + additional ones", "the dashboard counts the approved library, not every molecule"). They were not investigated; they did not appear in the earlier run, so check whether live data moved or whether the dashboard changed before assuming a regression. `npm run build` locally and the Python suite were not run. A Vercel preview build of the branch did succeed.
-12. Docking run FUL-20261003 (below) is untouched. Restarting a worker needs the owner's approval.
-13. Deployment: the branch was merged into `master` and pushed at the owner's request. The production deployment follows from Vercel's Git integration; its result was not checked here.
+### Sections 8 to 10: design system and whole-site refinement
+| Item | Status | What is left |
+| --- | --- | --- |
+| Eight evidence classes, reusable components | Done | |
+| Centralised design tokens | Partial | Tokens exist in `globals.css`; the new tile and glass styles should be moved into named tokens. |
+| Homepage, overview, dashboard, medicine search, footer | **Open** | Audited, not restyled. Only the header and footer links changed. |
+| Loading, empty and error states across the site | Open | |
+| `/dashboard` overflow at 820px | Open | Pre-existing. |
+| Premium visual direction, quiet cards | Partial | Quiet tiles are on `/future` and shared styles; apply Apple-style restraint across all pages. |
+
+### Sections 11 to 14: methodology and Future Vision
+| Item | Status | What is left |
+| --- | --- | --- |
+| `/methodology` content (scope, sources, workflow, registry, validation, interpretation, evidence kinds, limits, versions) | Done | |
+| Make `/methodology` calm and premium | **Open** | Owner feedback: too busy. Rewrite with `PageSection`, about six groups, keep the SVG training figures. |
+| Serve model cards and technical docs from the site | Open | |
+| `/future` ten sections and 13A, 13B content | Partial | All content is present in condensed form. Not yet standalone: seven product divisions are shown, but 13A items 3 to 6 (enterprise, cloud, integration, commercial lists) are condensed into a few tiles; restore the full lists in an expandable "full list" if wanted. |
+| 13A item 7 visual transition (prototype, website, software, cloud, institution) | Partial | The roadmap rail shows it; an ecosystem architecture diagram is missing. |
+| 13B "Beyond CPU" architecture diagram | Open | Currently tiles only. Draw a conceptual SVG (CPU today, GPU-capable later, cloud, validation gates). No benchmarks. |
+| Cinematic but restrained transitions, interactive roadmap | Open | |
+| Mobile presentation of `/future` | Partial | Checked at 400px once; recheck after the redesign. |
+
+### Section 15: performance and accessibility
+All **Open** as verification: server and client boundaries (the page is server-rendered; `GlassNav` is the only new client component), image optimisation, JS bundle impact, layout stability, keyboard and screen-reader pass, contrast, reduced motion in a browser, loading performance.
+
+### Section 16: data contracts
+Done for what exists. If explanation metadata is ever added it needs a typed contract, authoritative source, validation rules and model-version match. No schema change or production migration was made.
+
+### Sections 17 and 13B: documentation
+| Item | Status |
+| --- | --- |
+| PRD-007 to PRD-011, cross-references, roadmap, PRD-003 update | Done |
+| Technology assessment requirements for alternative docking engines (in PRD-011) | Done; the assessment itself (candidate engines, evidence) is **Open** and future work |
+| Update README | Done |
+| `docs/architecture/CODEBASE_MAP.md` entries for the new routes and components | Open |
+| Final numbers in the three reports | Open |
+
+### Section 19: testing and verification
+| Item | Status |
+| --- | --- |
+| Regression tests: interpretation, training labels, missing explanation, missing evidence, model-version consistency, antimicrobial classification, study interpretation, future versus implemented | Done (39 unit tests in `interpretation.test.mjs`) |
+| Regression tests: responsive component behaviour, loading and error states | Open |
+| TypeScript, ESLint | Done on source (clean) |
+| `npm run test:data` | Partial: last run 84 of 87; 3 dashboard-count failures not investigated |
+| `npm run test:science` | Done (11 of 11 at last run) |
+| Next.js production build locally | Open (a Vercel preview build did succeed) |
+| Python suite | Open |
+| Database connectivity | Done (pages render against it) |
+| After screenshots at 1440, 820, 400 for all major pages | Partial |
+
+### Sections 21 and 22: boundaries and deliverables
+- The brief said not to push or deploy. The owner later approved pushing, merging to `master` and deploying; that approval is recorded here. Nothing else outside the brief was changed: no production data, no model, no queue, no docking.
+- Deliverables: reports exist but need final numbers; after screenshots incomplete.
+
+### Docking run
+FUL-20261003 is untouched. Restarting a worker needs the owner's approval.
 
 ## Audit findings so far (read from `data/amr.sqlite`, read-only)
 
