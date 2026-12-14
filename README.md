@@ -8,10 +8,22 @@ docks prioritised candidates with AutoDock Vina, attaches retrospective clinical
 context, and publishes everything on a Next.js website backed by Supabase.
 
 > **Scientific boundary.** Everything this system produces is a *computational
-> prediction*. Model probabilities and docking scores are hypotheses for
+> prediction*. Model scores and docking scores are hypotheses for
 > experimental validation. They are **not** evidence of clinical efficacy or
 > safety, and nothing here should be read as a claim that a drug treats or cures
 > any disease.
+>
+> The four random-forest models are **not probability-calibrated**
+> (expected calibration error 0.058 to 0.183 from the stored bins), so a
+> percentage on the website is a *model score*, not the chance that a compound
+> is active. Validation is internal only. See
+> [docs/reports/MODEL_QUALITY_AUDIT.md](docs/reports/MODEL_QUALITY_AUDIT.md).
+
+**Status (2026-12-14):** the website, the four models and CPU docking exist.
+Task 003 (explainable evidence platform) is part-way done and paused; see
+[docs/reports/TASK_003_PROGRESS.md](docs/reports/TASK_003_PROGRESS.md) for what is
+built and what is left. Standalone software, cloud services, GPU docking and
+institutional features are plans, not features of this build.
 
 ---
 
@@ -272,6 +284,25 @@ npm install --no-save      # npm ci fails until the lockfile is regenerated
 npm run dev -- --port 3222
 ```
 
+| Route | What it is |
+|---|---|
+| `/` | Overview with live counts |
+| `/dashboard` | Pathogen coverage and candidate lists |
+| `/investigate/<id>` | One medicine as a nine-section evidence dossier: summary, model scores and how to read them, medical background, laboratory records, docking, registered studies, limitations |
+| `/methodology` | What the platform does and does not do, sources, how the models were trained, model cards from stored records, how to read each kind of result, limits, versions. The old `/methods` page was merged into it and redirects |
+| `/future` | Future Vision: plans and research directions, each marked Implemented, In development, Planned, Research concept or Requires validation. No dates, benchmarks or partners |
+
+Every statement on a medicine page is labelled by kind (documented medical
+information, laboratory record, computational prediction, structural estimate,
+registered study, unavailable). Predictions are explained by deterministic
+templates over stored records (`web/src/lib/interpretation.ts`), never by a
+generative model, and the site says so when no explanation exists.
+
+Model cards: [docs/models/](docs/models/). Product plans:
+[docs/product/ROADMAP.md](docs/product/ROADMAP.md) and `docs/product/prds/`
+(PRD-007 model governance, PRD-008 explainable intelligence, PRD-009 website
+experience, PRD-010 future vision, PRD-011 GPU docking assessment).
+
 See `web/README.md`, `docs/architecture/WEBSITE_UI_HANDOFF.md` and
 `docs/engineering/DEVELOPMENT_SETUP.md`. The Streamlit prototype and its demo
 mode were retired in 2026-12 (`docs/reports/CODEBASE_CLEANUP_REPORT.md`).
@@ -306,7 +337,7 @@ important:
   strain (MRSA 12.9%, K. pneumoniae 13.9%, M. tuberculosis 1.9%, **E. coli
   0.0%**). A model trained on them predicts *antibacterial activity against the
   species*, **not** *activity against the resistant phenotype*. A high MRSA
-  probability means the compound resembles chemistry that inhibits
+  score means the compound resembles chemistry that inhibits
   *S. aureus* — not that it overcomes methicillin resistance. The website
   states this fraction on the Overview page, on each pathogen card and in a
   dedicated Resistance evidence tab.
