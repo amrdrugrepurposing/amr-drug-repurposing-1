@@ -100,7 +100,7 @@ Credentials are supplied at run time only; `.dockerignore` excludes all env file
 ## 9. Test and build results
 | Check | Baseline (`HEAD`, before) | After |
 | --- | --- | --- |
-| Python suite | 349 passed, 12 skipped, 1 failed (dashboard tests could not be collected without Streamlit and were excluded) | RESULT_PY |
+| Python suite | 349 passed, 12 skipped, 1 failed (dashboard tests could not be collected without Streamlit and were excluded) | **342 passed, 11 skipped, 0 failed** (dashboard tests removed; the 1 baseline failure is fixed) |
 | Science rule tests (web) | not present | 11 passed |
 | TypeScript `tsc --noEmit` | not run before changes (tools still installing) | exit 0 |
 | ESLint | not run before changes | exit 0 |
@@ -119,8 +119,21 @@ credentials appear in the repository or docs (pattern scan clean). Highest open
 risks: unverified password rotation, likely unencrypted website database
 traffic, no read-only role.
 
+Reconciliation: baseline 349 + 12 skipped + 1 failed = 362; after 342 + 11 + 0 = 353.
+The 9 fewer tests are the 2 notebook tests and 7 Streamlit UI tests that were
+removed. One fewer skip because `tools/vina.exe` exists in the real repo but not
+in the baseline worktree. No test was weakened.
+
 ## 11. Remaining debt and risks
 `docs/reports/TECHNICAL_DEBT_REGISTER.md` (TD-01 to TD-20).
+
+## 11a. Git commits (local, not pushed)
+`196d6fe` Port scientific display-rule tests to the website;
+`8a4c8da` Remove Streamlit dashboard and Kaggle, Colab, GCP legacy integrations;
+`cd67503` Move worker Dockerfiles and requirements under docker/;
+`615c900` Make the renamed-model integrity test runnable without superseded models;
+`3c547d1` Consolidate documentation into docs/ and update README and CLAUDE.md;
+`1b53b00` Add PRDs, roadmap, product overview and cleanup reports.
 
 ## 12. PRDs created
 `docs/product/prds/PRD-001` to `PRD-006`, plus `docs/product/ROADMAP.md` and
