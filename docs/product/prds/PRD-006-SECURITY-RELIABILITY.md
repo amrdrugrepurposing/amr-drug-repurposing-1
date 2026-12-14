@@ -99,3 +99,7 @@ Medium.
 
 ## 21. Dependencies on other PRDs
 Blocks PRD-001 and PRD-004. Informs PRD-003.
+
+## Cross-references (added 2026-12-14)
+- Compute governance, access control and approval gates for any GPU infrastructure are in PRD-011 section 15 and 19. Model governance is PRD-007.
+- Long-term direction: PRD-010 (Future Vision and Platform Expansion).

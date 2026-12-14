@@ -6,6 +6,11 @@
 | Status | Draft, exploratory. No framework is chosen. |
 | Created | 2026-12-14 |
 
+## Update 2026-12-14 (Task 003): AMR Studio requirements
+The long-term product is a researcher workspace, working name **AMR Studio**, not only a packaged website. Proposed capabilities: Windows, macOS and Linux support (aspiration); medicine intelligence and evidence exploration; model transparency and methodology inspection; interactive viewing of existing molecular assets; research projects; local data management; dashboards; report generation and export; secure local and cloud connectivity; offline access to synchronised data; automatic updates; installer and onboarding.
+Governed compute interface (conceptual, no docking engine selected): CPU and GPU detection, resource availability, local and cloud service connectivity, service health, software version visibility, operational logs, research artifact management, historical result inspection and reproducibility information. See PRD-011 section 14.
+Engineering preparation already made on the website: typed data contracts, presentation separated from logic, reusable components, centralised status vocabulary. The desktop application is not built and is not part of Task 003. See PRD-010.
+
 ## 2. Executive summary
 Package the existing website, plus a local worker manager, as an installable
 desktop application that can run against Supabase or a local research database.
@@ -96,3 +101,7 @@ High.
 
 ## 21. Dependencies on other PRDs
 PRD-002, PRD-004, PRD-006.
+
+## Cross-references (added 2026-12-14)
+- AMR Studio must accommodate governed CPU and GPU resource visibility without choosing a docking engine; see PRD-011 section 14 and PRD-010.
+- Long-term direction: PRD-010 (Future Vision and Platform Expansion).

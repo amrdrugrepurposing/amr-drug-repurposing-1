@@ -58,6 +58,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/medicines/:moleculeId", destination: "/investigate/:moleculeId", permanent: false },
+      // The old story page was merged into the methodology page.
+      { source: "/methods", destination: "/methodology", permanent: false },
       ...RETIRED.map((source) => ({ source, destination: "/dashboard", permanent: false })),
     ];
   },

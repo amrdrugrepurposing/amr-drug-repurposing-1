@@ -92,3 +92,7 @@ Medium.
 
 ## 21. Dependencies on other PRDs
 PRD-004, PRD-006; hosting from PRD-001.
+
+## Cross-references (added 2026-12-14)
+- Workers for any alternative docking engine must follow the worker-management rules here; see PRD-011.
+- Long-term direction: PRD-010 (Future Vision and Platform Expansion).

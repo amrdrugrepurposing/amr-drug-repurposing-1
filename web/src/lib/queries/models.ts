@@ -16,6 +16,8 @@ import type { PathogenKey } from "@/lib/types";
 type Json = Record<string, unknown>;
 
 function parse(value: unknown): Json | null {
+  // Postgres returns jsonb columns already parsed; SQLite returns text.
+  if (value && typeof value === "object") return value as Json;
   if (typeof value !== "string" || value === "None" || value === "") return null;
   try {
     const v = JSON.parse(value);

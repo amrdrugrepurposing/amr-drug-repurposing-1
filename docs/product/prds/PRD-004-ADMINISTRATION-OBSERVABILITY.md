@@ -87,3 +87,7 @@ Medium to high.
 
 ## 21. Dependencies on other PRDs
 PRD-001, PRD-002, PRD-006.
+
+## Cross-references (added 2026-12-14)
+- Hardware utilisation, service health and version visibility for CPU and GPU compute are described in PRD-011.
+- Long-term direction: PRD-010 (Future Vision and Platform Expansion).

@@ -1,29 +1,28 @@
-# Task 003 progress handoff (paused 2026-12-14)
+# Task 003 progress handoff (updated 2026-12-14, second pause)
 
-Branch `feat/amr-intelligence-v2`, branched from `chore/security-reliability`. Work was stopped by the owner part-way through Phase C. Nothing was deployed. No production database record, model, queue or docking job was changed.
+Branch `feat/amr-intelligence-v2`, branched from `chore/security-reliability`. Work was stopped by the owner a second time. This update records what was built after the first pause. The owner then approved pushing the branch to GitHub and a Vercel preview. No production database record, model, queue or docking job was changed. Nothing was merged to `master` and no production promotion was made.
 
-State at pause: `tsc --noEmit` clean; `node --test tests/interpretation.test.mjs tests/science.test.mjs` 41 of 41 pass. The new components and the new query have **not** been rendered, linted or built, and no page uses them yet.
+## Done since the first pause
 
-## Done
+- **Medicine page** rebuilt as a nine-section dossier (A header, B evidence summary, C prediction overview, D understanding the result, E medical background, F experimental, G computational structural, H clinical with text, condition and status filters, I limitations). Data fetching and per-query graceful degradation kept.
+- **New components**: `MedicineIntelligenceHeader`, `EvidenceSummary`, `ExperimentalEvidence`, `StructuralEvidence` (`DockingRuler`, `DockingExplainer`), `ClinicalEvidence`, `ResearchLimitations`, `GlassNav`, `PageSection`, `components/future/*`, `components/story/MethodParts`.
+- **`lib/evidenceSummary.ts`** (pure, tested) and **`lib/future.ts`** (typed vision content, tested: only the prototype and website are "implemented", no dates, figures or partner claims).
+- **`/methodology`** built and **`/methods` merged into it** (the old story page, its SVG training figures and the "how to read a result" section now live there; `/methods` redirects). Model cards render from stored records. A bug where Postgres jsonb metrics read as "not recorded" was fixed in `lib/queries/models.ts`.
+- **`/future`** built: vision, intelligence, ecosystem (seven working names), AMR Studio concept labelled Future Product Concept, "Beyond CPU. A New Era of Computational Research.", collaboration, roadmap, responsibility. Status words only.
+- **Glass section nav** (`GlassNav`) on both new pages: docks under the site header, drops in, bubble follows the chapter being read, progress hairline, reduced motion respected.
+- **Docs**: PRD-007 to PRD-011, cross-references in PRD-001, 002, 003, 004, 006, roadmap and PRD-003 updated, four model cards in `docs/models/` (generated read-only from stored records), `MODEL_QUALITY_AUDIT.md`, `EXPLAINABILITY_IMPLEMENTATION_REPORT.md`, `WEBSITE_REDESIGN_REPORT.md`.
+- **Tests updated on purpose** in `web/tests/data-integrity.test.mjs`: the dossier order changed, model versions are now shown on the medicine and methodology pages (model transparency), and `/methods` became `/methodology`. Infrastructure and credential terms are still forbidden everywhere.
+- After screenshots in `docs/reports/visual/after/` (partial).
 
-- **Phase A audit** (read-only): repository, CLAUDE.md, roadmap, PRDs, deck speaker notes (the deck slides are images; the notes are the only text), model registry, calibration bins, artifact checksums, training overlap.
-- **Before screenshots**: 18 images (6 pages x desktop 1440, tablet 820, mobile 400) in `docs/reports/visual/before/`. `/dashboard` already overflows horizontally at 820px (scrollWidth 823, clientWidth 805). That overflow is pre-existing.
-- **Interpretation layer** (pure, deterministic, tested): `web/src/lib/interpretation.ts`, `models.ts`, `evidence.ts`; tests in `web/tests/interpretation.test.mjs`.
-- **Model query**: `web/src/lib/queries/models.ts` (`getActiveModels`, `getModelCoverage`). Not yet run against the database.
-- **Components** in `web/src/components/evidence/`: `EvidenceMark`, `DossierSection`, `DossierNav`, `ModelCard`, `ModelMetadata`, `PredictionSummary`, `PredictionInterpretation`, `MedicalBackground`, `EvidenceProvenance`, `MethodologyDisclosure`.
-- **Study search**: `getStudies` gained `text` and `statusGroup` filters; `StudyRow` now shows whether the condition text names a modelled bacterium and what the registry status does and does not say.
+## Not done (resume here)
 
-## Not done
-
-1. Components still to write: `MedicineIntelligenceHeader`, `EvidenceSummary` (plus a pure `buildEvidenceSummary` with tests), `ExperimentalEvidence`, `StructuralEvidence` (move `DockingRuler` out of the page), `ClinicalEvidence` (filter form for `sc`, `sq`, `ss`), `ResearchLimitations`.
-2. Rewrite `web/src/app/investigate/[moleculeId]/page.tsx` into sections A to I using those components. Keep the existing data fetching and the graceful-degradation pattern.
-3. New pages: `/methodology` (model registry, ModelCards, evidence legend, limits, version history) and `/future` (all of sections 13 and 13A, 13B, with status labels and "Future Product Concept" labelling). Add both to `Header.tsx` (the nav pill is a CSS grid sized from the item count; check it at 400px) and to the footer.
-4. Model cards for the four active models, `docs/reports/MODEL_QUALITY_AUDIT.md`, `EXPLAINABILITY_IMPLEMENTATION_REPORT.md`, `WEBSITE_REDESIGN_REPORT.md`.
-5. PRD-007 to PRD-010, PRD-011 (GPU docking), cross-references from PRD-001, 002, 003, 004, 006, 007, 010; update `docs/product/ROADMAP.md`, PRD-003 and the expansion PRD.
-6. Verification: eslint, `next build`, `npm run test:data`, `npm run test:science`, Python suite, Playwright at 1440/820/400, after screenshots, reduced-motion and keyboard check.
-7. Update memory and write the final report.
-
-Design skills the owner loaded for this work (`/snowbros`, UI/UX): ui-ux-pro-max, frontend-design, impeccable, taste-skill, emil-design-eng, design-system, ui-styling, vercel-web-design-guidelines. Constraints that matter here: the project already has a design identity (warm paper, Bricolage + Literata + Geist Mono, 2px corners), so refine it rather than replace it; this is an Operate/Read surface, so restraint, no decorative motion, no eyebrow-label spam, no gradients; the `/future` page is the one place for committed, editorial ambition.
+1. **Visual noise pass**: the owner said the two new pages still look too busy. A quieter version (large type, one soft tile surface, no borders or bars) was written for `/future` and the shared tile styles, but `/methodology` still uses the earlier denser layout (Block with sticky side column, Phase and Step circles, many cards). Rewrite `/methodology` with `PageSection`, fewer groups and the same quiet tiles, then check both at 1440, 820 and 400.
+2. **Verify**: run `npm run test:data` (the last run after the test edits did not finish before the stop; the run before them had 83 of 87 passing, and the 4 failures were the intentional changes described above), `npm run build`, the Python suite, and take final screenshots at all three widths. ESLint and `tsc` were clean on the source; a stale `.next/types` error mentions the deleted `/methods` route until the dev server regenerates it.
+3. **Pages not restyled**: homepage, dashboard and search were audited but not changed. `/dashboard` still overflows at 820px (pre-existing).
+4. **Docs still to add**: final verification results in `WEBSITE_REDESIGN_REPORT.md`, README or architecture map entries for the new routes, and a note in `docs/architecture/CODEBASE_MAP.md`.
+5. **Accessibility check**: keyboard pass and screen-reader pass on the new pages and the GlassNav; reduced-motion was handled in CSS but not tested in a browser.
+6. **Spec items not started**: a regression test for responsive component behaviour and loading and error states, and a dedicated loading skeleton for the medicine page.
+7. The docking run (below) is untouched and needs the owner's approval to restart.
 
 ## Audit findings so far (read from `data/amr.sqlite`, read-only)
 

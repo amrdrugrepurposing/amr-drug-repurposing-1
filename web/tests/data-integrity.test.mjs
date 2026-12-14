@@ -587,13 +587,13 @@ describe("the overview carries the presentation's figures and sections", () => {
   });
 });
 
-describe("the full method page", () => {
+describe("the methodology page", () => {
   it("is linked from the overview's training section", async () => {
-    assert.ok(/href="\/methods"/.test(await html("/")));
+    assert.ok(/href="\/methodology"/.test(await html("/")));
   });
 
   it("names its sources, explains training and reading, and keeps the limits", async () => {
-    const page = readable(await html("/methods"));
+    const page = readable(await html("/methodology"));
     for (const source of ["ChEMBL", "FDA Orange Book", "ClinicalTrials.gov", "Protein Data Bank"]) {
       assert.ok(page.includes(source), source);
     }
@@ -602,10 +602,13 @@ describe("the full method page", () => {
     assert.ok(/never added together/.test(page), "the two populations are kept apart");
   });
 
-  it("shows no internal identifiers or metrics", async () => {
-    const res = await fetch(`${BASE_URL}/methods`, { signal: AbortSignal.timeout(PAGE_DEADLINE_MS) });
+  // The methodology page now publishes model versions, dataset versions and
+  // validation metrics on purpose (model transparency). It still must not
+  // expose infrastructure or credentials.
+  it("shows no infrastructure or credential details", async () => {
+    const res = await fetch(`${BASE_URL}/methodology`, { signal: AbortSignal.timeout(PAGE_DEADLINE_MS) });
     const visible = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
-    for (const pattern of [/RF-(mrsa|ecoli|kpneumoniae|mtb)-v\d/, /DS-20\d{6}/, /PR-AUC/, /Supabase/i, /Docker/]) {
+    for (const pattern of [/Supabase/i, /Docker/, /postgres(ql)?:\/\//i, /service_role/i, /password/i]) {
       assert.ok(!pattern.test(visible), `must not show ${pattern}`);
     }
   });
@@ -634,8 +637,8 @@ describe("the overview explains, and discovery waits for a search", () => {
     assert.ok(page.includes(grouped(row.medicines)) && page.includes(grouped(row.candidates)));
     assert.ok(/What is drug repurposing\?/.test(page), "the overview explains repurposing");
     // How to read a result moved to the full method page, linked from here.
-    assert.ok(/href="\/methods"/.test(page) && /how to read a result/i.test(page), "the overview links to it");
-    assert.ok(/How to read a result/.test(await html("/methods")), "the method page explains it");
+    assert.ok(/href="\/methodology"/.test(page) && /how to read a result/i.test(page), "the overview links to it");
+    assert.ok(/How to read a result/.test(await html("/methodology")), "the methodology page explains it");
   });
 
   for (const route of ["/", "/dashboard"]) {
@@ -916,7 +919,10 @@ describe("the antimicrobial exclusion comes from classification data", () => {
 });
 
 describe("the medicine view shows its existing use first", () => {
-  it("existing use, then why it is here, then its AI-predicted activity, then evidence", async () => {
+  // Task 003 deliberately re-ordered the dossier: the header already names the
+  // classification, then the evidence summary, the model scores and how to read
+  // them, and only then the documented medical background and the evidence.
+  it("classification first, then scores and how to read them, then background and evidence", async () => {
     const [row] = await sql.unsafe(
       `select c.molecule_id from (${candidateSql("mtb")}) c
          join medicine_indications mi on mi.molecule_id = c.molecule_id limit 1`,
@@ -924,17 +930,21 @@ describe("the medicine view shows its existing use first", () => {
     );
     const page = readable(await html(`/investigate/${row.molecule_id}?p=mtb`));
     const order = [
-      "Existing / approved use",
-      "Repurposing investigation",
-      "being investigated here for AI-predicted antimicrobial activity against",
-      'id="activity"',
-      'id="evidence"',
-      'id="studies"',
+      "Approved medicine, screened as a candidate",
+      'id="summary"',
+      'id="predictions"',
+      'id="understanding"',
+      'id="background"',
+      'id="experimental"',
+      'id="structural"',
+      'id="clinical"',
+      'id="limitations"',
     ].map((marker) => page.indexOf(marker));
     assert.ok(order.every((i) => i > 0), `all sections present: ${order}`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, "sections appear in the required order");
     assert.ok(/Approved for/.test(page), "the approved indications are listed");
-    assert.ok(/M\. tuberculosis/.test(page.slice(order[2], order[3])), "names the pathogen it was surfaced for");
+    assert.ok(/M\. tuberculosis/.test(page.slice(order[2], order[3])), "names the pathogen in the prediction overview");
+    assert.ok(/not a probability of benefit/.test(page.slice(order[2], order[3])), "a score is not presented as a probability of benefit");
   });
 
   it("an existing antibacterial says it is not a repurposing candidate", async () => {
@@ -942,8 +952,8 @@ describe("the medicine view shows its existing use first", () => {
       select d.molecule_id from drugs d join medicine_use_status us on us.molecule_id = d.molecule_id
        where us.status = 'antibacterial' and lower(d.generic_name) = 'ciprofloxacin' limit 1`;
     const page = readable(await html(`/investigate/${row.molecule_id}`));
-    assert.ok(/already an antimicrobial, so it is not counted among the repurposing/.test(page));
-    assert.ok(!/being investigated here for AI-predicted antimicrobial activity/.test(page));
+    assert.ok(/Existing antimicrobial/.test(page) && /not counted as a repurposing candidate/.test(page));
+    assert.ok(!/screened as a candidate/.test(page), "an existing antimicrobial is not labelled a candidate");
   });
 });
 
@@ -1033,13 +1043,18 @@ describe("no page exposes the machinery", () => {
     /model_versions|clinical_trials|dataset_members/,
     /Docker/,
   ];
+  // Model transparency is a requirement on the medicine and methodology pages:
+  // they name the model version, family and features on purpose. Infrastructure
+  // and database internals stay hidden everywhere.
+  const INFRASTRUCTURE = [/Supabase/i, /model_versions|clinical_trials|dataset_members/, /Docker/];
   for (const route of PUBLIC_ROUTES) {
     it(`${route} shows no internal identifiers`, async () => {
       const res = await fetch(`${BASE_URL}${route}`, { signal: AbortSignal.timeout(PAGE_DEADLINE_MS) });
       const visible = (await res.text())
         .replace(/<script[\s\S]*?<\/script>/g, " ")
         .replace(/<[^>]+>/g, " ");
-      for (const pattern of TECHNICAL) {
+      const transparent = /^\/(investigate|methodology)/.test(route);
+      for (const pattern of transparent ? INFRASTRUCTURE : TECHNICAL) {
         assert.ok(!pattern.test(visible), `${route} must not show ${pattern}`);
       }
     });

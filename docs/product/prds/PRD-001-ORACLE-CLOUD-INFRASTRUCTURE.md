@@ -114,3 +114,7 @@ Medium. Mostly operations, little application code.
 
 ## 21. Dependencies on other PRDs
 Needs PRD-006. Feeds PRD-002 and PRD-004.
+
+## Cross-references (added 2026-12-14)
+- GPU-capable compute and Oracle Cloud GPU feasibility are assessed in PRD-011; capacity and cost stay unverified until checked there.
+- Long-term direction: PRD-010 (Future Vision and Platform Expansion).

@@ -13,7 +13,8 @@ const SOURCES = ["FDA Orange Book", "ChEMBL", "ClinicalTrials.gov", "Protein Dat
 const EXPLORE = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/methods", label: "The method" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/future", label: "Future Vision" },
 ];
 
 /** The author's links. */

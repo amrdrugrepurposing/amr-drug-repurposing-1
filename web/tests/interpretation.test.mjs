@@ -371,3 +371,28 @@ describe("buildEvidenceSummary", async () => {
     assert.equal(row(rows, "validated").state, "none-found");
   });
 });
+
+describe("future vision data", async () => {
+  const f = await import("../src/lib/future.ts");
+  const items = [...f.ALL_ITEMS, ...f.ROADMAP];
+
+  test("only what exists in this build is implemented", () => {
+    const built = items.filter((i) => i.status === "implemented").map((i) => i.title).sort();
+    assert.deepEqual(built, ["AMR Web", "Research prototype"]);
+  });
+  test("every item has a known status", () => {
+    for (const i of items) assert.ok(i.status in FEATURE_STATUS_LABEL, i.title);
+  });
+  test("no delivery dates, performance figures or partner claims", () => {
+    for (const i of items) {
+      const text = `${i.title} ${i.body ?? i.summary}`;
+      assert.doesNotMatch(text, /\b(19|20)\d\d\b|\bQ[1-4]\b/, `date in: ${i.title}`);
+      assert.doesNotMatch(text, /\d+\s?(x|×|%)\s|faster than|\bpatent(ed|able)?\b.*\b(granted|owned)/i, `claim in: ${i.title}`);
+      assert.doesNotMatch(text, /\b(partnered|partnership with|in partnership)\b/i, `partner in: ${i.title}`);
+    }
+  });
+  test("roadmap runs prototype to validated research, in order", () => {
+    assert.equal(f.ROADMAP[0].id, "prototype");
+    assert.equal(f.ROADMAP.at(-1).id, "validated");
+  });
+});

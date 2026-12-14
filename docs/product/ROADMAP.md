@@ -59,14 +59,18 @@ Risks: shipping Python/RDKit/Vina is large and platform-specific; unsigned
 installers.
 Gate: clean-machine install, offline browsing, worker start/stop.
 
-## Phase 6 — Website improvements (PRD-005)
-Accessibility, loading and error states, search, SEO, exports.
+## Phase 6 — Website improvements (PRD-005, PRD-008, PRD-009)
+Accessibility, loading and error states, search, SEO, exports. Task 003 (branch
+`feat/amr-intelligence-v2`, not deployed) adds the prediction interpretation layer,
+the nine-section medicine dossier, `/methodology` and `/future`.
 Gate: scientific rules suites unchanged and passing; accessibility scan clean.
 
 ## Phase 7 — Production release and validation
 Final security review, load check against pooler limits, runbook, release.
 
 ## Science-side work (separate track)
+Model quality and governance: PRD-007. GPU docking infrastructure assessment: PRD-011
+(planning only). Long-term direction and product divisions: PRD-010.
 GPU docking, scoring-function comparison and any model change need their own
 scientific review and a validated comparison protocol. They are not scheduled
 here and must not mix results across engines without that protocol.

@@ -4,7 +4,7 @@ import Link from "next/link";
 export function MethodLink() {
   return (
       <Link
-      href="/methods"
+      href="/methodology"
       className="amr-deeper group flex flex-wrap items-center justify-between gap-4 rounded-card border border-ink bg-raised px-5 py-5 no-underline md:px-7"
     >
       <span>
