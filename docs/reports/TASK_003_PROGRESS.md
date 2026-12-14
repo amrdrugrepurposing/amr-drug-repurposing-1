@@ -16,13 +16,28 @@ Branch `feat/amr-intelligence-v2`, branched from `chore/security-reliability`. W
 
 ## Not done (resume here)
 
-1. **Visual noise pass**: the owner said the two new pages still look too busy. A quieter version (large type, one soft tile surface, no borders or bars) was written for `/future` and the shared tile styles, but `/methodology` still uses the earlier denser layout (Block with sticky side column, Phase and Step circles, many cards). Rewrite `/methodology` with `PageSection`, fewer groups and the same quiet tiles, then check both at 1440, 820 and 400.
-2. **Verify**: run `npm run test:data` (the last run after the test edits did not finish before the stop; the run before them had 83 of 87 passing, and the 4 failures were the intentional changes described above), `npm run build`, the Python suite, and take final screenshots at all three widths. ESLint and `tsc` were clean on the source; a stale `.next/types` error mentions the deleted `/methods` route until the dev server regenerates it.
-3. **Pages not restyled**: homepage, dashboard and search were audited but not changed. `/dashboard` still overflows at 820px (pre-existing).
-4. **Docs still to add**: final verification results in `WEBSITE_REDESIGN_REPORT.md`, README or architecture map entries for the new routes, and a note in `docs/architecture/CODEBASE_MAP.md`.
-5. **Accessibility check**: keyboard pass and screen-reader pass on the new pages and the GlassNav; reduced-motion was handled in CSS but not tested in a browser.
-6. **Spec items not started**: a regression test for responsive component behaviour and loading and error states, and a dedicated loading skeleton for the medicine page.
-7. The docking run (below) is untouched and needs the owner's approval to restart.
+Everything below is still to do. Items marked **needs review** must not be done by engineering alone.
+
+**Pages and design**
+1. **Quiet the methodology page.** The owner said both new pages are too busy. `/future` has the calm version (`PageSection`, quiet tiles). `/methodology` still has the denser layout (side-column `Block`, `Phase` and `Step` circles, many cards). Rewrite it with `PageSection`, about six groups, and keep the SVG training figures from the old `/methods` page.
+2. Restyle the **homepage, overview, dashboard, medicine search, footer, loading, empty and error states** (spec section 9). Only the medicine page, `/methodology` and `/future` have been reworked. Add a loading skeleton and an error view for the medicine dossier.
+3. Fix the **`/dashboard` overflow at 820px** (pre-existing).
+4. `/future` polish: conceptual ecosystem architecture diagram (SVG), the Studio transition strip (prototype to website to software to cloud to institution), the "Beyond CPU" architecture diagram, restrained section transitions, an interactive roadmap. All labelled planned or Future Product Concept, no fake numbers.
+5. Verify visually at 1440, 820 and 400, keyboard and screen-reader pass, reduced-motion, contrast, image optimisation, bundle impact, layout stability (spec section 15). Capture the remaining after-screenshots.
+
+**Model quality (needs review)**
+6. **Model tuning, calibration and any retraining are not done and were not authorised in Task 003.** The audit found the four random forests are uncalibrated (ECE 0.058 to 0.183). Candidate work, to be scoped under PRD-007 and approved by an independent scientific reviewer before anything runs: a calibration study (isotonic or Platt) on held-out data, hyperparameter review, an external validation set, resistance-phenotype evaluation, per-prediction uncertainty, and a validated explanation method. Until then the site says "model score".
+7. Re-run the artifact integrity and reproducibility check (checksums, library versions, a known-answer test) when anyone touches the environment.
+
+**Data contracts**
+8. If explanation metadata is ever added: typed contract, authoritative source, validation rules, model-version match. No schema change or production migration was made.
+
+**Docs and verification**
+9. Final numbers into `WEBSITE_REDESIGN_REPORT.md` and `EXPLAINABILITY_IMPLEMENTATION_REPORT.md`; add the new routes and components to `docs/architecture/CODEBASE_MAP.md`.
+10. Regression tests still missing: responsive component behaviour, loading and error states of the dossier.
+11. Verification not yet recorded: `npm run build` locally, the Python suite, and a clean `test:data` run (the first rerun after the test edits was disturbed by a branch switch; a second run was started and its result is not recorded here).
+12. Docking run FUL-20261003 (below) is untouched. Restarting a worker needs the owner's approval.
+13. Deployment: the branch was merged into `master` and pushed at the owner's request. The production deployment follows from Vercel's Git integration; its result was not checked here.
 
 ## Audit findings so far (read from `data/amr.sqlite`, read-only)
 
