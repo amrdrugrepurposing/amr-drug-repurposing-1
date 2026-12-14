@@ -33,6 +33,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from ..logging_utils import get_logger
+from ..pgtls import tls_kwargs
 from .config import DockingParameters
 
 log = get_logger("amr.batchdock.queue")
@@ -49,7 +50,8 @@ def connect(url: str) -> psycopg.Connection:
     """Autocommit connection. `prepare_threshold=None` because Supabase's
     transaction pooler cannot keep server-side prepared statements."""
     return psycopg.connect(url, autocommit=True, prepare_threshold=None,
-                           connect_timeout=20, application_name="amr-batchdock")
+                           connect_timeout=20, application_name="amr-batchdock",
+                           **tls_kwargs(url))
 
 
 @contextmanager

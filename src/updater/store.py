@@ -34,6 +34,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ..logging_utils import get_logger
+from ..pgtls import tls_kwargs
 
 log = get_logger("amr.updater.store")
 
@@ -91,6 +92,7 @@ class SupabaseStore:
             # the next transaction may land on a backend that never saw it
             # ('prepared statement "_pg3_1" does not exist').
             prepare_threshold=None,
+            **tls_kwargs(self._url),
         )
 
     def close(self) -> None:
