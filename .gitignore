@@ -41,8 +41,8 @@ build/
 .next/
 node_modules/
 
-# Synthetic data built by scripts/build_demo.py for screenshots. It is generated
-# on demand, the exporter refuses to publish it, and a synthetic database in the
+# Demo database from the retired Streamlit prototype. A local copy may still
+# exist; the exporter refuses to publish demo rows, and a demo database in the
 # repository is one rename away from being mistaken for the research one.
 data/demo/
 
@@ -66,3 +66,6 @@ data/docking/
 
 # Vercel CLI project link (vercel link).
 .vercel
+
+# Python packaging metadata from pip install -e .
+*.egg-info/
