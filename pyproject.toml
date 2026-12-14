@@ -5,6 +5,7 @@ description = "AI-assisted drug repurposing prototype for antimicrobial resistan
 requires-python = ">=3.11"
 dependencies = [
     "rdkit==2026.3.6",
+    "pillow>=13.0.0",  # transitive via rdkit; 12.x has known image-parsing CVEs
     "pandas==3.0.6",
     "numpy==2.5.3",
     "scipy==1.18.1",

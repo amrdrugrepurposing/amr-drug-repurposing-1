@@ -11,6 +11,7 @@
 # estimator pickled by one version behaves identically under another.
 
 rdkit==2026.3.6
+pillow>=13.0.0
 numpy==2.5.3
 scipy==1.18.1
 scikit-learn==1.9.1
