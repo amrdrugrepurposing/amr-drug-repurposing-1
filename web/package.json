@@ -8,12 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test:data": "node --test tests/data-integrity.test.mjs",
-    "test:science": "node --test tests/science.test.mjs"
+    "test:science": "node --test tests/science.test.mjs",
+    "test:docking": "node --test tests/docking-status.test.mjs"
   },
   "dependencies": {
     "@rdkit/rdkit": "^2026.3.6",
     "@supabase/supabase-js": "^2.116.0",
-    "next": "16.3.5",
+    "next": "16.5.1",
     "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -27,7 +28,7 @@
     "@types/react-dom": "^19",
     "better-sqlite3": "^13.0.3",
     "eslint": "^9",
-    "eslint-config-next": "16.3.5",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
