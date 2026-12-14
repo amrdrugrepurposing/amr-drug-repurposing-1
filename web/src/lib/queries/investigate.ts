@@ -460,6 +460,13 @@ export interface Study {
   enrollment: number | null;
 }
 
+/** Registry statuses grouped by what they say about the study's life (never its result). */
+const STATUS_GROUPS = {
+  open: ["RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_NOT_RECRUITING"],
+  finished: ["COMPLETED"],
+  stopped: ["TERMINATED", "WITHDRAWN", "SUSPENDED"],
+} as const;
+
 export interface StudyPage {
   rows: Study[];
   total: number;
@@ -476,6 +483,10 @@ export interface StudyPage {
 export async function getStudies(options: {
   terms?: string[];
   moleculeId?: string;
+  /** Words that must appear in the study title or interventions. */
+  text?: string;
+  /** Registry status group: ongoing, finished or stopped. */
+  statusGroup?: "open" | "finished" | "stopped";
   page?: number;
   pageSize?: number;
 }): Promise<StudyPage> {
@@ -492,6 +503,16 @@ export async function getStudies(options: {
     const match = conditionMatch(options.terms);
     where.push(match.sql);
     params.push(...match.params);
+  }
+  const text = (options.text ?? "").trim().toLowerCase().replace(/[%_]/g, " ").slice(0, 80);
+  if (text.length >= 2) {
+    where.push("(lower(ct.brief_title) like ? or lower(ct.interventions) like ?)");
+    params.push(`%${text}%`, `%${text}%`);
+  }
+  if (options.statusGroup) {
+    const statuses = STATUS_GROUPS[options.statusGroup];
+    where.push(`upper(ct.overall_status) in (${statuses.map(() => "?").join(", ")})`);
+    params.push(...statuses);
   }
   const clause = where.length ? `where ${where.join(" and ")}` : "";
 
