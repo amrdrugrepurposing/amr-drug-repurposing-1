@@ -338,3 +338,36 @@ describe("evidence classes and feature status", () => {
     assert.equal(trainingStatusOf(null, true), "unknown");
   });
 });
+
+describe("buildEvidenceSummary", async () => {
+  const { buildEvidenceSummary } = await import("../src/lib/evidenceSummary.ts");
+  const base = {
+    predictionCount: 4, predictionsInTraining: 1, studiesChecked: true, studyTotal: 3,
+    labRecords: 12, dockingScored: 2, dockingTargets: 4, classified: true,
+  };
+  const row = (rows, kind) => rows.find((r) => r.kind === kind);
+
+  test("never reduces to one number: one row per evidence kind", () => {
+    const rows = buildEvidenceSummary(base);
+    assert.equal(new Set(rows.map((r) => r.kind)).size, rows.length);
+  });
+  test("a failed load is not read as zero", () => {
+    const rows = buildEvidenceSummary({ ...base, labRecords: null, studyTotal: null, dockingScored: null });
+    assert.equal(row(rows, "experimental").state, "could-not-load");
+    assert.equal(row(rows, "registered").state, "could-not-load");
+    assert.equal(row(rows, "structural").state, "could-not-load");
+  });
+  test("not checked, none found and present stay apart", () => {
+    assert.equal(row(buildEvidenceSummary({ ...base, studiesChecked: false }), "registered").state, "not-checked");
+    assert.equal(row(buildEvidenceSummary({ ...base, studyTotal: 0 }), "registered").state, "none-found");
+    assert.equal(row(buildEvidenceSummary(base), "registered").state, "present");
+  });
+  test("a registered study is described as registration, not a result", () => {
+    assert.match(row(buildEvidenceSummary(base), "registered").text, /not a result/);
+  });
+  test("training recall is named, and independent validation is always absent", () => {
+    const rows = buildEvidenceSummary(base);
+    assert.match(row(rows, "prediction").text, /recall/);
+    assert.equal(row(rows, "validated").state, "none-found");
+  });
+});
