@@ -26,7 +26,17 @@ change window: Vercel `DATABASE_URL` (then redeploy), local `.env.local`,
 `web/.env.local`, `worker.env`, `docking.env`, and recreating any running
 container.
 
-### 2. Website database traffic is likely unencrypted (HIGH)
+### 2. Website database traffic was unencrypted (HIGH) — fixed in code, rollout pending
+
+**Update 2026-12-14.** The website client now passes `ssl` with the public
+Supabase root CA and `rejectUnauthorized: true`, and both Python workers use
+`sslmode=verify-full` against the same CA (`src/pgtls.py`, `configs/tls/`).
+Verified locally: with the CA the connection works; without it, it fails with
+`SELF_SIGNED_CERT_IN_CHAIN`, so verification is real. `scripts/check_db_tls.py`
+reports the server still **accepts plaintext** clients, so the guarantee comes
+from the client, not the server. The live site still runs the older build until
+the owner approves a deploy (preview first). Rollout notes are in
+`docs/reports/SECURITY_RELIABILITY_REPORT.md`. The original finding follows.
 
 The connection string has no `sslmode` parameter, and the website's client
 (`web/src/lib/db/client.ts`, postgres.js) sets no `ssl` option. postgres.js does

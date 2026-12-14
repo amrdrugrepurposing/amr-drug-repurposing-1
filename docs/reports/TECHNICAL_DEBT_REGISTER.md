@@ -6,13 +6,13 @@ Owner approval is needed for anything touching production.
 | ID | Item | Severity | Cmplx | Depends on | Priority |
 | --- | --- | --- | --- | --- | --- |
 | TD-01 | Database password exposure at handover; rotation unverified | High | S | owner approval | 1 |
-| TD-02 | Website DB connection has no TLS setting (`sslmode`, postgres.js `ssl`) | High | S | TD-01 window, preview test | 1 |
-| TD-03 | No read-only DB role; the status CLI and checks run with full privileges | High | S | | 2 |
-| TD-04 | `web/package-lock.json` out of sync: `npm ci` fails (`@emnapi/*` missing) | Medium | S | | 2 |
-| TD-05 | No CI: no automated type check, lint, test or build | Medium | M | TD-04 | 2 |
+| TD-02 | Website DB connection had no TLS setting. **Fixed in code** (2026-12-14, verified TLS in website and workers); **production rollout pending**: needs a preview deploy then a Vercel deploy | High | S | owner approval to deploy | 1 |
+| TD-03 | No read-only DB role; the status CLI and checks run with full privileges. Proposal written (`docs/infrastructure/DATABASE_ACCESS_POLICY.md`), not applied | High | S | owner approval | 2 |
+| TD-04 | ~~`web/package-lock.json` out of sync: `npm ci` fails~~ **Resolved** 2026-12-14 (`042be74`) | Medium | S | | done |
+| TD-05 | No CI: no automated type check, lint, test or build. **Deferred by decision** to a later phase | Medium | M | TD-04 (done) | deferred |
 | TD-06 | No scheduled backups; the only dump is `AMR_Supabase_Export_2026-10-27.zip` | High | M | | 2 |
 | TD-07 | Single environment (production); no staging | Medium | M | | 3 |
-| TD-08 | Credentials in plaintext files beside the repo | Medium | S | | 3 |
+| TD-08 | Credentials in plaintext files beside the repo (duplicate root `.env.local` removed; the rest remain, gitignored) | Medium | S | | 3 |
 | TD-09 | `DOCKING_OPERATOR_TOKEN` unset; operator actions unusable | Low | S | | 4 |
 | TD-10 | No monitoring, alerting or log collection | Medium | M | PRD-004 | 3 |
 | TD-11 | Batch docking paused: 3,478 queued, 0 workers; no hosted worker | Medium | M | PRD-001 | 3 |
@@ -25,6 +25,9 @@ Owner approval is needed for anything touching production.
 | TD-18 | Hard-coded labels `local/kaggle/colab` in `web/src/components/docking/LiveProgress.tsx` and a comment in `web/src/lib/queries/docking.ts` and migration `0005` | Low | S | UI change review | 5 |
 | TD-19 | No `loading.tsx`; custom not-found page absent | Low | S | PRD-005 | 5 |
 | TD-20 | Python and web code have no dead-code tooling (vulture, knip) | Low | S | | 5 |
+| TD-21 | Live site sends no `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`, and exposes `X-Powered-By` | Medium | S | PRD-005 | 3 |
+| TD-22 | Streamlit showed whether a molecule was in a model's training set; the website does not | Low | M | PRD-005, scientific review | 4 |
+| TD-23 | Several dev-tool major versions are behind (eslint 10, @types/node 26, postgres 4, react 19.3); no advisories, not needed | Low | M | | 5 |
 
 ## Resolved in this consolidation
 - Streamlit dashboard, Kaggle, Colab, GCP worker script, Uni-Dock benchmark image

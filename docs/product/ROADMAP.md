@@ -26,8 +26,15 @@ build all pass and match or improve the baseline.
 Record: `docs/reports/CODEBASE_CLEANUP_REPORT.md`.
 
 ## Phase 2 — Security and reliability (PRD-006)
-Lockfile fix and CI; TLS; read-only role; password rotation; backups and a
-restore drill; staging environment.
+Progress 2026-12-14 (`docs/reports/SECURITY_RELIABILITY_REPORT.md`): lockfile
+fixed; verified TLS written and tested locally; Next.js and dependency advisories
+patched (0 open); credential rotation runbook and database access policy written.
+Still open, needing owner approval: deploy of the TLS build, password rotation,
+read-only roles. Backups and a restore drill and a staging environment remain.
+**CI/CD and GitHub Actions are deferred** to a later phase by decision.
+
+Original scope: lockfile fix and CI; TLS; read-only role; password rotation;
+backups and a restore drill; staging environment.
 Risks: rotation briefly interrupts the site and workers; `verify-full` can
 break connections if misconfigured.
 Gate: old credential rejected, TLS verified, restore reproduces row counts.

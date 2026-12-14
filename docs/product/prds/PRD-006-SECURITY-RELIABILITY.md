@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft, **highest priority** |
+| Status | In progress (2026-12-14): lockfile, TLS code, dependency patches, runbook and access policy done; deploy, rotation, roles, backups open. CI/CD **deferred** |
 | Created | 2026-12-14 |
 
 ## 2. Executive summary
