@@ -35,10 +35,9 @@ def check_python() -> bool:
 
 
 def check_packages() -> bool:
-    required = ["rdkit", "pandas", "numpy", "scipy", "sklearn", "joblib",
-                "streamlit", "plotly", "requests", "yaml"]
+    required = ["rdkit", "pandas", "numpy", "scipy", "sklearn", "joblib", "requests", "yaml"]
     optional = {"meeko": "ligand preparation", "gemmi": "receptor preparation",
-                "py3Dmol": "3D pose viewer", "xgboost": "optional model",
+                "xgboost": "optional model",
                 "lightgbm": "optional model", "pytest": "test suite"}
     ok = True
 

@@ -151,7 +151,7 @@ class Settings:
     storage_url: str | None
     storage_key: str | None
     storage_bucket: str
-    #: Where this worker runs ('local', 'kaggle', ...) and a free-text session
+    #: Where this worker runs ('local', 'cloud', ...) and a free-text session
     #: label. Shown on the dashboard; never part of a result's science.
     worker_kind: str = "local"
     session_label: str | None = None

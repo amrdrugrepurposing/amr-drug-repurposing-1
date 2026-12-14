@@ -171,45 +171,12 @@ def test_worker_kind_is_operational_and_names_the_worker(monkeypatch):
     monkeypatch.delenv("DOCKING_WORKER_KIND", raising=False)
     local = load_settings()
     assert local.worker_kind == "local" and not local.worker_id.startswith("local-")
-    monkeypatch.setenv("DOCKING_WORKER_KIND", "Kaggle")
+    monkeypatch.setenv("DOCKING_WORKER_KIND", "Cloud")
     monkeypatch.setenv("DOCKING_WORKER_LABEL", "batch-0603")
-    kaggle = load_settings()
-    assert kaggle.worker_kind == "kaggle" and kaggle.session_label == "batch-0603"
-    assert kaggle.worker_id.startswith("kaggle-batch-0603-")
-    assert kaggle.worker_id != load_settings().worker_id  # every process is a distinct worker
-
-
-def test_kaggle_notebook_pins_the_validated_configuration():
-    nb = ROOT / "kaggle" / "docking_worker.ipynb"
-    if not nb.exists():
-        pytest.skip("notebook not present in this image")
-    text = nb.read_text(encoding="utf-8")
-    p = DockingParameters()
-    assert f'EXPECTED_CONFIG_HASH = \\"{p.config_hash}\\"' in text
-    assert f'EXPECTED_VERSION_LABEL = \\"{p.version_label}\\"' in text
-    for name in ("SUPABASE_SECRET_KEY", "DOCKING_DATABASE_URL"):
-        assert f'{name} = \\"' not in text and f"{name}=" not in text  # read from Kaggle Secrets only
-    assert all(not c.get("outputs") for c in json.loads(text)["cells"])
-
-
-def test_colab_notebook_pins_the_validated_configuration_and_project():
-    nb = ROOT / "colab" / "docking_worker.ipynb"
-    if not nb.exists():
-        pytest.skip("notebook not present in this image")
-    text = nb.read_text(encoding="utf-8")
-    p = DockingParameters()
-    assert f'EXPECTED_CONFIG_HASH = \\"{p.config_hash}\\"' in text
-    assert f'EXPECTED_VERSION_LABEL = \\"{p.version_label}\\"' in text
-    assert '\\"DOCKING_WORKER_KIND\\": \\"colab\\"' in text
-    for name in ("SUPABASE_SECRET_KEY", "DOCKING_DATABASE_URL"):
-        assert f'{name} = \\"' not in text and f"{name}=" not in text  # read from Colab Secrets only
-    cells = json.loads(text)["cells"]
-    assert all(not c.get("outputs") for c in cells)
-    source = "".join("".join(c["source"]) for c in cells)
-    # Production is gated on the 5-job benchmark, and both notebooks refuse another project's credentials.
-    assert "BENCHMARK_JOBS = 5" in source and "assert BENCHMARK_PASSED" in source
-    for path in (nb, ROOT / "kaggle" / "docking_worker.ipynb"):
-        assert 'EXPECTED_PROJECT_REF = \\"jmkxlfxkvlsawxtmuugr\\"' in path.read_text(encoding="utf-8")
+    cloud = load_settings()
+    assert cloud.worker_kind == "cloud" and cloud.session_label == "batch-0603"
+    assert cloud.worker_id.startswith("cloud-batch-0603-")
+    assert cloud.worker_id != load_settings().worker_id  # every process is a distinct worker
 
 
 def test_backoff_is_exponential_and_capped():

@@ -475,7 +475,12 @@ def test_another_model_renamed_into_place_is_refused(tmp_path):
 
     entry = _manifest()["models"]["mtb"]
     impostor = tmp_path / entry["file"]
-    impostor.write_bytes((MODELS_DIR / "RF-mtb-v4.joblib").read_bytes())
+    source = MODELS_DIR / "RF-mtb-v4.joblib"
+    if not source.exists():
+        # Superseded models are not shipped in the handover package. Any other real
+        # model renamed into place exercises the same SHA-256 refusal.
+        source = MODELS_DIR / _manifest()["models"]["mrsa"]["file"]
+    impostor.write_bytes(source.read_bytes())
 
     with pytest.raises(ModelIntegrityError):
         verify_artifact(impostor, entry)

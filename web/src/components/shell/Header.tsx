@@ -9,6 +9,8 @@ import { Mark } from "./Mark";
 const BASE_NAV = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/future", label: "Future Vision" },
 ];
 /** Local-only: shown where the docking operations pages exist (see lib/dockingOps). */
 const DOCKING_NAV = { href: "/docking", label: "Docking" };
@@ -69,7 +71,7 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
                 key={item.href}
                 href={item.href}
                 aria-current={on ? "page" : undefined}
-                className="amr-navlink relative z-[1] inline-flex min-h-10 items-center justify-center rounded-full px-4 font-display text-[13px] font-semibold no-underline"
+                className="amr-navlink relative z-[1] inline-flex min-h-10 items-center justify-center rounded-full px-1 text-center font-display text-[11px] font-semibold leading-tight no-underline sm:px-4 sm:text-[13px]"
               >
                 {item.label}
               </Link>

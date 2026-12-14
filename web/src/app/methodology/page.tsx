@@ -1,0 +1,503 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { GlassNav } from "@/components/evidence/GlassNav";
+import { EvidenceLegend, EvidenceMark, EvidenceStatus } from "@/components/evidence/EvidenceMark";
+import { ModelCard } from "@/components/evidence/ModelCard";
+import { Page } from "@/components/primitives";
+import { OrganismCell } from "@/components/story/diagrams";
+import { Journey, Phase, Reading, Source, State, Step } from "@/components/story/MethodParts";
+import { Training } from "@/components/story/Training";
+import { getRepurposingSummary } from "@/lib/queries/repurposing";
+import { getStoryFigures, getTrainingFigures } from "@/lib/queries/story";
+import { EVIDENCE_CLASSES, type EvidenceClass } from "@/lib/evidence";
+import { NO_EXPLANATION_NOTE } from "@/lib/interpretation";
+import { getPathogens } from "@/lib/queries/core";
+import { getActiveModels, getModelCoverage } from "@/lib/queries/models";
+import {
+  DISCOVERY_THRESHOLD_TEXT,
+  DOCKING_SCREENING_TARGET_KCAL_MOL,
+  LABEL_ACTIVE_MICROMOLAR,
+  LABEL_INACTIVE_MICROMOLAR,
+} from "@/lib/science";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Methodology and model transparency · AMR Drug Repurposing",
+  description:
+    "What the platform does and does not do, where its data comes from, how its four models were validated, and what each kind of evidence means.",
+};
+
+/**
+ * The public methodology and model-transparency page. Model cards are drawn
+ * from the stored `model_versions` records, so they cannot drift from the
+ * models they describe. Nothing here is written per molecule.
+ */
+export default async function Methodology() {
+  const [models, coverage, pathogens, summary, figures, training] = await Promise.all([
+    getActiveModels().catch(() => null),
+    getModelCoverage().catch(() => null),
+    getPathogens(),
+    getRepurposingSummary(),
+    getStoryFigures(),
+    getTrainingFigures(),
+  ]);
+  const labelled = training.perPathogen.reduce((a, p) => a + p.actives + p.inactives, 0);
+  const nav = [
+    { id: "scope", letter: "1", label: "Scope" },
+    { id: "sources", letter: "2", label: "Sources" },
+    { id: "how-the-models-learned", letter: "3", label: "How they learned" },
+    { id: "training", letter: "4", label: "Training steps" },
+    { id: "models", letter: "5", label: "Models" },
+    { id: "reading", letter: "6", label: "Reading a result" },
+    { id: "evidence", letter: "7", label: "Evidence kinds" },
+    { id: "docking", letter: "8", label: "Docking" },
+    { id: "limits", letter: "9", label: "Limits" },
+    { id: "history", letter: "10", label: "Versions" },
+  ];
+  const n = (v: number) => v.toLocaleString("en-GB");
+
+  return (
+    <Page>
+      <h1 className="m-0 max-w-[18ch] font-display text-[clamp(34px,5.4vw,64px)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
+        Methodology and model transparency
+      </h1>
+      <p className="m-0 mt-5 max-w-[58ch] text-[16px] leading-relaxed text-ink-2">
+        What the project used, how its four models were trained and checked, and how to read each kind of result.
+        Everything here is computational: no new patient or laboratory experiments were performed, and every
+        candidate is a lead for laboratory testing.
+      </p>
+
+      <ol className="amr-journey m-0 mt-8 grid list-none grid-cols-2 gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 lg:grid-cols-4">
+        <Journey i={0} value={n(labelled)} text="labelled laboratory records to learn from" glyph={1} />
+        <Journey i={1} value="4" text="models, one per pathogen species" glyph={2} />
+        <Journey i={2} value={n(figures.libraryPredictions)} text={`predictions for ${n(summary.medicines)} approved medicines`} glyph={3} />
+        <Journey i={3} value={n(summary.candidates)} text="repurposing candidates, leads for the laboratory" glyph={5} accent />
+      </ol>
+
+      <GlassNav items={nav} />
+
+      <div className="mt-12 grid gap-14">
+        <Block id="scope" n={1} title="Scope" lead="What this platform does and does not do.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Card tone="documented" head="It does">
+              <li>Score approved medicines for four bacteria.</li>
+              <li>Gather the public record, labelled by kind.</li>
+              <li>Show model provenance and limits beside each score.</li>
+            </Card>
+            <Card tone="unavailable" head="It does not" dashed>
+              <li>Show a medicine treats or cures infection.</li>
+              <li>Cover resistant strains or give dosing advice.</li>
+              <li>Show a score is a probability a patient responds.</li>
+            </Card>
+          </div>
+        </Block>
+
+        <Block id="sources" n={2} title="What we used" lead="Sources, each with its live count.">
+          <ul className="m-0 grid list-none gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 md:grid-cols-2 xl:grid-cols-3">
+          <Source
+            name="ChEMBL"
+            glyph={1}
+            role="Laboratory bioactivity records and molecular structures"
+            figure={n(labelled)}
+            unit="labelled laboratory records used for training"
+            kind="experimental"
+          />
+          <Source
+            name="Molecular structures"
+            glyph={2}
+            role="The broader molecular dataset the pipeline works from"
+            figure={n(figures.validMolecules)}
+            unit="valid structures, each stored as a fingerprint"
+            kind="computational"
+          />
+          <Source
+            name="FDA Orange Book"
+            glyph={1}
+            role="Which medicines are approved"
+            figure={n(summary.medicines)}
+            unit="approved medicines in the screening library"
+            kind="clinical"
+          />
+          <Source
+            name="ClinicalTrials.gov"
+            glyph={5}
+            role="Registered clinical-study history"
+            figure={`${n(figures.registryChecked)} / ${n(summary.medicines)}`}
+            unit={`medicines checked · ${n(summary.registeredStudies)} registered studies`}
+            kind="clinical"
+          />
+          <Source
+            name="Protein Data Bank (PDB)"
+            glyph={4}
+            role="3D protein structures for docking"
+            figure={String(figures.targets.length)}
+            unit={`targets: ${figures.targets.map((t) => `${t.name}${t.pdbId ? ` (${t.pdbId})` : ""}`).join("; ")}`}
+            kind="computational"
+          />
+          <Source
+            name="RDKit and AutoDock Vina"
+            glyph={2}
+            role="Software: RDKit processes and standardises structures; AutoDock Vina runs the docking"
+            figure={n(figures.dockedMedicines)}
+            unit="library medicines docked so far (a subset)"
+            kind="computational"
+          />
+        </ul>
+        <p className="m-0 mt-3 text-[13px] text-muted">
+          The {n(figures.validMolecules)} molecular structures and the {n(summary.medicines)} approved
+          medicines are different populations. They are never added together.
+        </p>
+          <p className="m-0 mt-3 text-[13px] text-muted">
+            The {n(figures.validMolecules)} molecular structures and the {n(summary.medicines)} approved medicines are
+            different populations. They are never added together.
+          </p>
+        </Block>
+
+        <Block id="how-the-models-learned" n={3} title="How the models learned" lead="What they saw, how they learned, what they are for.">
+          <Training data={training} threshold={DISCOVERY_THRESHOLD_TEXT} />
+        </Block>
+
+        <Block id="training" n={4} title="How the training worked, step by step" lead="Eight steps, three phases.">
+          <div className="grid gap-4">
+          <Phase name="Prepare the data" note="From published measurements to labelled examples">
+            <Step n="01" title="Gather published measurements for each species" chip={n(labelled + training.ambiguous) + " records gathered"}>
+            Laboratory records from ChEMBL for MRSA, <em>E. coli</em>, <em>K. pneumoniae</em> and{" "}
+            <em>M. tuberculosis</em>: how much of a molecule it took to stop the pathogen growing.
+            </Step>
+            <Step n="02" title="Put every measurement on one scale">
+            Records come in different units. Each is converted to a molar concentration, so a value in
+            micrograms per millilitre and a value in micromolar can be compared. A record whose
+            structure cannot be read is dropped rather than guessed.
+            </Step>
+            <Step n="03" title="Label each record, or leave it out" chip={n(labelled) + " kept, " + n(training.ambiguous) + " left out"}>
+            Active if growth stopped at {LABEL_ACTIVE_MICROMOLAR} µM or less ({n(training.perPathogen.reduce((a, p) => a + p.actives, 0))}{" "}
+            records). Inactive if it took {LABEL_INACTIVE_MICROMOLAR} µM or more (
+            {n(training.perPathogen.reduce((a, p) => a + p.inactives, 0))}). In between is too close to
+            call: {n(training.ambiguous)} records left out. A &ldquo;greater than&rdquo; measurement can
+            only ever count as inactive, and a &ldquo;less than&rdquo; one only as active.
+            </Step>
+            <Step n="04" title="Describe each molecule as a fingerprint" chip={n(figures.validMolecules) + " fingerprints"}>
+            Each structure is turned into a molecular fingerprint: a fixed-length pattern of
+            structural features that lets a computer compare molecules.
+            </Step>
+          </Phase>
+          <Phase name="Learn" note="One model per species, checked on molecules it has not seen">
+            <Step n="05" title="Train one model per species" chip={"4 models"}>
+            A machine-learning model learns which fingerprint features go with activity for that
+            species. It learns from earlier laboratory observations; it does not simulate a patient.
+            </Step>
+            <Step n="06" title="Check it on molecules it has not seen">
+            Part of the data is held back during training, and the model is judged on it. Molecules
+            that share a core structure are kept on the same side of that split, so the check is not
+            flattered by near-copies.
+            </Step>
+          </Phase>
+          <Phase name="Use" note="Scoring the approved medicines, then setting aside what is already known">
+            <Step n="07" title="Score every approved medicine" chip={n(figures.libraryPredictions) + " predictions"}>
+            Each of the {n(summary.medicines)} medicines gets an AI-predicted activity for each of
+            the four species ({n(figures.libraryPredictions)} predictions). {n(summary.withActivity)}{" "}
+            reach {DISCOVERY_THRESHOLD_TEXT} for at least one species, a discovery filter rather than
+            a clinical cutoff.
+            </Step>
+            <Step n="08" title="Set aside what is already an antimicrobial" chip={n(summary.candidates) + " candidates"}>
+            Existing antimicrobials ({n(summary.existingAntibacterials)}) are identified from WHO ATC
+            codes and FDA pharmacologic classes, never from a name. {n(summary.needsReview)} that
+            neither source classifies are kept for review, not counted.{" "}
+            <strong className="font-semibold text-computational">{n(summary.candidates)}</strong> repurposing
+            candidates remain.
+            </Step>
+          </Phase>
+        </div>
+        <div className="mt-6 rounded-card border border-accent bg-raised p-5">
+          <p className="m-0 font-display text-[15px] font-semibold text-ink">A known limit</p>
+          <p className="m-0 mt-1.5 max-w-[75ch] text-[14px] leading-relaxed text-ink-2">
+            Few training records name a resistant strain (
+            {training.perPathogen
+              .map((p) => {
+                const t = p.actives + p.inactives;
+                return `${p.label} ${t ? ((p.resistant / t) * 100).toFixed(1) : "0.0"}%`;
+              })
+              .join(", ")}
+            ). The models therefore predict activity against the species, not against the resistant
+            phenotype.
+          </p>
+        </div>
+        </Block>
+
+        <Block id="models" n={5} title="Models" lead="Figures are read from each stored model record. Open a card for everything.">
+          {models === null ? (
+            <p className="m-0 text-[13px] text-muted">Could not load the model registry right now.</p>
+          ) : models.length === 0 ? (
+            <p className="m-0 text-[13px] text-ink-2">No active model is recorded.</p>
+          ) : (
+            <div className="grid gap-3">
+              <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                {models.map((m) => {
+                  const c = coverage?.find((x) => x.modelVersion === m.version);
+                  const label = pathogens.find((p) => p.key === m.pathogenKey)?.label ?? m.pathogenKey;
+                  return (
+                    <li key={m.version} className="amr-card flex flex-col gap-3 border border-rule bg-raised p-4">
+                      <div className="flex items-center gap-2.5">
+                        <OrganismCell pathogen={m.pathogenKey} size={28} />
+                        <div>
+                          <p className="m-0 font-display text-[15px] font-semibold text-ink">{label}</p>
+                          <p className="m-0 font-mono text-[11px] text-muted">{m.version}</p>
+                        </div>
+                      </div>
+                      <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
+                        <Stat k="Ranking (ROC-AUC)" v={m.heldOut?.rocAuc?.toFixed(3) ?? "not recorded"} />
+                        <Stat k="Calibration error" v={m.expectedCalibrationError?.toFixed(3) ?? "not recorded"} />
+                        <Stat k="Held-out compounds" v={m.heldOut ? n(m.heldOut.n) : "not recorded"} />
+                        <Stat k="Medicines in training" v={c ? `${n(c.inTraining)} of ${n(c.scored)}` : "not recorded"} />
+                      </dl>
+                    </li>
+                  );
+                })}
+              </ul>
+              <details className="amr-record border border-rule bg-paper">
+                <summary className="cursor-pointer px-4 py-3 font-display text-[13.5px] font-semibold text-ink">
+                  Full model cards
+                </summary>
+                <div className="grid gap-4 border-t border-rule-soft p-4">
+                  {models.map((m) => {
+                    const c = coverage?.find((x) => x.modelVersion === m.version);
+                    return (
+                      <ModelCard
+                        key={m.version}
+                        model={m}
+                        pathogen={pathogens.find((p) => p.key === m.pathogenKey)}
+                        coverage={c ? { scored: c.scored, inTraining: c.inTraining } : undefined}
+                      />
+                    );
+                  })}
+                </div>
+              </details>
+            </div>
+          )}
+        </Block>
+
+        <Block id="reading" n={6} title="How to read a result" lead="What each kind of result means, and does not mean.">
+          <div className="grid gap-4 lg:grid-cols-2">
+          <Reading
+            kind="computational"
+            term="AI-predicted activity, e.g. 81%"
+            means="How strongly the model expects the molecule to be active against that species in a laboratory test, given the patterns it learned."
+            not="A chance of curing anyone, a measurement, or a statement about the resistant strain."
+            how={`Compare medicines against the same species. ${DISCOVERY_THRESHOLD_TEXT} is where the site starts listing a medicine as worth a closer look.`}
+          />
+          <Reading
+            kind="computational"
+            term="Docking score, e.g. −9.7 kcal/mol"
+            means="A computer estimate of how well the molecule fits one selected pathogen protein. More negative is a better fit."
+            not="Proof that the molecule binds, or that it has an antimicrobial effect."
+            how={`This project screens at ${DOCKING_SCREENING_TARGET_KCAL_MOL.toFixed(1)} kcal/mol, its own target rather than a universal cutoff. Only a subset of medicines has been docked.`}
+          />
+          <Reading
+            kind="clinical"
+            term="Registered study"
+            means="A study listed on ClinicalTrials.gov names the medicine."
+            not="That the study succeeded, or that the medicine is approved for that use."
+            how="Read the listed condition: most registered studies are for the medicine's existing use."
+          />
+          <Reading
+            kind="experimental"
+            term="Laboratory record"
+            means="A measured result from a published laboratory test, recorded in ChEMBL."
+            not="A clinical result. Laboratory activity does not show a medicine works in people."
+            how="These are the measurements the models learned from, shown separately from any prediction."
+          />
+        </div>
+        <dl className="m-0 mt-4 grid gap-px overflow-hidden rounded-card border border-rule bg-rule md:grid-cols-3">
+          <State kind="none" term="No evidence found">
+            The source was searched and nothing matched. It is not the same as &ldquo;does not work&rdquo;.
+          </State>
+          <State kind="unchecked" term="Not yet checked">
+            The source has not been searched for this medicine yet.
+          </State>
+          <State term="No effect" glyph="≠">
+            A different statement altogether, which needs actual negative evidence. This site never
+            makes it.
+          </State>
+        </dl>
+          <p className="m-0 mb-2 mt-6 font-display text-[14px] font-semibold text-ink">Four questions a score cannot answer alone</p>
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {CONCEPTS.map((c) => (
+              <li key={c.head} className="amr-card border border-rule bg-raised p-4">
+                <EvidenceStatus kind={c.kind} label={c.state} />
+                <p className="m-0 mt-2 font-display text-[15px] font-semibold text-ink">{c.head}</p>
+                <p className="m-0 mt-1 text-[12.5px] leading-snug text-ink-2">{c.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 mt-3 max-w-[70ch] text-[12.5px] leading-relaxed text-muted">{NO_EXPLANATION_NOTE}</p>
+        </Block>
+
+        <Block id="evidence" n={7} title="Kinds of evidence" lead="Eight kinds, never merged.">
+          <EvidenceLegend kinds={EVIDENCE_CLASSES} />
+        </Block>
+
+        <Block id="docking" n={8} title="Docking" lead="A structural hypothesis, nothing measured.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Card tone="structural" head="Method"><li>AutoDock Vina 1.2.5, CPU.</li><li>One solved protein per organism, cofactor kept.</li></Card>
+            <Card tone="structural" head="Target"><li>{DOCKING_SCREENING_TARGET_KCAL_MOL.toFixed(1)} kcal/mol is this project&rsquo;s own mark, not a universal cutoff.</li></Card>
+            <Card tone="future" head="Later" dashed><li>Other engines need independent review. <Link href="/future#compute">Future Vision</Link></li></Card>
+          </div>
+        </Block>
+
+        <Block id="limits" n={9} title="Limits" lead="Known today.">
+          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {LIMITS.map((l) => (
+              <li key={l} className="amr-card border bg-sunken p-4 text-[13px] leading-snug text-ink-2">
+                {l}
+              </li>
+            ))}
+          </ul>
+        </Block>
+
+        <Block id="history" n={10} title="Versions" lead="Active versions only. Retired ones stay in the database.">
+          {models && models.length > 0 ? (
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+              {models.map((m) => (
+                <li key={m.version} className="amr-card border border-rule bg-raised p-4">
+                  <p className="m-0 font-mono text-[13px] font-medium text-ink">{m.version}</p>
+                  <p className="m-0 mt-1 font-mono text-[11px] text-muted">{m.datasetVersion}</p>
+                  <p className="m-0 font-mono text-[11px] text-muted">trained {m.trainedAt.slice(0, 10)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 text-[13px] text-muted">Version records are unavailable.</p>
+          )}
+          <p className="m-0 mt-3 text-[12px] text-muted">A new version needs separate scientific review before it replaces one shown here.</p>
+        </Block>
+      </div>
+
+{/* How new medicines get their scores. */}
+      <section aria-labelledby="worker-h" className="mt-14 rounded-card border border-rule bg-raised p-5 md:p-7">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center">
+          <div>
+            <h2 id="worker-h" className="m-0 font-display text-[clamp(22px,2.4vw,28px)] font-semibold tracking-[-0.02em] text-ink">
+              How newly approved medicines are scored
+            </h2>
+            <p className="m-0 mt-3 text-[14px] leading-relaxed text-ink-2">
+              A self-hosted update worker, run separately from this website, checks the FDA Orange
+              Book and ChEMBL for newly approved medicines, scores each new one with the same four
+              trained models, and publishes the results here. It runs on demand as a batch job.
+            </p>
+          </div>
+          <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+            {[
+              ["Finds", "new approved medicines and their structures"],
+              ["Scores", "each with the four trained models; it never retrains on new data"],
+              ["Checks itself", "model files are checksum-verified and a known-answer test runs on every start"],
+              ["Publishes", "the new predictions to the database this site reads"],
+            ].map(([verb, text], i) => (
+              <li key={verb} className="flex gap-3 rounded-card border border-rule-soft bg-paper p-3">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-accent font-mono text-[11px] text-accent">
+                  {i + 1}
+                </span>
+                <span className="text-[13px] leading-snug text-ink-2">
+                  <strong className="font-display font-semibold text-ink">{verb}</strong> {text}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="m-0 mt-5 border-t border-rule-soft pt-4 text-[13px] leading-relaxed text-muted">
+          The worker does not yet classify new medicines as antimicrobial or not. Until that step
+          runs, a new medicine reads &ldquo;not yet checked&rdquo; and is not counted as a
+          repurposing candidate.
+        </p>
+      </section>
+
+      {/* The code behind it. */}
+      <section aria-labelledby="code-h" className="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-card border border-ink bg-raised px-5 py-5 md:px-7">
+        <div>
+          <h2 id="code-h" className="m-0 font-display text-[18px] font-semibold text-ink">
+            The code behind it
+          </h2>
+          <p className="m-0 mt-1 max-w-[60ch] text-[14px] leading-relaxed text-ink-2">
+            The pipeline, the models&rsquo; training, the checks and this website are in one public
+            repository on GitHub.
+          </p>
+        </div>
+        <a
+          href="https://github.com/VED2107/amr-drug-repurposing"
+          target="_blank"
+          rel="noreferrer"
+          className="amr-btn-quiet"
+        >
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+          github.com/VED2107/amr-drug-repurposing <span data-arrow aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Link href="/dashboard" className="amr-btn">
+          Open the dashboard <span data-arrow aria-hidden="true">→</span>
+        </Link>
+        <Link href="/" className="amr-btn-quiet">
+          Back to the overview
+        </Link>
+      </div>
+    </Page>
+  );
+}
+
+/** A section: heading column beside its cards. */
+function Block({ id, n, title, lead, children }: { id: string; n: number; title: string; lead: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-40 grid gap-6 border-t border-ink pt-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10">
+      <header className="lg:sticky lg:top-44 lg:self-start">
+        <p className="m-0 font-mono text-[11px] text-muted">{String(n).padStart(2, "0")}</p>
+        <h2 id={`${id}-h`} className="m-0 mt-1 font-display text-[clamp(22px,2.4vw,30px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+          {title}
+        </h2>
+        <p className="m-0 mt-2 text-[13.5px] leading-snug text-ink-2">{lead}</p>
+      </header>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function Card({ tone, head, dashed, children }: { tone: EvidenceClass; head: string; dashed?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`amr-card border bg-raised p-4 ${dashed ? "border-dashed border-rule-strong" : "border-rule"}`}>
+      <EvidenceMark kind={tone} />
+      <p className="m-0 mt-2 font-display text-[15px] font-semibold text-ink">{head}</p>
+      <ul className="m-0 mt-1.5 grid list-disc gap-1 pl-4 text-[12.5px] leading-snug text-ink-2">{children}</ul>
+    </div>
+  );
+}
+
+function Stat({ k, v }: { k: string; v: string }) {
+  return (
+    <div>
+      <dt className="text-muted">{k}</dt>
+      <dd className="m-0 font-mono text-[13px] font-medium tabular-nums text-ink">{v}</dd>
+    </div>
+  );
+}
+
+const CONCEPTS: { head: string; body: string; state: string; kind: EvidenceClass }[] = [
+  { head: "Discrimination", body: "Does it rank actives above inactives? Recorded on held-out data.", state: "Documented", kind: "documented" },
+  { head: "Calibration", body: "Does 0.7 mean 70% active? Not corrected: scores are model scores.", state: "Poor to moderate", kind: "unavailable" },
+  { head: "Uncertainty", body: "How unsure is it about one molecule? Not stored.", state: "Unavailable", kind: "unavailable" },
+  { head: "Effectiveness", body: "Does it work in a patient? Outside what this site can say.", state: "Out of scope", kind: "unavailable" },
+];
+
+const LIMITS = [
+  "Validation is internal: a held-out split of the same literature. No external or laboratory validation.",
+  "The random forests are not probability-calibrated.",
+  "Few training labels name a resistant strain. Scores describe species.",
+  "Training labels lean active: papers report actives more often.",
+  "Some medicines are in a model's training data. Those scores are recall.",
+  "No per-prediction explanation and no published trial results are stored.",
+];

@@ -9,8 +9,8 @@ exporter does are
     fingerprint BLOB), and
   * refuse to run at all if demo rows are present.
 
-The last point matters. ``is_demo`` marks rows produced by ``build_demo.py`` for
-screenshots. Those are synthetic and must never reach a production database, so
+The last point matters. ``is_demo`` marks rows produced by the retired demo builder
+(Streamlit prototype) for screenshots. Those are synthetic and must never reach a production database, so
 rather than filtering them out silently the exporter stops and says so.
 
 Usage::

@@ -7,12 +7,12 @@
 #   docker compose run --rm docking-test                             # tests incl. real Vina
 #
 # Credentials come from docking.env (gitignored): DOCKING_DATABASE_URL,
-# SUPABASE_URL, SUPABASE_SECRET_KEY. See docs/BATCH_DOCKING.md.
+# SUPABASE_URL, SUPABASE_SECRET_KEY. See docs/infrastructure/BATCH_DOCKING.md.
 
 x-docking: &docking
   build:
     context: .
-    dockerfile: Dockerfile.docking
+    dockerfile: docker/docking/Dockerfile
   image: amr-docking:latest
   env_file: docking.env
   environment:

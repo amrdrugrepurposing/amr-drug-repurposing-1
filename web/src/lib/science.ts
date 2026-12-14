@@ -1,10 +1,9 @@
 /**
  * The scientific rules the interface is not allowed to break.
  *
- * This is a direct port of `app/components/explain.py` and the pathogen gate in
- * `app/data.py` from the research prototype. The behaviour is deliberately
- * identical: the prototype's test suite pins these rules, and the website
- * inherits them rather than reimplementing them by eye.
+ * Ported from the retired Streamlit prototype (`app/components/explain.py` and
+ * the pathogen gate in `app/data.py`, recoverable from Git history). The
+ * behaviour is identical and is pinned by `web/tests/science.test.mjs`.
  *
  * Everything here is pure and runs on the server as happily as the client.
  */

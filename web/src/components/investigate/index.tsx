@@ -7,6 +7,7 @@ import { StructureFigure } from "@/components/molecular/StructureFigure";
 import { formatPhase, formatStatus, medicineName, splitConditions } from "@/lib/format";
 import type { Study, StudyPage } from "@/lib/queries/investigate";
 import { existingUseText } from "@/lib/existing-use";
+import { readStudyStatus } from "@/lib/interpretation";
 import type { RepurposingPage } from "@/lib/queries/repurposing";
 import {
   ACTIVITY_LABEL,
@@ -14,6 +15,7 @@ import {
   DISCOVERY_THRESHOLD,
   DISCOVERY_THRESHOLD_TEXT,
   formatProbability,
+  matchModelledPathogen,
   mayShowProbability, studyCountText } from "@/lib/science";
 import type { PathogenKey } from "@/lib/types";
 import type { RawSearchParams } from "@/lib/url";
@@ -325,6 +327,10 @@ const GRID =
 function StudyRow({ study }: { study: Study }) {
   const conditions = splitConditions(study.conditions);
   const interventions = splitConditions(study.interventions);
+  const reading = readStudyStatus(study.status);
+  // Whether the CONDITION TEXT names one of the four modelled bacteria. This is
+  // a text match on the registration, not a check that the study is relevant.
+  const names = matchModelledPathogen(study.conditions);
   return (
     <li className={`grid gap-x-5 gap-y-2 border-b border-rule-soft px-4 py-4 last:border-b-0 ${GRID}`}>
       <div className="min-w-0">
@@ -335,6 +341,12 @@ function StudyRow({ study }: { study: Study }) {
         <p className="m-0 mt-1.5 font-mono text-[11px] text-muted">
           <span className="select-all text-ink-2">{study.nctId}</span>
           {study.startDate ? ` · start ${study.startDate}` : ""}
+        </p>
+        <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 text-[11px] leading-snug text-ink-2">
+          <EvidenceIcon kind={names ? "clinical" : "none"} size={10} />
+          {names
+            ? "Condition text names a modelled bacterium: a text match, not a check of relevance."
+            : "Registered for other conditions: it does not study this medicine against the modelled bacteria."}
         </p>
         <details className="amr-record mt-2">
           <summary className="cursor-pointer font-display text-[12px] font-medium text-ink-2">
@@ -353,9 +365,12 @@ function StudyRow({ study }: { study: Study }) {
               {study.enrollment === null ? "Not recorded" : study.enrollment.toLocaleString("en-GB")}
             </RecordLine>
           </dl>
-          <p className="m-0 mt-2 text-[11px] leading-snug text-muted">
+          <p className="m-0 mt-2 text-[11px] leading-snug text-ink-2">
+            <span className="font-medium">{reading.statusText}</span> {reading.caveat}
+          </p>
+          <p className="m-0 mt-1.5 text-[11px] leading-snug text-muted">
             As stored from ClinicalTrials.gov. Registration describes a study; it does not mean the
-            study worked.
+            study worked. Published results are not captured in this dataset.
           </p>
         </details>
       </div>

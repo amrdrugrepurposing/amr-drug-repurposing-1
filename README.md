@@ -5,7 +5,7 @@
 A working research prototype that ingests real bioactivity and regulatory data,
 trains and benchmarks machine-learning models on 1024-bit Morgan fingerprints,
 docks prioritised candidates with AutoDock Vina, attaches retrospective clinical
-context, and presents everything in a scientific dashboard.
+context, and publishes everything on a Next.js website backed by Supabase.
 
 > **Scientific boundary.** Everything this system produces is a *computational
 > prediction*. Model probabilities and docking scores are hypotheses for
@@ -43,11 +43,11 @@ COLLECT  ->  DECODE  ->  PREDICT  ->  VALIDATE  ->  DELIVER
 | **Decode** | RDKit standardisation, 1024-bit Morgan fingerprints, descriptors |
 | **Predict** | Random Forest baseline plus a benchmarked model zoo, per pathogen |
 | **Validate** | AutoDock Vina against one validated protein target per pathogen |
-| **Deliver** | Streamlit dashboard with full provenance on every number |
+| **Deliver** | Next.js website (`web/`) with full provenance on every number |
 
 ## 3. Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full module map, data
+See [docs/architecture/SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md) for the full module map, data
 model, selection protocol and automation rules.
 
 ```
@@ -58,7 +58,9 @@ src/docking     receptor prep, ligand prep, Vina
 src/clinical    ClinicalTrials.gov
 src/ranking     evidence assembly and composite scoring
 src/pipeline    the runnable stages
-app             Streamlit dashboard
+src/batchdock   batch docking queue and Docker worker
+src/updater     Docker update worker
+web             Next.js website (the only user interface)
 ```
 
 ## 4. Data sources
@@ -72,7 +74,7 @@ app             Streamlit dashboard
 | **RCSB PDB** | `https://files.rcsb.org/download/{id}.pdb` | docking target structures |
 
 No API keys are required. The source actually used for each record is stored in
-`data_sources` and on the row itself, so the dashboard never overstates
+`data_sources` and on the row itself, so the website never overstates
 provenance.
 
 > The FDA content CDN returns 404 to non-browser user agents on its public data
@@ -92,7 +94,7 @@ version it was trained on.
 
 ## 6. Label methodology
 
-Full rationale: **[docs/LABELING.md](docs/LABELING.md)**. In brief:
+Full rationale: **[docs/research/LABELING.md](docs/research/LABELING.md)**. In brief:
 
 - All potencies convert to `pActivity = -log10(molar)`.
 - `pchembl_value` is used when ChEMBL provides it; µg/mL converts via the
@@ -121,7 +123,7 @@ pip install -e ".[dev]"        # test dependencies
 ```
 
 Core dependencies are pinned in `pyproject.toml`: rdkit, pandas, numpy, scipy,
-scikit-learn, joblib, streamlit, plotly, requests, PyYAML, meeko, py3Dmol.
+scikit-learn, joblib, requests, PyYAML, python-dotenv, meeko, gemmi.
 
 ### AutoDock Vina (optional but recommended)
 
@@ -175,7 +177,7 @@ and always recorded as the baseline.
 
 Models are compared on **prevalence-adjusted PR-AUC**, because raw PR-AUC is
 bounded below by class prevalence and is not comparable across datasets with
-different balance. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+different balance. See [docs/architecture/SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md).
 
 ## 10. Prediction
 
@@ -257,43 +259,22 @@ infection context — intervention text is deliberately excluded, so an antibiot
 given as background therapy in an oncology trial is not miscounted as AMR
 evidence.
 
-Drugs that return nothing are still recorded, so the dashboard distinguishes
+Drugs that return nothing are still recorded, so the website distinguishes
 **"no trials found"** from **"never looked"**.
 
-## 15. Dashboard
+## 15. Website
+
+The Next.js site in `web/` is the only user interface. It reads Supabase.
 
 ```bash
-streamlit run app/streamlit_app.py
+cd web
+npm install --no-save      # npm ci fails until the lockfile is regenerated
+npm run dev -- --port 3222
 ```
 
-See `docs/CODEBASE_MAP.md` for a file-by-file map of the repository.
-
-Thirteen pages: Overview, Drug screening, Candidate explorer, Drug details,
-Case study, Medicine x Disease, Molecular analysis, Docking and 3D, Clinical
-evidence, Model and dataset, Pipeline, Retraining and Run history.
-
-Medicine x Disease answers "could this medicine matter for this condition?" from
-stored evidence only. It grades each pairing Clinical, Experimental,
-Computational, No evidence found or Not yet checked, and shows a probability only
-where a trained model exists - that is, for the four bacteria and nothing else.
-
-Opening the dashboard performs **no computation** beyond reading stored results.
-
-[DEMO.md](DEMO.md) is a scripted walkthrough of the dashboard with the exact
-navigation, the demo candidate and the expected values.
-[WEBSITE_UI_HANDOFF.md](docs/WEBSITE_UI_HANDOFF.md) specifies the production website
-that will be built from this prototype; nothing in it is built yet.
-
-### Demo mode
-
-```bash
-python scripts/build_demo.py
-AMR_DB_PATH=data/demo/amr_demo.sqlite streamlit run app/streamlit_app.py
-```
-
-Builds a deterministic subset of a completed run with every row flagged
-`is_demo = 1`, so the dashboard shows a **DEMO DATA** banner. It contains real
-data, clearly labelled — nothing is fabricated — and needs no network access.
+See `web/README.md`, `docs/architecture/WEBSITE_UI_HANDOFF.md` and
+`docs/engineering/DEVELOPMENT_SETUP.md`. The Streamlit prototype and its demo
+mode were retired in 2026-12 (`docs/reports/CODEBASE_CLEANUP_REPORT.md`).
 
 ## 16. Testing
 
@@ -315,18 +296,18 @@ No test touches the network or the project database.
 
 ## 17. Limitations
 
-See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full statement. The most
+See [docs/research/LIMITATIONS.md](docs/research/LIMITATIONS.md) for the full statement. The most
 important:
 
 - **Publication bias.** ChEMBL over-represents actives; absolute metrics must be
-  read against the class prevalence, which the dashboard displays.
+  read against the class prevalence, which the website displays.
 - **Susceptible-strain data — the most important caveat.** Only **7.2%** of the
   35,232 labelled records come from an assay that explicitly names a resistant
   strain (MRSA 12.9%, K. pneumoniae 13.9%, M. tuberculosis 1.9%, **E. coli
   0.0%**). A model trained on them predicts *antibacterial activity against the
   species*, **not** *activity against the resistant phenotype*. A high MRSA
   probability means the compound resembles chemistry that inhibits
-  *S. aureus* — not that it overcomes methicillin resistance. The dashboard
+  *S. aureus* — not that it overcomes methicillin resistance. The website
   states this fraction on the Overview page, on each pathogen card and in a
   dedicated Resistance evidence tab.
 - **Rigid-receptor docking without cofactors.** Scores describe an apo pocket
@@ -350,7 +331,7 @@ important:
   than left as comparable candidates.
 - **Superseded predictions stay in the database.** `predictions` is unique per
   (molecule, pathogen, **model version**), so a retrain adds a generation rather
-  than replacing one. The dashboard filters every prediction query to the ACTIVE
+  than replacing one. The website filters every prediction query to the ACTIVE
   model; anything reading `predictions` directly must do the same or one medicine
   will appear with two different probabilities.
 
@@ -389,14 +370,12 @@ python -m src.pipeline.run --incremental   # only what is new
 python -m src.pipeline.run --skip-dock     # skip a stage
 python -m src.pipeline.train --check       # retraining status
 
-# Dashboard
-streamlit run app/streamlit_app.py
-python scripts/build_demo.py               # deterministic offline demo
+# Website
+cd web && npm run dev -- --port 3222
 
 # Utilities
 python scripts/check_environment.py        # diagnose packages, Vina, network
 python scripts/backfill_curves.py --active # regenerate stored ROC/PR curve points
-python scripts/responsive_qa.py            # measured layout QA at 1440/1024/760/400px
 python -m scripts.promote_clean_dataset_models --dry-run   # promote on dataset integrity
 
 # Tests
