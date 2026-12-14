@@ -35,7 +35,7 @@ Everything below is still to do. Items marked **needs review** must not be done 
 **Docs and verification**
 9. Final numbers into `WEBSITE_REDESIGN_REPORT.md` and `EXPLAINABILITY_IMPLEMENTATION_REPORT.md`; add the new routes and components to `docs/architecture/CODEBASE_MAP.md`.
 10. Regression tests still missing: responsive component behaviour, loading and error states of the dossier.
-11. Verification not yet recorded: `npm run build` locally, the Python suite, and a clean `test:data` run (the first rerun after the test edits was disturbed by a branch switch; a second run was started and its result is not recorded here).
+11. Last `npm run test:data` run (after the intentional test edits): 84 of 87 passed. The 3 failures are dashboard count checks ("the activity ranges partition each list", "MRSA: all candidates = documented candidates + additional ones", "the dashboard counts the approved library, not every molecule"). They were not investigated; they did not appear in the earlier run, so check whether live data moved or whether the dashboard changed before assuming a regression. `npm run build` locally and the Python suite were not run. A Vercel preview build of the branch did succeed.
 12. Docking run FUL-20261003 (below) is untouched. Restarting a worker needs the owner's approval.
 13. Deployment: the branch was merged into `master` and pushed at the owner's request. The production deployment follows from Vercel's Git integration; its result was not checked here.
 
