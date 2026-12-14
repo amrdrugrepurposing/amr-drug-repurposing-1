@@ -8,10 +8,10 @@
 # The same image runs on a laptop, a cloud VM or a cluster node. Workers share
 # nothing but the database and the bucket, so start as many as there are CPUs.
 #
-#   docker build -f Dockerfile.docking -t amr-docking:latest .
+#   docker build -f docker/docking/Dockerfile -t amr-docking:latest .
 #   docker run -d --env-file docking.env amr-docking:latest worker
 #
-# See docs/BATCH_DOCKING.md.
+# See docs/infrastructure/BATCH_DOCKING.md.
 
 FROM python:3.12-slim
 
@@ -28,8 +28,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY requirements-docking.txt ./
-RUN pip install -r requirements-docking.txt
+COPY docker/docking/requirements.txt ./requirements.txt
+RUN pip install -r requirements.txt
 
 # AutoDock Vina 1.2.5, the official static Linux build from the Forli lab's
 # release page — the same version as the research pipeline's tools/vina.exe.

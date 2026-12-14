@@ -1,7 +1,7 @@
 {
   "name": "amr-docking-commands",
   "private": true,
-  "description": "Batch docking commands. Scripts only: the website is the separate Next.js project in web/, and the docking worker runs in Docker (Dockerfile.docking). See docs/BATCH_DOCKING.md.",
+  "description": "Batch docking commands. Scripts only: the website is the separate Next.js project in web/, and the docking worker runs in Docker (docker/docking/Dockerfile). See docs/infrastructure/BATCH_DOCKING.md.",
   "scripts": {
     "docking:build": "docker compose build docking-worker",
     "docking:migrate": "docker compose run --rm docking migrate",

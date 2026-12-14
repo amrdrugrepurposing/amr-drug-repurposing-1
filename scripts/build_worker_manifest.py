@@ -11,7 +11,7 @@ probability stored in ``data/amr.sqlite`` for that medicine, pathogen and ACTIVE
 model version. Re-run this after promoting a model, then rebuild the image:
 
     python scripts/build_worker_manifest.py
-    docker build -f Dockerfile.worker -t amr-worker:latest .
+    docker build -f docker/worker/Dockerfile -t amr-worker:latest .
 """
 
 from __future__ import annotations

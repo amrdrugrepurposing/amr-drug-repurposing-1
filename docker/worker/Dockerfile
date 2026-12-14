@@ -11,12 +11,12 @@
 # string supplied at run time. Nothing in here trains a model.
 #
 # Build (from the repository root):
-#   docker build -f Dockerfile.worker -t amr-worker:latest .
+#   docker build -f docker/worker/Dockerfile -t amr-worker:latest .
 #
 # Run one update:
 #   docker run --rm --env-file worker.env amr-worker:latest
 #
-# See docs/UPDATE_WORKER.md for the full set of commands.
+# See docs/infrastructure/UPDATE_WORKER.md for the full set of commands.
 
 FROM python:3.12-slim AS base
 
@@ -39,8 +39,8 @@ WORKDIR /app
 
 # Dependencies first, so that changing source code does not reinstall RDKit and
 # scikit-learn on every build.
-COPY requirements-worker.txt ./
-RUN pip install --upgrade pip && pip install -r requirements-worker.txt
+COPY docker/worker/requirements.txt ./requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # The scientific engine. `src/` is copied whole because the worker imports the
 # real standardisation, fingerprint, descriptor and model code rather than
