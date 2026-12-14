@@ -2,7 +2,7 @@
  * Domain types for the AMR Research website.
  *
  * These mirror the scientific schema in `data/amr.sqlite` (see
- * `docs/ARCHITECTURE.md`). Field names are preserved from the source system so
+ * `docs/architecture/SYSTEM_ARCHITECTURE.md`). Field names are preserved from the source system so
  * that a value can always be traced back to the column it came from.
  *
  * Nullability is meaningful here and is never smoothed over. `null` means the

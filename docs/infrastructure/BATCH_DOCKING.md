@@ -60,7 +60,7 @@ are not docking failures and are not in the denominator.
 
 | Parameter | Value |
 | --- | --- |
-| Engine | AutoDock Vina 1.2.5 (official Linux build, SHA-256 pinned in `Dockerfile.docking`) |
+| Engine | AutoDock Vina 1.2.5 (official Linux build, SHA-256 pinned in `docker/docking/Dockerfile`) |
 | Exhaustiveness | 8 (Vina default) |
 | Modes / energy range | 9 / 3 kcal/mol |
 | Seed | 42 (deterministic: identical poses and scores at `--cpu 1`, 4 and 8, verified) |
@@ -123,14 +123,11 @@ Operational settings: `DOCKING_CONCURRENCY` (default: CPUs − 1),
 
 ## Adding machines
 
-Free Kaggle notebook sessions can join the same queue as extra workers:
-`kaggle/docking_worker.ipynb`, set up as described in `docs/KAGGLE_DOCKING.md`.
-
 Workers share nothing but the database and the bucket. On any Linux machine
 with Docker:
 
 ```bash
-docker build -f Dockerfile.docking -t amr-docking:latest .
+docker build -f docker/docking/Dockerfile -t amr-docking:latest .
 docker run -d --restart unless-stopped --env-file docking.env \
   -e DOCKING_CONCURRENCY=$(( $(nproc) - 1 )) amr-docking:latest worker
 ```

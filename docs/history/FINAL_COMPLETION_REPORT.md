@@ -24,7 +24,7 @@ not verified says so.
 | Docking coverage stated and expanded | The page now shows the denominator; docking was extended from 30 to 53 medicines. |
 | Browser QA | 13 pages × 4 viewports measured in a real browser. 0 page overflow, 0 element overflow. |
 | Performance measured | Every page timed to first readable content. |
-| Documentation | `DEMO.md`, `docs/WEBSITE_UI_HANDOFF.md`, `FINAL_COMPLETION_REPORT.md` written; `README.md` updated. |
+| Documentation | `DEMO.md`, `docs/architecture/WEBSITE_UI_HANDOFF.md`, `docs/history/FINAL_COMPLETION_REPORT.md` written; `README.md` updated. |
 | Tests | 337 → **356 passing, 0 failing.** No test was weakened or removed. |
 
 ## 2. What was already complete, and verified rather than rebuilt
@@ -67,8 +67,8 @@ Verified by reading the code and running it — not taken on trust from the brie
 | `tests/test_ingestion.py` | Four tests for query-term normalisation. |
 | `tests/test_integration.py` | A scaffold in two splits is reported as CRITICAL leakage. |
 | `tests/test_dashboard.py` | Docking coverage (3), active-model-only predictions (6), training-membership disclosure (3); clinical-coverage assertion updated for full coverage and strengthened. |
-| `README.md` | Clinical commands and resumability; four new limitations; new scripts; links to `DEMO.md` and `docs/WEBSITE_UI_HANDOFF.md`. |
-| `DEMO.md`, `docs/WEBSITE_UI_HANDOFF.md`, `FINAL_COMPLETION_REPORT.md` | New. |
+| `README.md` | Clinical commands and resumability; four new limitations; new scripts; links to `DEMO.md` and `docs/architecture/WEBSITE_UI_HANDOFF.md`. |
+| `DEMO.md`, `docs/architecture/WEBSITE_UI_HANDOFF.md`, `docs/history/FINAL_COMPLETION_REPORT.md` | New. |
 
 ## 4. Clinical coverage decision — PATH A, with evidence
 
@@ -361,7 +361,7 @@ remains available for a network-free demo via `scripts/build_demo.py`.
 
 ## 16. Website handoff
 
-**[WEBSITE_UI_HANDOFF.md](docs/WEBSITE_UI_HANDOFF.md)** specifies the production
+**[WEBSITE_UI_HANDOFF.md](docs/architecture/WEBSITE_UI_HANDOFF.md)** specifies the production
 website: the rules it inherits, its information architecture across 13 areas,
 the full reusable-component inventory with states, responsive behaviour and
 accessibility requirements per component, the conceptual data contract for 12
@@ -372,7 +372,7 @@ prototype and was not redesigned.
 
 ## 17. Recommended next step
 
-Hand `docs/WEBSITE_UI_HANDOFF.md` to the website design phase, and start with the
+Hand `docs/architecture/WEBSITE_UI_HANDOFF.md` to the website design phase, and start with the
 evidence primitives — badge, ladder, activity indicator, limitation callout.
 They are where the honesty rules live, and every other component depends on
 them.

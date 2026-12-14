@@ -67,7 +67,7 @@ its own and recorded in `pipeline_runs`.
 | `src/docking/vina_runner.py` | Vina execution and output parsing |
 | `src/clinical/evidence.py` | ClinicalTrials.gov v2 client |
 | `src/ranking/rank.py` | Evidence assembly, composite score |
-| `app/` | Streamlit dashboard |
+| `web/` | Next.js website (the only user interface) |
 
 ## Data model
 

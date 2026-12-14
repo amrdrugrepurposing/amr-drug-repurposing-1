@@ -111,7 +111,7 @@ pathogens:
     resistance_markers: ["mdr", "xdr", "rifampicin-resistant", "isoniazid-resistant"]
 
 # -----------------------------------------------------------------------------
-# Activity labelling strategy  (see docs/LABELING.md)
+# Activity labelling strategy  (see docs/research/LABELING.md)
 # -----------------------------------------------------------------------------
 labeling:
   # All potencies are converted to a common pActivity = -log10(molar value).

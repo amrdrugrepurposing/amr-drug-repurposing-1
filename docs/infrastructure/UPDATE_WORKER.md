@@ -96,7 +96,7 @@ From the repository root, because the build context includes `src/`,
 `configs/` and the four model artifacts:
 
 ```bash
-docker build -f Dockerfile.worker -t amr-worker:latest .
+docker build -f docker/worker/Dockerfile -t amr-worker:latest .
 ```
 
 The image is roughly 1.6 GB: RDKit and scikit-learn account for most of it, and
@@ -237,7 +237,7 @@ at build time, and only the four ACTIVE artifacts are included:
 
 All four are random forests trained on dataset `DS-20260921-fe8c6cb8-78df2c`
 with features `morgan-r2-1024-v1`, under scikit-learn 1.9.1, NumPy 2.5.3 and
-RDKit 2026.03.6. `requirements-worker.txt` pins the same versions. The table is
+RDKit 2026.03.6. `docker/worker/requirements.txt` pins the same versions. The table is
 generated: `src/updater/model_manifest.json` is the source, written by
 `scripts/build_worker_manifest.py` from the files and the research database.
 
@@ -263,7 +263,7 @@ uses.
 2. Publish the new `model_versions` row and its predictions to Supabase.
 3. Copy the new artifact into `models/`.
 4. Update `EXPECTED_ACTIVE_MODELS` in `src/updater/config.py` and the `COPY`
-   list in `Dockerfile.worker`.
+   list in `docker/worker/Dockerfile`.
 5. Run `python scripts/build_worker_manifest.py` to re-pin checksums and known
    answers from the research database.
 6. Rebuild the image. The build fails if an artifact does not match the
@@ -280,11 +280,11 @@ fallback model and no default probability.
 
 | When | Check | Code |
 | --- | --- | --- |
-| `docker build` | Size and SHA-256 of all four artifacts, and training-library versions | `src/updater/integrity.py`, `RUN` step in `Dockerfile.worker` |
+| `docker build` | Size and SHA-256 of all four artifacts, and training-library versions | `src/updater/integrity.py`, `RUN` step in `docker/worker/Dockerfile` |
 | Every start, before unpickling | The registry version must be the pinned one; size and SHA-256 must match | `models.load_active_models` |
 | After unpickling | The bundle's `model_version`, `pathogen_key`, `feature_version` and `n_features` must match | `integrity.verify_bundle` |
 | Every start, before scoring | 5 medicines × 4 models recomputed through the new-medicine path, within 1e-9 of the manifest **and** of the live Supabase rows | `integrity.run_known_answers` |
-| Docker `HEALTHCHECK` | `--check` runs all of the above | `Dockerfile.worker` |
+| Docker `HEALTHCHECK` | `--check` runs all of the above | `docker/worker/Dockerfile` |
 
 Tests: `tests/test_update_worker.py` covers corrupted, missing, renamed and
 unpinned artifacts, a different scikit-learn, and a drifting answer. It also

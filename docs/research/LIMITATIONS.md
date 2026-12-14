@@ -214,12 +214,6 @@ larger dataset and a longer run.
 Appropriate for a prototype at this scale, and deliberately chosen over a
 distributed setup. It is not a multi-writer production store.
 
-### Demo mode is a subset, not a simulation
-
-`scripts/build_demo.py` copies a deterministic slice of a real run and flags
-every row `is_demo = 1`. It contains real data, clearly labelled. It does not
-fabricate predictions, docking scores or trial records.
-
 ## What this system does not do
 
 - It does not demonstrate that any drug treats any infection.
