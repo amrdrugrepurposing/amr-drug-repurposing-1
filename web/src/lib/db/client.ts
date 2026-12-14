@@ -3,6 +3,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
+import { SUPABASE_ROOT_CA } from "./supabase-ca";
+
 /**
  * The single database entry point for the website.
  *
@@ -96,7 +98,18 @@ async function createSupabaseDriver(): Promise<Driver> {
     );
   }
   const { default: postgres } = await import("postgres");
+  const host = new URL(url).hostname;
+  const local = host === "localhost" || host === "127.0.0.1" || host === "::1";
   const open = () => postgres(url, {
+    /*
+      Encrypted and authenticated: the server certificate must chain to a CA we
+      trust and match the host name. Verification is never switched off; a
+      different CA (a self-managed Postgres, say) is supplied through
+      DATABASE_SSL_CA as PEM text, not by relaxing the check.
+    */
+    ssl: local
+      ? false
+      : { ca: process.env.DATABASE_SSL_CA ?? SUPABASE_ROOT_CA, rejectUnauthorized: true },
     // Required for Supabase's transaction pooler, which is what a serverless
     // deployment on Vercel should connect through.
     prepare: false,
