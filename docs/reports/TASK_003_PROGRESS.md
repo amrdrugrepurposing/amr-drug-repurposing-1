@@ -95,7 +95,7 @@ Done for what exists. If explanation metadata is ever added it needs a typed con
 | Regression tests: interpretation, training labels, missing explanation, missing evidence, model-version consistency, antimicrobial classification, study interpretation, future versus implemented | Done (39 unit tests in `interpretation.test.mjs`) |
 | Regression tests: responsive component behaviour, loading and error states | Open |
 | TypeScript, ESLint | Done on source (clean) |
-| `npm run test:data` | Partial: last run 84 of 87; 3 dashboard-count failures not investigated |
+| `npm run test:data` | Done: 87 of 87 on a stable tree (an earlier run showed 3 dashboard-count failures that did not recur; they coincided with a branch switch and merge while the dev server was running) |
 | `npm run test:science` | Done (11 of 11 at last run) |
 | Next.js production build locally | Open (a Vercel preview build did succeed) |
 | Python suite | Open |
