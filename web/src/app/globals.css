@@ -21,7 +21,7 @@
   --color-ink: #12130f; /* primary text (never #000) */
   --color-ink-2: #4a4840; /* secondary text */
   --color-muted: #6e6a5f; /* captions, mono labels */
-  --color-faint: #8e887a; /* de-emphasised */
+  --color-faint: #726d60; /* de-emphasised; 4.6:1 on paper, AA for small text */
   --color-fainter: #a8a294; /* nav group labels */
 
   /* --- Rules --- */
@@ -684,4 +684,48 @@ table {
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
     0 1px 2px rgba(18, 19, 15, 0.05),
     0 24px 48px -28px rgba(18, 19, 15, 0.28);
+}
+
+/* ── Loading placeholders ────────────────────────────────────────────────
+   A slow, low-contrast sweep: enough to read as "still arriving", not
+   enough to pull the eye. Removed under prefers-reduced-motion by the
+   global rule above, which leaves the plain sunken block. */
+.amr-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-sunken) 0%,
+    var(--color-raised) 50%,
+    var(--color-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: amr-skeleton-sweep 1600ms ease-in-out infinite;
+}
+@keyframes amr-skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Bento on a phone. A column of identical boxes reads as a list to scroll past;
+   two columns with a lone last tile spanning both gives the page a rhythm.
+   Above 640px every grid keeps the columns its own classes set. Only put this
+   on grids of short tiles: at 360px a column is about 165px wide. */
+@media (max-width: 639px) {
+  .amr-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .amr-bento > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+/* A registry row lifts on hover so a long list stays trackable by eye. */
+.amr-study-row {
+  transition: background-color 120ms ease;
+}
+.amr-study-row:hover {
+  background-color: var(--color-sunken);
 }

@@ -1,0 +1,165 @@
+{
+  "about": "Experimental calibrated candidates from the Task 003 local refinement. NOT production. Not registered in model_versions, not referenced by the update worker, and not used for any score on the website. Promotion requires independent scientific review and owner approval.",
+  "candidates": {
+    "ecoli": {
+      "baseline_model_version": "RF-ecoli-v4",
+      "bytes": 180451381,
+      "dataset_version": "DS-20260921-fe8c6cb8-78df2c",
+      "feature_version": "morgan-r2-1024-v1",
+      "file": "RFCAL-ecoli-exp1.joblib",
+      "how_it_was_fitted": {
+        "calibration": "5-fold internal cross-validation",
+        "calibration_method": "isotonic",
+        "design": "C_internal_cv",
+        "fitted_on": "train + validation (the production fitting data)",
+        "scores": "the fitted object outputs calibrated probabilities directly"
+      },
+      "intended_use": "Local research only: measuring whether calibration of the existing classifiers can be improved on the frozen dataset. Not for scoring medicines shown to readers.",
+      "known_limitations": [
+        "Validation remains internal: a scaffold-split hold-out of the same ChEMBL literature.",
+        "The calibration map is fitted on literature compounds whose active share is 53 to 80 per cent, far from the approved-medicine population the site screens, so calibrated output does not transfer to that population.",
+        "No external, prospective or laboratory validation exists.",
+        "Resistance-phenotype coverage is unchanged: the model describes the species.",
+        "No per-prediction explanation is produced."
+      ],
+      "model_version": "RFCAL-ecoli-exp1",
+      "random_seed": 42,
+      "review_status": "NOT REVIEWED: requires independent scientific review",
+      "sha256": "ec57487d24dee26203525b316eb7a6d109ae38e281d2c60f636385c7f73d8cd7",
+      "status": "EXPERIMENTAL",
+      "test_metrics": {
+        "brier_score": 0.0685468617794225,
+        "ece": 0.04196523839194509,
+        "mce": 0.26827014664984755,
+        "n": 1063,
+        "pr_auc": 0.986817730280928,
+        "pr_auc_normalized": 0.941613530369277,
+        "roc_auc": 0.9531009518023492
+      },
+      "variant": "C_isotonic"
+    },
+    "kpneumoniae": {
+      "baseline_model_version": "RF-kpneumoniae-v5",
+      "bytes": 146729589,
+      "dataset_version": "DS-20260921-fe8c6cb8-78df2c",
+      "feature_version": "morgan-r2-1024-v1",
+      "file": "RFCAL-kpneumoniae-exp1.joblib",
+      "how_it_was_fitted": {
+        "calibration": "5-fold internal cross-validation",
+        "calibration_method": "isotonic",
+        "design": "C_internal_cv",
+        "fitted_on": "train + validation (the production fitting data)",
+        "scores": "the fitted object outputs calibrated probabilities directly"
+      },
+      "intended_use": "Local research only: measuring whether calibration of the existing classifiers can be improved on the frozen dataset. Not for scoring medicines shown to readers.",
+      "known_limitations": [
+        "Validation remains internal: a scaffold-split hold-out of the same ChEMBL literature.",
+        "The calibration map is fitted on literature compounds whose active share is 53 to 80 per cent, far from the approved-medicine population the site screens, so calibrated output does not transfer to that population.",
+        "No external, prospective or laboratory validation exists.",
+        "Resistance-phenotype coverage is unchanged: the model describes the species.",
+        "No per-prediction explanation is produced."
+      ],
+      "model_version": "RFCAL-kpneumoniae-exp1",
+      "random_seed": 42,
+      "review_status": "NOT REVIEWED: requires independent scientific review",
+      "sha256": "5e1be77dd26096d610c9c72205f2a1467950bfc138a45ea148ce04cf65757383",
+      "status": "EXPERIMENTAL",
+      "test_metrics": {
+        "brier_score": 0.05758251657372588,
+        "ece": 0.041991092896512386,
+        "mce": 0.5818425316123619,
+        "n": 840,
+        "pr_auc": 0.9903519302033401,
+        "pr_auc_normalized": 0.9626526330451876,
+        "roc_auc": 0.9731749894593574
+      },
+      "variant": "C_isotonic"
+    },
+    "mrsa": {
+      "baseline_model_version": "RF-mrsa-v4",
+      "bytes": 185185525,
+      "dataset_version": "DS-20260921-fe8c6cb8-78df2c",
+      "feature_version": "morgan-r2-1024-v1",
+      "file": "RFCAL-mrsa-exp1.joblib",
+      "how_it_was_fitted": {
+        "calibration": "5-fold internal cross-validation",
+        "calibration_method": "isotonic",
+        "design": "C_internal_cv",
+        "fitted_on": "train + validation (the production fitting data)",
+        "scores": "the fitted object outputs calibrated probabilities directly"
+      },
+      "intended_use": "Local research only: measuring whether calibration of the existing classifiers can be improved on the frozen dataset. Not for scoring medicines shown to readers.",
+      "known_limitations": [
+        "Validation remains internal: a scaffold-split hold-out of the same ChEMBL literature.",
+        "The calibration map is fitted on literature compounds whose active share is 53 to 80 per cent, far from the approved-medicine population the site screens, so calibrated output does not transfer to that population.",
+        "No external, prospective or laboratory validation exists.",
+        "Resistance-phenotype coverage is unchanged: the model describes the species.",
+        "No per-prediction explanation is produced."
+      ],
+      "model_version": "RFCAL-mrsa-exp1",
+      "random_seed": 42,
+      "review_status": "NOT REVIEWED: requires independent scientific review",
+      "sha256": "92aab80e72bdd510e9b5a280e7e6e2e0b0262e01bf4e22398ae76c3b89df08ae",
+      "status": "EXPERIMENTAL",
+      "test_metrics": {
+        "brier_score": 0.07076002558966993,
+        "ece": 0.04362170835602765,
+        "mce": 0.3659966077960214,
+        "n": 913,
+        "pr_auc": 0.9896277993505739,
+        "pr_auc_normalized": 0.9482523541370161,
+        "roc_auc": 0.9590687925742946
+      },
+      "variant": "C_isotonic"
+    },
+    "mtb": {
+      "baseline_model_version": "RF-mtb-v5",
+      "bytes": 40046986,
+      "dataset_version": "DS-20260921-fe8c6cb8-78df2c",
+      "feature_version": "morgan-r2-1024-v1",
+      "file": "RFCAL-mtb-exp1.joblib",
+      "how_it_was_fitted": {
+        "calibration": "fitted on the untouched validation split",
+        "calibration_method": "isotonic",
+        "design": "B_honest_holdout",
+        "fitted_on": "train split only",
+        "scores": "the estimator's score must be passed through the stored calibration map"
+      },
+      "intended_use": "Local research only: measuring whether calibration of the existing classifiers can be improved on the frozen dataset. Not for scoring medicines shown to readers.",
+      "known_limitations": [
+        "Validation remains internal: a scaffold-split hold-out of the same ChEMBL literature.",
+        "The calibration map is fitted on literature compounds whose active share is 53 to 80 per cent, far from the approved-medicine population the site screens, so calibrated output does not transfer to that population.",
+        "No external, prospective or laboratory validation exists.",
+        "Resistance-phenotype coverage is unchanged: the model describes the species.",
+        "No per-prediction explanation is produced."
+      ],
+      "model_version": "RFCAL-mtb-exp1",
+      "random_seed": 42,
+      "review_status": "NOT REVIEWED: requires independent scientific review",
+      "sha256": "364c6fe632117eac860e5bf9ec59426f9d991d8a4b644b98becef859f324717a",
+      "status": "EXPERIMENTAL",
+      "test_metrics": {
+        "brier_score": 0.08189627031432636,
+        "ece": 0.10214725833651471,
+        "mce": 0.4375,
+        "n": 852,
+        "pr_auc": 0.9530227149427638,
+        "pr_auc_normalized": 0.8996876018326686,
+        "roc_auc": 0.9513408244673494
+      },
+      "variant": "B_isotonic"
+    }
+  },
+  "environment": {
+    "libraries": {
+      "numpy": "2.5.3",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": "3.14.3",
+      "rdkit": "2026.03.6",
+      "scikit-learn": "1.9.1"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.3"
+  },
+  "generated_at": "2026-12-15T15:43:03+00:00"
+}

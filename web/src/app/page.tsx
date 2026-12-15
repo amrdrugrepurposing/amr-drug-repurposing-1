@@ -27,7 +27,14 @@ export default async function Overview() {
       {/* --- Opening ---------------------------------------------------- */}
       <section className="grid gap-10 pt-2 md:pt-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
         <div className="lg:pt-10">
-          <h1 className="m-0 max-w-[16ch] text-balance font-display text-[clamp(38px,6.4vw,84px)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
+          {/* A kicker says what the page is before the headline says why it
+              matters: a reader landing cold knows the kind of thing this is. */}
+          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            <span className="text-ink">Computational screen</span>
+            <span aria-hidden="true" className="h-px w-8 bg-rule-strong" />
+            <span>{summary.medicines.toLocaleString("en-GB")} approved medicines · 4 pathogens</span>
+          </p>
+          <h1 className="m-0 mt-5 max-w-[16ch] text-balance font-display text-[clamp(38px,6.4vw,84px)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
             Old medicines, new questions.
           </h1>
           <p className="m-0 mt-6 max-w-[60ch] text-pretty text-[17px] leading-relaxed text-ink-2">
@@ -74,7 +81,7 @@ export default async function Overview() {
         title="What is drug repurposing?"
         lede="Finding a new use for a medicine that is already approved. Its safety in people is already known, so testing a new use can be faster and cheaper than starting from nothing."
       >
-        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
+        <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 md:grid-cols-3">
           {REPURPOSING_EXAMPLES.map((e) => (
             <li key={e.name} className="amr-repurpose flex flex-col rounded-card border border-rule bg-raised p-5 md:p-6">
               <p className="m-0 flex items-center gap-2.5 font-display text-[18px] font-semibold text-ink">
@@ -215,21 +222,24 @@ function PopulationPanel({
       <MolecularSources total={molecules} sources={sources} />
 
       {/* Sheet two: the approved-medicine library, the population screened. */}
-      <div className="rounded-card border border-rule bg-raised px-6 pb-5 pt-5 md:px-7">
-        <p className="m-0 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Approved-medicine library</p>
-        <p className="amr-key-library m-0 mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-mono text-[clamp(34px,3.6vw,46px)] font-medium tabular-nums leading-none tracking-[-0.02em] text-ink">
+      <div className="rounded-card border border-rule bg-raised p-5 md:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule-soft pb-3">
+          <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Approved-medicine library</p>
+          <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2">Source · FDA Orange Book</p>
+        </div>
+        <p className="amr-key-library m-0 mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-display text-[clamp(30px,3vw,40px)] font-semibold tabular-nums leading-none tracking-[-0.035em] text-ink">
             {n(medicines)}
           </span>
           <span className="text-[15px] text-ink">approved medicines checked</span>
         </p>
 
-        <div className="mt-4 max-w-[400px]">
+        <div className="mt-3 max-w-[400px]">
           <UnitField count={pills} marked={marked} />
           {/* The bracket: under the indigo capsules, naming what they are. */}
           <div className="amr-key-candidates relative mt-1.5" style={{ width: `${(marked / pills) * 100}%` }}>
             <span aria-hidden="true" className="amr-bracket block h-2 border-x border-b border-computational" />
-            <p className="m-0 mt-2 font-mono text-[26px] font-medium tabular-nums leading-none text-computational">
+            <p className="m-0 mt-2 font-display text-[26px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-computational">
               {n(candidates)}
             </p>
           </div>
@@ -239,14 +249,14 @@ function PopulationPanel({
           </p>
         </div>
 
-        <p className="m-0 mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule-soft pt-4">
+        <p className="m-0 mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule-soft pt-3.5">
           <span className="self-center">
             <EvidenceIcon kind="clinical" size={10} />
           </span>
-          <span className="font-mono text-[22px] font-medium tabular-nums leading-none text-ink">{n(studies)}</span>
+          <span className="font-display text-[22px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{n(studies)}</span>
           <span className="text-[13px] text-ink-2">registered clinical studies linked to them</span>
         </p>
-        <p className="m-0 mt-4 font-mono text-[10.5px] leading-relaxed text-faint">
+        <p className="m-0 mt-3 text-[11px] leading-snug text-faint">
           One capsule ≈ {UNIT} medicines. Rounded.
         </p>
       </div>
@@ -275,44 +285,46 @@ function MolecularSources({
     { key: "other", value: sources.other, label: "other ChEMBL drug entries outside that library", tone: "bg-rule-strong" },
   ].filter((p) => p.value > 0);
   return (
-    <div className="amr-key-molecules amr-prov rounded-card border border-rule bg-raised px-6 py-5 md:px-7">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="m-0 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Broader molecular dataset</p>
-        <p className="m-0 inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-2">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-experimental" />
+    <div className="amr-key-molecules amr-prov rounded-card border border-rule bg-raised p-5 md:p-6">
+      {/* Both hero cards share one header pattern: the label left, the source
+          right, in the same small-caps mono as every other label on the site. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule-soft pb-3">
+        <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Broader molecular dataset</p>
+        <p className="m-0 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2">
+          <span aria-hidden="true" className="h-1.5 w-1.5 bg-experimental" />
           Source · ChEMBL
         </p>
       </div>
 
-      <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
-        <div>
-          <p className="m-0 font-mono text-[clamp(46px,5vw,68px)] font-medium leading-[0.85] tracking-[-0.04em] text-ink">
-            {`${Math.floor(total / 1000)}K`}
-          </p>
-          <p className="m-0 mt-3 text-[15px] font-medium leading-snug text-ink">Molecular structures</p>
-          <p className="m-0 mt-1 max-w-[30ch] text-[13px] leading-snug text-ink-2">
-            Extracted from ChEMBL, an open database of bioactive molecules
-          </p>
-        </div>
-
-        <dl className="m-0 grid gap-1.5">
-          {parts.map((p, i) => (
-            <div
-              key={p.key}
-              data-part={p.key}
-              className="amr-prov-row grid grid-cols-[10px_minmax(0,1fr)_auto] items-baseline gap-x-2.5"
-              style={{ ["--i" as string]: i }}
-            >
-              <span aria-hidden="true" className={`h-2 w-2 translate-y-[-1px] rounded-[2px] ${p.tone}`} />
-              <dt className="text-[12.5px] leading-snug text-ink-2">{p.label}</dt>
-              <dd className="m-0 font-mono text-[12.5px] tabular-nums text-ink">{n(p.value)}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="mt-4">
+        <p className="m-0 font-display text-[clamp(36px,3.6vw,48px)] font-semibold leading-[0.85] tracking-[-0.04em] text-ink">
+          {`${Math.floor(total / 1000)}K`}
+        </p>
+        <p className="m-0 mt-2 text-[14px] font-medium leading-snug text-ink">Molecular structures</p>
+        <p className="m-0 mt-0.5 max-w-[44ch] text-[12.5px] leading-snug text-ink-2">
+          Extracted from ChEMBL, an open database of bioactive molecules
+        </p>
       </div>
 
+      {/* The parts as a ledger: swatch, what it is, how many. The same row
+          pattern the dossier's evidence summary uses. */}
+      <dl className="m-0 mt-4 grid border-t border-rule-soft">
+        {parts.map((p, i) => (
+          <div
+            key={p.key}
+            data-part={p.key}
+            className="amr-prov-row grid grid-cols-[10px_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule-soft py-2 last:border-b-0"
+            style={{ ["--i" as string]: i }}
+          >
+            <span aria-hidden="true" className={`h-2 w-2 translate-y-[-1px] rounded-[2px] ${p.tone}`} />
+            <dt className="text-[12.5px] leading-snug text-ink-2">{p.label}</dt>
+            <dd className="m-0 font-display text-[15px] font-semibold tabular-nums tracking-[-0.02em] text-ink">{n(p.value)}</dd>
+          </div>
+        ))}
+      </dl>
+
       {/* The split, drawn to scale. */}
-      <div className="amr-prov-bar mt-5 flex h-2.5 gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+      <div className="amr-prov-bar mt-4 flex h-1.5 gap-[2px] overflow-hidden" aria-hidden="true">
         {parts.map((p, i) => (
           <span
             key={p.key}
@@ -323,7 +335,7 @@ function MolecularSources({
         ))}
       </div>
 
-      <p className="m-0 mt-3 font-mono text-[10.5px] leading-relaxed text-faint">
+      <p className="m-0 mt-3 max-w-[60ch] text-[11px] leading-snug text-faint">
         {n(total)} valid structures, each counted once.{" "}
         {sources.libraryWithLab > 0
           ? `The ${n(sources.library)} library medicines include ${n(sources.libraryWithLab)} that also have laboratory records, so ${n(sources.labTested + sources.libraryWithLab)} structures have records in all.`

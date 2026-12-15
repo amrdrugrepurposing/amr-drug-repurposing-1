@@ -200,7 +200,7 @@ export function interpretPrediction(input: InterpretationInput): PredictionInter
   answers.push({
     question: "What does the displayed number represent?",
     answer: model
-      ? `A ${familyLabel(model.family).toLowerCase()} model score between 0 and 1 (the average of the decision trees' outputs, shown here as ${scoreText}). It is not a probability of activity, and it is not a probability that a patient responds. Its reliability is described in the technical details.`
+      ? `A ${familyLabel(model.family).toLowerCase()} model score between 0 and 1 (the mean of its decision trees' predicted class probabilities, shown here as ${scoreText}). It is not a probability of activity, and it is not a probability that a patient responds. Its reliability is described in the technical details.`
       : `A model score between 0 and 1, shown as ${scoreText}. How this model's scores relate to observed outcomes is unavailable for this version, so it must not be read as a probability.`,
     kind: "prediction",
   });

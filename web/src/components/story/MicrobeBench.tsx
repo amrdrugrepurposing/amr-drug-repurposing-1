@@ -173,7 +173,7 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
                 <EvidenceIcon kind="computational" size={10} />
                 Repurposing candidates {threshold}
               </dt>
-              <dd className="m-0 mt-1 font-mono text-[22px] tabular-nums leading-none text-ink">
+              <dd className="m-0 mt-1 font-display text-[22px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">
                 {it.candidates.toLocaleString("en-GB")}
               </dd>
             </div>

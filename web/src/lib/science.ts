@@ -51,9 +51,11 @@ export function assertHonestLabel(label: string): void {
 /**
  * A probability as text, without ever implying certainty.
  *
- * A random forest returns 1.0 when every tree votes the same way. That is
- * unanimity among the trees, not certainty about the world, so saturated values
- * read as ">99%" and "<1%" rather than "100%" and "0%".
+ * A random forest score is the mean of its trees' predicted class
+ * probabilities, so it reaches 1.0 when every tree's leaf holds only active
+ * training compounds. That is agreement among the trees about the data they
+ * were grown on, not certainty about the world, so saturated values read as
+ * ">99%" and "<1%" rather than "100%" and "0%".
  */
 export function formatProbability(value: number | null, decimals = 0): string {
   if (value === null || Number.isNaN(value)) return "—";

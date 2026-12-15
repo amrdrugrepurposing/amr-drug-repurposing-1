@@ -67,7 +67,7 @@ export function CandidateFlow(p: Props) {
         >
           <p className="m-0 flex flex-wrap items-baseline gap-x-2">
             <span
-              className={`font-mono text-[20px] font-medium tabular-nums leading-none ${
+              className={`font-display text-[20px] font-semibold tabular-nums leading-none tracking-[-0.025em] ${
                 i === rows.length - 1 ? "text-computational" : "text-ink"
               }`}
             >
@@ -80,14 +80,14 @@ export function CandidateFlow(p: Props) {
             {r.piece ? (
               <span className="amr-piece-wrap ml-2 flex min-w-0 flex-col" style={{ width: pct(r.piece.value) }}>
                 <span className={`amr-pill amr-piece ${r.piece.tone}`} />
-                <span className="mt-2.5 hidden whitespace-nowrap text-[12px] leading-none text-ink-2 md:block">
+                <span className="mt-2.5 hidden whitespace-nowrap text-[12px] leading-none text-ink-2 lg:block">
                   <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
                 </span>
               </span>
             ) : null}
           </div>
           {r.piece ? (
-            <p className="m-0 text-[12px] leading-snug text-ink-2 md:hidden">
+            <p className="m-0 text-[12px] leading-snug text-ink-2 lg:hidden">
               <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
             </p>
           ) : null}

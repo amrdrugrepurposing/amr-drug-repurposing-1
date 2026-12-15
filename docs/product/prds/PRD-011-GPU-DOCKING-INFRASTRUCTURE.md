@@ -57,6 +57,9 @@ Silent score-scale mixing; loss of provenance; unreproducible runs; driver drift
 ## 19. Independent review and approval gates
 1. Written assessment complete. 2. Independent scientific review of validation results. 3. Owner approval for a pilot. 4. Pilot on a small set with results kept separate. 5. Review of the pilot. 6. Owner approval to extend. Each gate is logged.
 
+## 19b. Evaluation requirements
+Any candidate engine is evaluated under the lifecycle rules in PRD-012: a frozen input set, metrics defined before the run, a reproducible run recorded with its software versions and artifact checksums, uncertainty reported with every comparison, and the result published whether or not it favours the new engine. A docking engine is judged on pose reproduction and ranking agreement against AutoDock Vina on the same inputs, never on speed alone. Scores from two engines are never merged into one scale, and the person proposing the change does not review it.
+
 ## 20. Acceptance criteria
 Assessment document exists with every criterion in section 6 answered with evidence; validation protocol approved; preservation plan reviewed; no existing result changed.
 
@@ -64,4 +67,4 @@ Assessment document exists with every criterion in section 6 answered with evide
 Which engines merit assessment? Does GPU docking reproduce Vina rankings on this project's targets? What are the true per-ligand costs? Is a cloud GPU needed at all for the remaining queue? How are scores from two engines reported side by side without merging?
 
 ## 22. Related
-PRD-001, PRD-002, PRD-003, PRD-004, PRD-006, PRD-007, PRD-010.
+PRD-001, PRD-002, PRD-003, PRD-004, PRD-006, PRD-007, PRD-010, PRD-012.

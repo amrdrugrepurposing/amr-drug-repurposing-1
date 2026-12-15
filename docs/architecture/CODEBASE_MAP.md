@@ -20,6 +20,10 @@ exact.
 | Change what the website says in words | `web/src/lib/content.ts` |
 | Change what the website queries | `web/src/lib/queries/` |
 | Add or edit a page | `web/src/app/` (App Router) |
+| Add a model card page | `web/src/app/models/[version]/` |
+| Change a loading or not-found state | `web/src/app/*/loading.tsx`, `web/src/app/not-found.tsx`, `web/src/components/primitives/Skeleton.tsx` |
+| Change a future-vision diagram | `web/src/components/future/diagrams.tsx` |
+| Change how a docking run is explained | `web/src/components/evidence/StructuralEvidence.tsx` (`DockingProvenance`) |
 | Change a scientific display rule | `web/src/lib/science.ts` (+ `web/tests/science.test.mjs`) |
 | Change thresholds, paths, model settings | `configs/config.yaml` |
 | Change docking targets | `configs/targets.yaml` |
@@ -194,6 +198,9 @@ See `docs/infrastructure/UPDATE_WORKER.md`. Inference only; image built from `do
 | `scripts/backfill_curves.py` | Recomputes stored evaluation curves. |
 | `scripts/build_worker_manifest.py` | Pins the worker's model checksums and known answers from `models/` and the research DB. |
 | `scripts/promote_clean_dataset_models.py` | Promotes on dataset integrity when metrics tie, with the reason recorded. |
+| `scripts/experiments/` | Task 003 local model experiments: baseline snapshot, data-quality audit, calibration, paired comparison, candidate saving. Opens the database read-only and verifies production checksums before running; writes only to `models/experimental/` and `docs/reports/experiments/`. |
+| `models/experimental/` | Experimental calibrated candidates (`RFCAL-<pathogen>-exp1`). Not registered, not served, not production. |
+| `docs/reports/experiments/` | The JSON every model report is written from. |
 
 ### Database tables
 

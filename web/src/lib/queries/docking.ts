@@ -657,22 +657,52 @@ export interface MedicineDocking {
   jobId: number | null;
   status: string | null;
   bestAffinity: number | null;
+  /** How this particular target was prepared and searched. */
+  provenance: {
+    gene: string | null;
+    uniprotId: string | null;
+    chain: string | null;
+    structureSource: string | null;
+    siteMode: string | null;
+    siteReference: string | null;
+    bindingSiteDefinition: string | null;
+    boxSize: [number, number, number] | null;
+    boxCenter: [number, number, number] | null;
+    proteinAtoms: number | null;
+    preparationMethod: string | null;
+    ligandMethod: string | null;
+    engine: string | null;
+    engineVersion: string | null;
+    exhaustiveness: number | null;
+    numModes: number | null;
+    seed: number | null;
+  };
 }
 
 export async function getMedicineDocking(moleculeId: string): Promise<MedicineDocking[] | null> {
   const configHash = await currentConfig().catch(() => null);
   if (!configHash) return null;
   const rows = await queryLive<Row>(
-    `select t.target_id, t.pathogen_key, t.protein_name, t.pdb_id, j.id as job_id, j.status, r.best_affinity
+    `select t.target_id, t.pathogen_key, t.protein_name, t.pdb_id, t.gene, t.uniprot_id,
+            t.chain, t.structure_source, t.site_mode, t.site_reference,
+            t.binding_site_definition, t.n_protein_atoms, t.preparation_method,
+            t.center_x, t.center_y, t.center_z, t.size_x, t.size_y, t.size_z,
+            j.id as job_id, j.status, r.best_affinity,
+            run.engine, run.engine_version,
+            cfg.exhaustiveness, cfg.num_modes, cfg.seed, cfg.receptor_method, cfg.ligand_method
        from docking.targets t
        left join docking.ligands l on l.molecule_id = ?
        left join docking.jobs j on j.target_id = t.target_id and j.ligand_id = l.ligand_id and j.config_hash = ?
        left join docking.results r on r.job_id = j.id
+       left join docking.runs run on run.run_id = j.run_id
+       left join docking.configurations cfg on cfg.config_hash = j.config_hash
       where t.selected
       order by t.target_id`,
     [moleculeId, configHash],
   ).catch(() => null);
   if (!rows) return null;
+  const triple = (a: unknown, b: unknown, c: unknown): [number, number, number] | null =>
+    a == null || b == null || c == null ? null : [num(a), num(b), num(c)];
   return rows.map((r) => ({
     targetId: String(r.target_id),
     pathogenKey: String(r.pathogen_key),
@@ -681,6 +711,25 @@ export async function getMedicineDocking(moleculeId: string): Promise<MedicineDo
     jobId: r.job_id == null ? null : num(r.job_id),
     status: str(r.status),
     bestAffinity: toNum(r.best_affinity),
+    provenance: {
+      gene: str(r.gene),
+      uniprotId: str(r.uniprot_id),
+      chain: str(r.chain),
+      structureSource: str(r.structure_source),
+      siteMode: str(r.site_mode),
+      siteReference: str(r.site_reference),
+      bindingSiteDefinition: str(r.binding_site_definition),
+      boxSize: triple(r.size_x, r.size_y, r.size_z),
+      boxCenter: triple(r.center_x, r.center_y, r.center_z),
+      proteinAtoms: toNum(r.n_protein_atoms),
+      preparationMethod: str(r.preparation_method) ?? str(r.receptor_method),
+      ligandMethod: str(r.ligand_method),
+      engine: str(r.engine),
+      engineVersion: str(r.engine_version),
+      exhaustiveness: toNum(r.exhaustiveness),
+      numModes: toNum(r.num_modes),
+      seed: toNum(r.seed),
+    },
   }));
 }
 

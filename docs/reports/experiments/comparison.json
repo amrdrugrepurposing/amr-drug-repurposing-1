@@ -1,0 +1,1153 @@
+{
+  "about": "Paired bootstrap comparison of every experimental variant against the production model, on the same test molecules. Variant A is excluded from promotion ranking because its calibrator is fitted on data the production estimator saw.",
+  "generated_at": "2026-12-15T15:30:09+00:00",
+  "n_resamples": 2000,
+  "pathogens": {
+    "ecoli": {
+      "n_test": 1063,
+      "recommendation": {
+        "basis": "calibration error improved with a 95% paired interval excluding zero, and ranking did not fall significantly",
+        "best": "C_isotonic",
+        "candidates_meeting_both_conditions": [
+          "B_sigmoid",
+          "C_isotonic",
+          "C_sigmoid"
+        ]
+      },
+      "variants": {
+        "A_isotonic": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.07681293794837965,
+            "ci_lower": -0.00023584395085604742,
+            "ci_upper": 0.011930655578157215,
+            "difference": 0.0059135622557671685,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.06701319500449662,
+            "ci_lower": -0.009178370040800665,
+            "ci_upper": 0.025872247784474257,
+            "difference": 0.009233709465945684,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.9619513188282474,
+            "ci_lower": -0.034253296304824765,
+            "ci_upper": -0.015588636492013145,
+            "difference": -0.024542314610554783,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9196790198460915,
+            "ci_lower": -0.04807327459026052,
+            "ci_upper": -0.019860236784509336,
+            "difference": -0.03306247468610779,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "A_sigmoid": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.07798016756881543,
+            "ci_lower": 0.0008156960167941934,
+            "ci_upper": 0.013317061825403756,
+            "difference": 0.0070807918762029465,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.06885821658425129,
+            "ci_lower": -0.007319437456110277,
+            "ci_upper": 0.027092245240845355,
+            "difference": 0.011078731045700348,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.9864936334388021,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9527414945321993,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_isotonic": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.0741387057668234,
+            "ci_lower": -0.0022349039295163978,
+            "ci_upper": 0.008910035523729721,
+            "difference": 0.003239330074210914,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.04994613683697693,
+            "ci_lower": -0.024789163032236588,
+            "ci_upper": 0.007543981265787822,
+            "difference": -0.007833348701574011,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.9816037169547942,
+            "ci_lower": -0.00744277620557692,
+            "ci_upper": -0.002489909423068057,
+            "difference": -0.004889916484007939,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9487672134467395,
+            "ci_lower": -0.008210551233048938,
+            "ci_upper": 0.0004416614093911627,
+            "difference": -0.003974281085459719,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_sigmoid": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.0680184065728324,
+            "ci_lower": -0.00674175919350272,
+            "ci_upper": 0.0012371628590229946,
+            "difference": -0.0028809691197800857,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.043212258346927164,
+            "ci_lower": -0.028289915738549682,
+            "ci_upper": -0.0021077661092913404,
+            "difference": -0.014567227191623774,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.9869953890487102,
+            "ci_lower": -0.0005011316365780589,
+            "ci_upper": 0.0018718581401565044,
+            "difference": 0.0005017556099080611,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9532376468205752,
+            "ci_lower": -0.002595349264619276,
+            "ci_upper": 0.003970137135531628,
+            "difference": 0.0004961522883759617,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_uncalibrated": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.07155045550479767,
+            "ci_lower": -0.0014434346222861202,
+            "ci_upper": 0.0025879595011809925,
+            "difference": 0.000651079812185193,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.06669570931664756,
+            "ci_lower": 0.00041701372552256736,
+            "ci_upper": 0.017451030998336753,
+            "difference": 0.008916223778096623,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.9869953890487102,
+            "ci_lower": -0.0005011316365780589,
+            "ci_upper": 0.0018718581401565044,
+            "difference": 0.0005017556099080611,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9532376468205752,
+            "ci_lower": -0.002595349264619276,
+            "ci_upper": 0.003970137135531628,
+            "difference": 0.0004961522883759617,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "C_isotonic": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.0685468617794225,
+            "ci_lower": -0.0050627739634817185,
+            "ci_upper": 0.00030945207467474213,
+            "difference": -0.0023525139131899825,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.04196523839194509,
+            "ci_lower": -0.02548236295778174,
+            "ci_upper": -0.006995221531205099,
+            "difference": -0.01581424714660585,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.986817730280928,
+            "ci_lower": -0.0005459957878981403,
+            "ci_upper": 0.0014023711252764326,
+            "difference": 0.000324096842125865,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9531009518023492,
+            "ci_lower": -0.0018314966672520804,
+            "ci_upper": 0.002854869528502439,
+            "difference": 0.0003594572701499654,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "C_sigmoid": {
+          "brier": {
+            "baseline": 0.07089937569261248,
+            "candidate": 0.06785757935585057,
+            "ci_lower": -0.005754885478730761,
+            "ci_upper": -0.0003838001642422392,
+            "difference": -0.0030417963367619094,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.05777948553855094,
+            "candidate": 0.04220177070835619,
+            "ci_lower": -0.024611172287191528,
+            "ci_upper": -0.006317886128847986,
+            "difference": -0.015577714830194746,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9864936334388021,
+            "candidate": 0.987090893943225,
+            "ci_lower": -0.00011665001226404959,
+            "ci_upper": 0.0015176011292567918,
+            "difference": 0.0005972605044228807,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9527414945321993,
+            "candidate": 0.9535945727014986,
+            "ci_lower": -0.0008691096089625261,
+            "ci_upper": 0.0028275643423497773,
+            "difference": 0.0008530781692993594,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        }
+      }
+    },
+    "kpneumoniae": {
+      "n_test": 840,
+      "recommendation": {
+        "basis": "calibration error improved with a 95% paired interval excluding zero, and ranking did not fall significantly",
+        "best": "C_isotonic",
+        "candidates_meeting_both_conditions": [
+          "C_isotonic",
+          "C_sigmoid"
+        ]
+      },
+      "variants": {
+        "A_isotonic": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.07068340886524954,
+            "ci_lower": 0.009757543453091969,
+            "ci_upper": 0.023339835163611457,
+            "difference": 0.016315391504064962,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.07512326058985672,
+            "ci_lower": -0.012301436033700828,
+            "ci_upper": 0.027620864565851284,
+            "difference": 0.01119488576985099,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9658505946310316,
+            "ci_lower": -0.03668171051817356,
+            "ci_upper": -0.01508899848851025,
+            "difference": -0.02515940926709026,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.944537728103202,
+            "ci_lower": -0.04378122900589947,
+            "ci_upper": -0.017688613357252005,
+            "difference": -0.030031584942784684,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "A_sigmoid": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.08242858876732435,
+            "ci_lower": 0.018956963917651556,
+            "ci_upper": 0.037966511299532976,
+            "difference": 0.028060571406139774,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.0841487149302201,
+            "ci_lower": -0.003917991119084089,
+            "ci_upper": 0.03738903503979371,
+            "difference": 0.02022034011021437,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9910100038981219,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.9745693130459867,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_isotonic": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.06781031127383987,
+            "ci_lower": 0.008285912786273667,
+            "ci_upper": 0.018542681438121558,
+            "difference": 0.013442293912655286,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.05372179351255453,
+            "ci_lower": -0.031871135128783486,
+            "ci_upper": 0.004886804884474113,
+            "difference": -0.010206581307451196,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.98138705708506,
+            "ci_lower": -0.015988060152037502,
+            "ci_upper": -0.004600548600107327,
+            "difference": -0.009622946813061861,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.9627453010925282,
+            "ci_lower": -0.01996977715012894,
+            "ci_upper": -0.005270836888042827,
+            "difference": -0.011824011953458502,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "B_sigmoid": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.0546355751748655,
+            "ci_lower": -0.002887917838760215,
+            "ci_upper": 0.0035623794222665144,
+            "difference": 0.00026755781368092285,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.03158186731173157,
+            "ci_lower": -0.04326388337693135,
+            "ci_upper": -0.01573877675220951,
+            "difference": -0.032346507508274155,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9870207080790959,
+            "ci_lower": -0.007443562600485587,
+            "ci_upper": -0.0011002382337366228,
+            "difference": -0.003989295819025962,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.966414184376179,
+            "ci_lower": -0.014276530655588735,
+            "ci_upper": -0.0026509676645618324,
+            "difference": -0.00815512866980772,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "B_uncalibrated": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.05804894109063636,
+            "ci_lower": 0.0019424724251023886,
+            "ci_upper": 0.005502786677539876,
+            "difference": 0.0036809237294517794,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.06562786386354355,
+            "ci_lower": -0.01492818068090749,
+            "ci_upper": 0.010064845003801124,
+            "difference": 0.0016994890435378246,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9870207080790959,
+            "ci_lower": -0.007443562600485587,
+            "ci_upper": -0.0011002382337366257,
+            "difference": -0.003989295819025962,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.966410485905127,
+            "ci_lower": -0.014276530655588735,
+            "ci_upper": -0.0026509676645618324,
+            "difference": -0.008158827140859692,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "C_isotonic": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.05758251657372588,
+            "ci_lower": 0.0010076085583768071,
+            "ci_upper": 0.005624250588166597,
+            "difference": 0.0032144992125412997,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.041991092896512386,
+            "ci_lower": -0.03581116478055272,
+            "ci_upper": -0.007611110817139622,
+            "difference": -0.02193728192349334,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9903519302033401,
+            "ci_lower": -0.0013489342336443833,
+            "ci_upper": 2.8015809794053478e-06,
+            "difference": -0.0006580736947817689,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.9731749894593574,
+            "ci_lower": -0.0029186350070894125,
+            "ci_upper": 7.639754887920858e-05,
+            "difference": -0.0013943235866292758,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "C_sigmoid": {
+          "brier": {
+            "baseline": 0.05436801736118458,
+            "candidate": 0.05512751090810609,
+            "ci_lower": -0.001422143225599502,
+            "ci_upper": 0.00318525071241055,
+            "difference": 0.0007594935469215081,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.06392837482000573,
+            "candidate": 0.04420438633089371,
+            "ci_lower": -0.033789463937788346,
+            "ci_upper": -0.00532018688821291,
+            "difference": -0.01972398848911202,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9910100038981219,
+            "candidate": 0.9907262520145179,
+            "ci_lower": -0.000762773973939912,
+            "ci_upper": 0.00016771326984287726,
+            "difference": -0.0002837518836039665,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9745693130459867,
+            "candidate": 0.9737297601171677,
+            "ci_lower": -0.0019636933099335258,
+            "ci_upper": 0.00022962600916559257,
+            "difference": -0.0008395529288189874,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        }
+      }
+    },
+    "mrsa": {
+      "n_test": 913,
+      "recommendation": {
+        "basis": "calibration error improved with a 95% paired interval excluding zero, and ranking did not fall significantly",
+        "best": "C_isotonic",
+        "candidates_meeting_both_conditions": [
+          "C_isotonic",
+          "C_sigmoid"
+        ]
+      },
+      "variants": {
+        "A_isotonic": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.06956904982858333,
+            "ci_lower": -0.020660611249092672,
+            "ci_upper": -0.0015255857434155738,
+            "difference": -0.011229821074812907,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.04106114730460287,
+            "ci_lower": -0.08697267854218592,
+            "ci_upper": -0.038807894215697074,
+            "difference": -0.06897769053396119,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9620114638150318,
+            "ci_lower": -0.03921708276196055,
+            "ci_upper": -0.017058890434580656,
+            "difference": -0.027625406183248935,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9123512238940038,
+            "ci_lower": -0.06586720419711302,
+            "ci_upper": -0.028781353520877722,
+            "difference": -0.046541657309679074,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "A_sigmoid": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.07261804973931442,
+            "ci_lower": -0.01816174376515553,
+            "ci_upper": 0.0023766894505005197,
+            "difference": -0.008180821164081822,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.05065000346954871,
+            "ci_lower": -0.0807992869826312,
+            "ci_upper": -0.030847530749350073,
+            "difference": -0.059388834369015354,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9896368699982807,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9588928812036829,
+            "ci_lower": 0.0,
+            "ci_upper": 0.0,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_isotonic": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.07354524535978388,
+            "ci_lower": -0.012566440050689414,
+            "ci_upper": -0.0016759847965652666,
+            "difference": -0.007253625543612363,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.0345729767310953,
+            "ci_lower": -0.0920464923400413,
+            "ci_upper": -0.05666989077914434,
+            "difference": -0.07546586110746877,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9811049970044198,
+            "ci_lower": -0.01286623733497042,
+            "ci_upper": -0.005331950154228488,
+            "difference": -0.008531872993860934,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9438505876188338,
+            "ci_lower": -0.022103489745011633,
+            "ci_upper": -0.009192216123702994,
+            "difference": -0.015042293584849098,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "B_sigmoid": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.0720692337688784,
+            "ci_lower": -0.014566964570959729,
+            "ci_upper": -0.0027750063740567916,
+            "difference": -0.00872963713451784,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.03670306370558021,
+            "ci_lower": -0.08908616026546201,
+            "ci_upper": -0.05146430263265695,
+            "difference": -0.07333577413298385,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.987551764188362,
+            "ci_lower": -0.0033647376891949242,
+            "ci_upper": -0.0009447717664454559,
+            "difference": -0.002085105809918719,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.949962572048806,
+            "ci_lower": -0.01382168133892182,
+            "ci_upper": -0.004223128975492322,
+            "difference": -0.008930309154876914,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "B_uncalibrated": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.08688409564395114,
+            "ci_lower": 0.0038666144050898913,
+            "ci_upper": 0.008219622953800508,
+            "difference": 0.006085224740554895,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.10023525691784177,
+            "ci_lower": -0.018248390319063935,
+            "ci_upper": 0.0013425692294803952,
+            "difference": -0.009803580920722296,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9875535035276722,
+            "ci_lower": -0.0033647376891950327,
+            "ci_upper": -0.0009447146376674397,
+            "difference": -0.002083366470608472,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9499663148439254,
+            "ci_lower": -0.013821681338921823,
+            "ci_upper": -0.004223036534913231,
+            "difference": -0.008926566359757526,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "C_isotonic": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.07076002558966993,
+            "ci_lower": -0.01432428648373699,
+            "ci_upper": -0.005882870039902503,
+            "difference": -0.010038845313726313,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.043621708356027654,
+            "ci_lower": -0.07424776851900694,
+            "ci_upper": -0.04630175976189131,
+            "difference": -0.06641712948253642,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9896277993505739,
+            "ci_lower": -0.0005333196682355823,
+            "ci_upper": 0.000536193563688439,
+            "difference": -9.070647706832524e-06,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9590687925742946,
+            "ci_lower": -0.0020746443360978362,
+            "ci_upper": 0.002539555010041511,
+            "difference": 0.00017591137061168105,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "C_sigmoid": {
+          "brier": {
+            "baseline": 0.08079887090339624,
+            "candidate": 0.07113403804810296,
+            "ci_lower": -0.01393046838709985,
+            "ci_upper": -0.005545028121537035,
+            "difference": -0.009664832855293279,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.11003883783856407,
+            "candidate": 0.045124533930315874,
+            "ci_lower": -0.07260476467630608,
+            "ci_upper": -0.04570698538010834,
+            "difference": -0.06491430390824819,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9896368699982807,
+            "candidate": 0.9893195333041285,
+            "ci_lower": -0.0008163802049866581,
+            "ci_upper": 0.00015068990534458909,
+            "difference": -0.0003173366941522371,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9588928812036829,
+            "candidate": 0.9572198517853133,
+            "ci_lower": -0.0038719318902273895,
+            "ci_upper": 0.0003609011366387909,
+            "difference": -0.0016730294183695538,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        }
+      }
+    },
+    "mtb": {
+      "n_test": 852,
+      "recommendation": {
+        "basis": "calibration error improved with a 95% paired interval excluding zero, and ranking did not fall significantly",
+        "best": "B_isotonic",
+        "candidates_meeting_both_conditions": [
+          "B_isotonic",
+          "B_sigmoid"
+        ]
+      },
+      "variants": {
+        "A_isotonic": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.08521156733882236,
+            "ci_lower": -0.031696042414416835,
+            "ci_upper": -0.01676971876751,
+            "difference": -0.024512949627233244,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.08586371800550459,
+            "ci_lower": -0.11860085572914629,
+            "ci_upper": -0.06622797171132548,
+            "difference": -0.09673505798376437,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.961675260822163,
+            "ci_lower": -0.008690698006865777,
+            "ci_upper": 0.007553495022812841,
+            "difference": -0.0017468978902143162,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9483947174780216,
+            "ci_lower": -0.006050760357349497,
+            "ci_upper": 0.0001808620703320787,
+            "difference": -0.0029765362633957793,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "A_sigmoid": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.07289257193236201,
+            "ci_lower": -0.04474264148621119,
+            "ci_upper": -0.02830006075937364,
+            "difference": -0.036831945033693594,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.05172949727760263,
+            "ci_lower": -0.154795840820171,
+            "ci_upper": -0.09975745266417343,
+            "difference": -0.13086927871166634,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9634221587123772,
+            "ci_lower": -2.220446049250313e-16,
+            "ci_upper": 2.220446049250313e-16,
+            "difference": -1.1102230246251565e-16,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": false,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9513712537414174,
+            "ci_lower": -1.1102230246251565e-16,
+            "ci_upper": 1.1102230246251565e-16,
+            "difference": 0.0,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_isotonic": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.08189627031432636,
+            "ci_lower": -0.03376059396813236,
+            "ci_upper": -0.02173961813278269,
+            "difference": -0.02782824665172924,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.10214725833651471,
+            "ci_lower": -0.08973647382971546,
+            "ci_upper": -0.06984577046394837,
+            "difference": -0.08045151765275425,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9530227149427638,
+            "ci_lower": -0.01668695557416775,
+            "ci_upper": -0.003750164975639663,
+            "difference": -0.010399443769613548,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9513408244673494,
+            "ci_lower": -0.005214715511264229,
+            "ci_upper": 0.005866382623566521,
+            "difference": -3.042927406804452e-05,
+            "n_resamples": 2000,
+            "significant": false
+          }
+        },
+        "B_sigmoid": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.08546187478902478,
+            "ci_lower": -0.029542654783519348,
+            "ci_upper": -0.01877605749328713,
+            "difference": -0.02426264217703082,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.11559093394687966,
+            "ci_lower": -0.07559407797591751,
+            "ci_upper": -0.05470040262216833,
+            "difference": -0.0670078420423893,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9646681458985213,
+            "ci_lower": -0.0030640687612562252,
+            "ci_upper": 0.00514296685353821,
+            "difference": 0.001245987186143993,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9578388576297255,
+            "ci_lower": 0.0014273464666887503,
+            "ci_upper": 0.012273330024112948,
+            "difference": 0.006467603888308138,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "B_uncalibrated": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.10860082792527949,
+            "ci_lower": -0.003768682434603988,
+            "ci_upper": 0.0014119988780790852,
+            "difference": -0.0011236890407761158,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.18635313361651396,
+            "ci_lower": -0.006176265439861387,
+            "ci_upper": 0.013519887775728451,
+            "difference": 0.003754357627244992,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9646681458985213,
+            "ci_lower": -0.0030640687612562252,
+            "ci_upper": 0.00514296685353821,
+            "difference": 0.001245987186143993,
+            "n_resamples": 2000,
+            "significant": false
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9578388576297255,
+            "ci_lower": 0.0014273464666887503,
+            "ci_upper": 0.012273330024112948,
+            "difference": 0.006467603888308138,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "C_isotonic": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.08985963274251614,
+            "ci_lower": -0.02355422860988292,
+            "ci_upper": -0.016118390456787004,
+            "difference": -0.019864884223539464,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.1213181754893959,
+            "ci_lower": -0.07758366572095167,
+            "ci_upper": -0.04026378359320105,
+            "difference": -0.061280600499873064,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9581487694863979,
+            "ci_lower": -0.008139287739485222,
+            "ci_upper": -0.0028783375638522777,
+            "difference": -0.005273389225979419,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9436283866398888,
+            "ci_lower": -0.012116534199560533,
+            "ci_upper": -0.004093199452290426,
+            "difference": -0.0077428671015286055,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        },
+        "C_sigmoid": {
+          "brier": {
+            "baseline": 0.1097245169660556,
+            "candidate": 0.08813761979786615,
+            "ci_lower": -0.02506921352425377,
+            "ci_upper": -0.018045243969161306,
+            "difference": -0.021586897168189456,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "ece": {
+            "baseline": 0.18259877598926896,
+            "candidate": 0.11029624754435309,
+            "ci_lower": -0.0814683384520489,
+            "ci_upper": -0.05171690903984269,
+            "difference": -0.07230252844491587,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "pr_auc": {
+            "baseline": 0.9634221587123774,
+            "candidate": 0.9598482244094892,
+            "ci_lower": -0.007387268684598663,
+            "ci_upper": -0.0006609857537761404,
+            "difference": -0.0035739343028881043,
+            "n_resamples": 2000,
+            "significant": true
+          },
+          "promotable": true,
+          "roc_auc": {
+            "baseline": 0.9513712537414174,
+            "candidate": 0.9473158613974229,
+            "ci_lower": -0.0075662010153512895,
+            "ci_upper": -0.0009223341132323766,
+            "difference": -0.004055392343994546,
+            "n_resamples": 2000,
+            "significant": true
+          }
+        }
+      }
+    }
+  },
+  "seed": 42
+}

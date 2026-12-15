@@ -597,7 +597,13 @@ describe("the methodology page", () => {
     for (const source of ["ChEMBL", "FDA Orange Book", "ClinicalTrials.gov", "Protein Data Bank"]) {
       assert.ok(page.includes(source), source);
     }
-    assert.ok(/How to read a result/.test(page) && /How the training worked/.test(page));
+    // The six-section rewrite renamed these; the page must still explain both
+    // how a model was trained and how to read what it produces.
+    assert.ok(/How the training worked/.test(page), "the training steps are explained");
+    assert.ok(
+      /This is how to read each one/.test(page) && /AI-predicted activity/.test(page),
+      "the page says how to read each kind of evidence, the model score included",
+    );
     assert.ok(/no new patient or laboratory experiments were performed/i.test(page));
     assert.ok(/never added together/.test(page), "the two populations are kept apart");
   });
@@ -637,8 +643,11 @@ describe("the overview explains, and discovery waits for a search", () => {
     assert.ok(page.includes(grouped(row.medicines)) && page.includes(grouped(row.candidates)));
     assert.ok(/What is drug repurposing\?/.test(page), "the overview explains repurposing");
     // How to read a result moved to the full method page, linked from here.
-    assert.ok(/href="\/methodology"/.test(page) && /how to read a result/i.test(page), "the overview links to it");
-    assert.ok(/How to read a result/.test(await html("/methodology")), "the methodology page explains it");
+    assert.ok(/href="\/methodology(#[a-z]+)?"/.test(page) && /how to read a result/i.test(page), "the overview links to it");
+    assert.ok(
+      /This is how to read each one/.test(await html("/methodology")),
+      "the methodology page explains it",
+    );
   });
 
   for (const route of ["/", "/dashboard"]) {
@@ -745,7 +754,18 @@ describe("each pathogen opens its complete list of repurposing candidates", () =
 
   it("an unknown pathogen is not a list", async () => {
     const res = await fetch(`${BASE_URL}/investigate?pathogen=listeria`, { redirect: "manual" });
-    assert.ok([307, 308].includes(res.status), "falls through to the redirect");
+    // A streamed render sends the redirect in the body rather than the status
+    // line, so accept either form. What must hold either way: the reader is
+    // sent to the home page and is never shown a candidate list for a
+    // pathogen no model covers.
+    if ([307, 308].includes(res.status)) {
+      assert.equal(new URL(res.headers.get("location"), BASE_URL).pathname, "/");
+      return;
+    }
+    assert.equal(res.status, 200, "redirect or page");
+    const body = await res.text();
+    assert.ok(/NEXT_REDIRECT;replace;\/;30[78];/.test(body), "redirects to the home page");
+    assert.ok(!/Repurposing candidates for/.test(readable(body)), "no candidate list is rendered");
   });
 });
 

@@ -394,7 +394,7 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
       </p>
 
       {counts ? (
-        <dl className="m-0 mt-6 flex flex-wrap gap-2.5">
+        <dl className="amr-bento m-0 mt-8 grid list-none gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
           <Count label={`AI-predicted activity ${DISCOVERY_THRESHOLD_TEXT}`} value={n(counts.withActivity)} />
           <Count label="Existing antimicrobials set aside" value={n(counts.existingAntibacterials)} />
           <Count label="Needing review" value={n(counts.needsReview)} />
@@ -491,10 +491,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Count({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className={`rounded-full border bg-raised px-4 py-2 ${accent ? "border-computational" : "border-rule"}`}>
-      <dt className="text-[12px] text-muted">{label}</dt>
+    <div className="flex flex-col gap-2 bg-raised p-5">
+      <dt className="font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">{label}</dt>
       <dd
-        className="m-0 mt-0.5 font-mono text-[20px] font-medium tabular-nums leading-tight"
+        className="m-0 mt-auto font-display text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums"
         style={{ color: accent ? "var(--color-computational)" : "var(--color-ink)" }}
       >
         {value}
