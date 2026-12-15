@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GlassNav } from "@/components/evidence/GlassNav";
 import { PageSection } from "@/components/evidence/PageSection";
 import { ConceptFrame, ItemGrid, Outline, Roadmap, StatusChip } from "@/components/future";
+import { ComputeArchitecture, EcosystemArchitecture, TransitionRail } from "@/components/future/diagrams";
 import { Page } from "@/components/primitives";
 import {
   COMMERCIAL_DIRECTIONS,
@@ -76,8 +77,11 @@ export default function Future() {
           <ItemGrid items={RESEARCH_DIRECTIONS} lead cols={2} />
         </PageSection>
 
-        <PageSection id="ecosystem" title="One platform, seven working names." lead="Proposed product divisions. Not finalised. Only the website is built.">
+        <PageSection id="ecosystem" title="One platform, eight working names." lead="Proposed product divisions. Not finalised. Only the website is built.">
           <ItemGrid items={ECOSYSTEM} lead cols={4} />
+          <div className="mt-10">
+            <EcosystemArchitecture />
+          </div>
         </PageSection>
 
         <PageSection id="studio" title="AMR Studio." lead="A researcher workspace, not a packaged website. Institutional and developer features are later concepts.">
@@ -108,6 +112,9 @@ export default function Future() {
 
         <PageSection id="compute" title="Beyond CPU. A New Era of Computational Research." lead="Faster is not the same as right. No engine is chosen, installed or benchmarked, and no speed or cost figure exists.">
           <ItemGrid items={COMPUTE_DIRECTIONS} lead cols={2} />
+          <div className="mt-10">
+            <ComputeArchitecture />
+          </div>
         </PageSection>
 
         <PageSection id="collaboration" title="Built to be checked, and to last." lead="No partnership, licence or revenue exists. These are possibilities only.">
@@ -121,7 +128,10 @@ export default function Future() {
         </PageSection>
 
         <PageSection id="roadmap" title="The road, in order." lead="Stages, not a schedule.">
-          <Roadmap stages={ROADMAP} />
+          <TransitionRail />
+          <div className="mt-10">
+            <Roadmap stages={ROADMAP} />
+          </div>
         </PageSection>
 
         <PageSection id="responsibility" title="Responsibility comes first.">

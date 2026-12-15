@@ -62,7 +62,7 @@ export function PredictionInterpretation({
                   <OrganismCell pathogen={pathogenKey} size={26} />
                   {label}
                 </span>
-                <span className="font-mono text-[15px] tabular-nums text-computational">{i.scoreText}</span>
+                <span className="font-display text-[17px] font-semibold tabular-nums tracking-[-0.02em] text-computational">{i.scoreText}</span>
                 <span className="text-[12.5px] text-ink-2">{TRAINING_TEXT[i.trainingStatus]}</span>
               </summary>
 
@@ -78,15 +78,15 @@ export function PredictionInterpretation({
 
                 <div>
                   <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Ten questions, answered from the records</p>
-                  <dl className="m-0 mt-3 grid gap-x-8 gap-y-4 md:grid-cols-2">
+                  <dl className="m-0 mt-3 grid gap-px overflow-hidden rounded-card border border-rule bg-rule md:grid-cols-2">
                     {i.answers.map((a) => (
-                      <div key={a.question} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5">
+                      <div key={a.question} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 bg-raised p-4">
                         <dt className="sr-only">{a.question}</dt>
                         <span className="pt-1"><EvidenceMark kind={a.kind} size={12} /></span>
                         <dd className="m-0">
                           <p className="m-0 font-display text-[13px] font-semibold text-ink" aria-hidden="true">{a.question}</p>
-                          <p className="m-0 mt-0.5 text-[13px] leading-relaxed text-ink-2">{a.answer}</p>
-                          <p className="m-0 mt-0.5 font-mono text-[10px] text-muted">{EVIDENCE[a.kind].label}</p>
+                          <p className="m-0 mt-1 text-[13px] leading-relaxed text-ink-2">{a.answer}</p>
+                          <p className="m-0 mt-2 font-mono text-[10px] text-muted">{EVIDENCE[a.kind].label}</p>
                         </dd>
                       </div>
                     ))}

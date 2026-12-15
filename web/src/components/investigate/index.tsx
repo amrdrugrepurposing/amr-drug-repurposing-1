@@ -98,11 +98,22 @@ export function ComputationalBlock({
   return (
     <section
       id={id}
-      className="scroll-mt-24 rounded-card border border-dashed bg-paper p-4 md:p-6"
-      style={{ borderColor: "color-mix(in oklab, var(--color-computational) 45%, var(--color-rule))" }}
+      className="scroll-mt-24 overflow-hidden rounded-card border border-rule bg-paper"
     >
-      <BlockHead kind="computational" title={title} tag={tag} />
-      <div className="mt-5">{children}</div>
+      {/* A dashed rule where the documented block has a solid one: the two
+          kinds stay apart in greyscale, without a dashed box around the page. */}
+      <span
+        aria-hidden="true"
+        className="block h-[3px] w-24"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, var(--color-computational) 0 7px, transparent 7px 13px)",
+        }}
+      />
+      <div className="p-4 md:p-6">
+        <BlockHead kind="computational" title={title} tag={tag} />
+        <div className="mt-5">{children}</div>
+      </div>
     </section>
   );
 }
@@ -239,27 +250,37 @@ export function CandidateList({
             <li key={c.moleculeId}>
               <Link
                 href={`/investigate/${encodeURIComponent(c.moleculeId)}?p=${data.pathogenKey}`}
-                className="amr-card group grid h-full grid-cols-[minmax(0,1fr)_84px] gap-3 rounded-card border border-rule bg-raised p-3.5 no-underline"
+                className="amr-card group flex h-full flex-col rounded-card border border-rule bg-raised p-4 no-underline"
               >
-                <span className="flex min-w-0 flex-col gap-2">
-                  <span className="font-display text-[15px] font-semibold leading-snug text-ink decoration-accent underline-offset-4 group-hover:underline">
+                {/* Name and structure share the top line; the structure is a
+                    quiet tile, not a second focal point. */}
+                <span className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 font-display text-[16px] font-semibold leading-tight tracking-[-0.01em] text-ink decoration-accent underline-offset-4 group-hover:underline">
                     {medicineName(c.name)}
                   </span>
-                  <span className="text-[12px] leading-snug text-ink-2">
-                    <span className="text-muted">Existing use: </span>
-                    {use ?? <span className="text-muted">not recorded in the sources checked</span>}
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-card bg-sunken">
+                    <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
                   </span>
-                  <span className="text-[12px] leading-snug text-ink-2">
-                    <span className="font-mono text-[17px] font-medium tabular-nums text-computational">
-                      {formatProbability(c.probability, 1)}
-                    </span>{" "}
-                    <span>{ACTIVITY_LABEL}</span>
-                    <span className="block text-muted">against {pathogenLabel}</span>
-                  </span>
-                  <EvidenceLine labRecords={c.labRecords} studies={c.studies} />
                 </span>
-                <span className="grid h-[76px] place-items-center self-start rounded-card bg-paper p-1">
-                  <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
+
+                <span className="mt-2 block text-[12.5px] leading-snug text-ink-2">
+                  <span className="text-muted">Existing use: </span>
+                  {use ?? <span className="text-muted">not recorded in the sources checked</span>}
+                </span>
+
+                {/* The score is the one large element, with its meaning under
+                    it rather than wrapped around it. */}
+                <span className="mt-auto block pt-5">
+                  <span className="block font-display text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-computational">
+                    {formatProbability(c.probability, 1)}
+                  </span>
+                  <span className="mt-1.5 block font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">
+                    {ACTIVITY_LABEL} · {pathogenLabel}
+                  </span>
+                </span>
+
+                <span className="mt-3.5 block border-t border-rule-soft pt-3">
+                  <EvidenceLine labRecords={c.labRecords} studies={c.studies} />
                 </span>
               </Link>
             </li>
@@ -332,7 +353,7 @@ function StudyRow({ study }: { study: Study }) {
   // a text match on the registration, not a check that the study is relevant.
   const names = matchModelledPathogen(study.conditions);
   return (
-    <li className={`grid gap-x-5 gap-y-2 border-b border-rule-soft px-4 py-4 last:border-b-0 ${GRID}`}>
+    <li className={`amr-study-row grid gap-x-5 gap-y-2 border-b border-rule-soft px-4 py-4 last:border-b-0 ${GRID}`}>
       <div className="min-w-0">
         <p className="m-0 text-[14px] leading-snug text-ink">{study.title ?? "Untitled registration"}</p>
         {/* The registry id is shown as text, not as a link: the registry's own
@@ -342,11 +363,11 @@ function StudyRow({ study }: { study: Study }) {
           <span className="select-all text-ink-2">{study.nctId}</span>
           {study.startDate ? ` · start ${study.startDate}` : ""}
         </p>
+        {/* One short tag per row instead of a repeated sentence; the full
+            wording stays in the record below, so nothing is lost. */}
         <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 text-[11px] leading-snug text-ink-2">
           <EvidenceIcon kind={names ? "clinical" : "none"} size={10} />
-          {names
-            ? "Condition text names a modelled bacterium: a text match, not a check of relevance."
-            : "Registered for other conditions: it does not study this medicine against the modelled bacteria."}
+          {names ? "Condition text names a modelled bacterium" : "Registered for other conditions"}
         </p>
         <details className="amr-record mt-2">
           <summary className="cursor-pointer font-display text-[12px] font-medium text-ink-2">
@@ -366,6 +387,11 @@ function StudyRow({ study }: { study: Study }) {
             </RecordLine>
           </dl>
           <p className="m-0 mt-2 text-[11px] leading-snug text-ink-2">
+            {names
+              ? "The condition text names a modelled bacterium. That is a text match on the registration, not a check that the study is relevant."
+              : "This registration is for other conditions: it does not study this medicine against the modelled bacteria."}
+          </p>
+          <p className="m-0 mt-1.5 text-[11px] leading-snug text-ink-2">
             <span className="font-medium">{reading.statusText}</span> {reading.caveat}
           </p>
           <p className="m-0 mt-1.5 text-[11px] leading-snug text-muted">
@@ -490,7 +516,7 @@ export function StudyList({
       <div className="overflow-hidden rounded-card border border-rule bg-raised">
         <div
           aria-hidden="true"
-          className={`hidden gap-x-5 border-b border-rule bg-sunken px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:grid ${GRID}`}
+          className={`hidden gap-x-5 border-b border-rule bg-sunken px-4 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted md:grid ${GRID}`}
         >
           <span>Study</span>
           <span>Condition</span>

@@ -1,0 +1,412 @@
+{
+  "about": "Training-data quality review of the dataset version behind the four production models. Read-only: no label definition was changed and no record was removed.",
+  "dataset_version": "DS-20260921-fe8c6cb8-78df2c",
+  "findings": {
+    "all_splits_have_both_classes": true,
+    "identical_structure_leakage_across_splits": false
+  },
+  "generated_at": "2026-12-15T15:09:58+00:00",
+  "per_pathogen": {
+    "ecoli": {
+      "conflicting_labels": {
+        "compounds_with_conflicting_measurements": 231,
+        "compounds_with_measurements": 5217,
+        "max_pactivity_spread": 14.301029995663981,
+        "median_pactivity_spread": 2.6989700043360187,
+        "resolution": "pActivity aggregated per compound before thresholding (configured aggregation)",
+        "share": 0.04427832087406555
+      },
+      "screened_medicine_overlap": {
+        "also_in_dataset": 79,
+        "scored_molecules": 1864,
+        "share": 0.04238197424892704
+      },
+      "split_balance": {
+        "test": {
+          "active_share": 0.7742238946378175,
+          "actives": 823,
+          "inactives": 240,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 1063
+        },
+        "train": {
+          "active_share": 0.6645814715519809,
+          "actives": 2231,
+          "inactives": 1126,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 3357
+        },
+        "validation": {
+          "active_share": 0.8268506900878294,
+          "actives": 659,
+          "inactives": 138,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 797
+        }
+      },
+      "split_leakage": {
+        "identical_structure_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "molecule_id_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "note": "The split is scaffold-based, so shared scaffolds should be zero or near zero. Identical-structure overlap is the leakage that would inflate the test metrics.",
+        "shared_scaffold_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        }
+      }
+    },
+    "kpneumoniae": {
+      "conflicting_labels": {
+        "compounds_with_conflicting_measurements": 103,
+        "compounds_with_measurements": 4192,
+        "max_pactivity_spread": 6.931118710592187,
+        "median_pactivity_spread": 2.709269960975831,
+        "resolution": "pActivity aggregated per compound before thresholding (configured aggregation)",
+        "share": 0.0245706106870229
+      },
+      "screened_medicine_overlap": {
+        "also_in_dataset": 84,
+        "scored_molecules": 1864,
+        "share": 0.045064377682403435
+      },
+      "split_balance": {
+        "test": {
+          "active_share": 0.7416666666666667,
+          "actives": 623,
+          "inactives": 217,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 840
+        },
+        "train": {
+          "active_share": 0.46821021683204705,
+          "actives": 1274,
+          "inactives": 1447,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 2721
+        },
+        "validation": {
+          "active_share": 0.561014263074485,
+          "actives": 354,
+          "inactives": 277,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 631
+        }
+      },
+      "split_leakage": {
+        "identical_structure_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "molecule_id_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "note": "The split is scaffold-based, so shared scaffolds should be zero or near zero. Identical-structure overlap is the leakage that would inflate the test metrics.",
+        "shared_scaffold_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        }
+      }
+    },
+    "mrsa": {
+      "conflicting_labels": {
+        "compounds_with_conflicting_measurements": 320,
+        "compounds_with_measurements": 4559,
+        "max_pactivity_spread": 9.527426373031059,
+        "median_pactivity_spread": 2.6989700043360187,
+        "resolution": "pActivity aggregated per compound before thresholding (configured aggregation)",
+        "share": 0.07019083132265848
+      },
+      "screened_medicine_overlap": {
+        "also_in_dataset": 74,
+        "scored_molecules": 1864,
+        "share": 0.03969957081545064
+      },
+      "split_balance": {
+        "test": {
+          "active_share": 0.7995618838992333,
+          "actives": 730,
+          "inactives": 183,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 913
+        },
+        "train": {
+          "active_share": 0.7487301049779885,
+          "actives": 2211,
+          "inactives": 742,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 2953
+        },
+        "validation": {
+          "active_share": 0.7835497835497836,
+          "actives": 543,
+          "inactives": 150,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 693
+        }
+      },
+      "split_leakage": {
+        "identical_structure_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "molecule_id_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "note": "The split is scaffold-based, so shared scaffolds should be zero or near zero. Identical-structure overlap is the leakage that would inflate the test metrics.",
+        "shared_scaffold_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        }
+      }
+    },
+    "mtb": {
+      "conflicting_labels": {
+        "compounds_with_conflicting_measurements": 88,
+        "compounds_with_measurements": 4259,
+        "max_pactivity_spread": 8.0,
+        "median_pactivity_spread": 2.4969100130080566,
+        "resolution": "pActivity aggregated per compound before thresholding (configured aggregation)",
+        "share": 0.020662127259920168
+      },
+      "screened_medicine_overlap": {
+        "also_in_dataset": 54,
+        "scored_molecules": 1864,
+        "share": 0.028969957081545063
+      },
+      "split_balance": {
+        "test": {
+          "active_share": 0.5316901408450704,
+          "actives": 453,
+          "inactives": 399,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 852
+        },
+        "train": {
+          "active_share": 0.6026753434562545,
+          "actives": 1667,
+          "inactives": 1099,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 2766
+        },
+        "validation": {
+          "active_share": 0.6926677067082684,
+          "actives": 444,
+          "inactives": 197,
+          "missing_pactivity": 0,
+          "missing_scaffold": 0,
+          "n": 641
+        }
+      },
+      "split_leakage": {
+        "identical_structure_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "molecule_id_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        },
+        "note": "The split is scaffold-based, so shared scaffolds should be zero or near zero. Identical-structure overlap is the leakage that would inflate the test metrics.",
+        "shared_scaffold_overlap": {
+          "train_vs_test": 0,
+          "train_vs_validation": 0,
+          "validation_vs_test": 0
+        }
+      }
+    }
+  },
+  "pipeline_audit": {
+    "activity_types": [
+      {
+        "count": 41298,
+        "type": "MIC"
+      },
+      {
+        "count": 3004,
+        "type": "IC50"
+      },
+      {
+        "count": 1524,
+        "type": "MIC90"
+      },
+      {
+        "count": 939,
+        "type": "Ki"
+      },
+      {
+        "count": 740,
+        "type": "MIC50"
+      },
+      {
+        "count": 218,
+        "type": "MBC"
+      },
+      {
+        "count": 80,
+        "type": "Kd"
+      },
+      {
+        "count": 1,
+        "type": "EC50"
+      }
+    ],
+    "activity_units": [
+      {
+        "count": 39381,
+        "units": "ug.mL-1"
+      },
+      {
+        "count": 8205,
+        "units": "nM"
+      },
+      {
+        "count": 176,
+        "units": "ug ml-1"
+      },
+      {
+        "count": 42,
+        "units": "uM"
+      }
+    ],
+    "bioactivity_ambiguous": 12572,
+    "bioactivity_labelled": 35232,
+    "bioactivity_total": 47804,
+    "duplicate_canonical_smiles_groups": 0,
+    "generated_at": "2026-12-15T15:09:58+00:00",
+    "invalid_reasons": [
+      {
+        "count": 78,
+        "reason": "too small after standardization: 1 heavy atoms"
+      },
+      {
+        "count": 59,
+        "reason": "too small after standardization: 4 heavy atoms"
+      },
+      {
+        "count": 24,
+        "reason": "too small after standardization: 3 heavy atoms"
+      },
+      {
+        "count": 14,
+        "reason": "too small after standardization: 2 heavy atoms"
+      },
+      {
+        "count": 4,
+        "reason": "too large: 457 heavy atoms (limit 150)"
+      },
+      {
+        "count": 4,
+        "reason": "too large: 277 heavy atoms (limit 150)"
+      },
+      {
+        "count": 4,
+        "reason": "too large: 239 heavy atoms (limit 150)"
+      },
+      {
+        "count": 4,
+        "reason": "too large: 156 heavy atoms (limit 150)"
+      },
+      {
+        "count": 3,
+        "reason": "too large: 160 heavy atoms (limit 150)"
+      },
+      {
+        "count": 2,
+        "reason": "too large: 413 heavy atoms (limit 150)"
+      }
+    ],
+    "molecules_invalid": 238,
+    "molecules_missing_smiles": 238,
+    "molecules_total": 20496,
+    "molecules_valid": 20258,
+    "molecules_with_fingerprint": 20258,
+    "per_pathogen": [
+      {
+        "actives": 7403,
+        "ambiguous": 2579,
+        "inactives": 1974,
+        "label": "MRSA",
+        "labelled_records": 9377,
+        "pathogen": "mrsa",
+        "records": 11956,
+        "resistant_strain_compound_fraction": 0.18183812239526212,
+        "resistant_strain_compounds": 829,
+        "resistant_strain_fraction": 0.1292524261490882,
+        "resistant_strain_records": 1212,
+        "unique_compounds": 5464
+      },
+      {
+        "actives": 7265,
+        "ambiguous": 2194,
+        "inactives": 2464,
+        "label": "E. coli",
+        "labelled_records": 9729,
+        "pathogen": "ecoli",
+        "records": 11923,
+        "resistant_strain_compound_fraction": 0.0,
+        "resistant_strain_compounds": 0,
+        "resistant_strain_fraction": 0.0,
+        "resistant_strain_records": 0,
+        "unique_compounds": 6258
+      },
+      {
+        "actives": 4801,
+        "ambiguous": 3456,
+        "inactives": 3671,
+        "label": "K. pneumoniae",
+        "labelled_records": 8472,
+        "pathogen": "kpneumoniae",
+        "records": 11928,
+        "resistant_strain_compound_fraction": 0.023139312977099237,
+        "resistant_strain_compounds": 97,
+        "resistant_strain_fraction": 0.1394003777148253,
+        "resistant_strain_records": 1181,
+        "unique_compounds": 5703
+      },
+      {
+        "actives": 5026,
+        "ambiguous": 4343,
+        "inactives": 2628,
+        "label": "M. tuberculosis",
+        "labelled_records": 7654,
+        "pathogen": "mtb",
+        "records": 11997,
+        "resistant_strain_compound_fraction": 0.024418877670814746,
+        "resistant_strain_compounds": 104,
+        "resistant_strain_fraction": 0.01868304154690358,
+        "resistant_strain_records": 143,
+        "unique_compounds": 6599
+      }
+    ],
+    "unique_compounds_with_activity": 18035
+  }
+}

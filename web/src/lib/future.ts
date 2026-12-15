@@ -38,6 +38,7 @@ export const ECOSYSTEM: FutureItem[] = [
   { title: "AMR Intelligence", body: "Explainable scores and model governance.", status: "in-development" },
   { title: "AMR Evidence", body: "Medical, clinical and lab records, governed.", status: "in-development" },
   { title: "AMR Studio", body: "Standalone research software.", status: "planned" },
+  { title: "AMR Compute", body: "Governed docking and model capacity.", status: "planned" },
   { title: "AMR Cloud", body: "Secure cloud services.", status: "planned" },
   { title: "AMR Enterprise", body: "Institutional access and administration.", status: "research-concept" },
   { title: "AMR Developer", body: "APIs, SDKs and integrations.", status: "research-concept" },

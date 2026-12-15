@@ -192,7 +192,7 @@ function Zone({
         {tone === "ambiguous" ? <EvidenceIcon kind="unchecked" size={11} /> : null}
         {title}
       </span>
-      <span className="font-mono text-[clamp(18px,2vw,24px)] tabular-nums leading-none text-ink">{count}</span>
+      <span className="font-display text-[clamp(18px,2vw,24px)] font-semibold tabular-nums leading-none tracking-[-0.02em] text-ink">{count}</span>
       <span className="text-[12px] leading-snug text-ink-2">{rule}</span>
     </div>
   );

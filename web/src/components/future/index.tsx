@@ -29,13 +29,34 @@ export function StatusChip({ status }: { status: FeatureStatus }) {
 }
 
 /** One capability: a title, one line, and its status last. */
-export function FeatureCard({ item, feature = false }: { item: FutureItem; feature?: boolean }) {
+export function FeatureCard({
+  item,
+  feature = false,
+  wide = false,
+}: {
+  item: FutureItem;
+  feature?: boolean;
+  /** Spans both phone columns: used to break the bento's rhythm. */
+  wide?: boolean;
+}) {
   return (
-    <li className={`flex list-none flex-col gap-1.5 p-6 ${feature ? "amr-card amr-card-lead sm:col-span-2 sm:p-8" : "amr-card"}`}>
-      <p className={`m-0 font-display font-semibold leading-tight tracking-[-0.02em] text-ink ${feature ? "text-[clamp(24px,2.6vw,32px)]" : "text-[18px]"}`}>
+    <li
+      className={`flex list-none flex-col gap-1.5 p-5 sm:p-6 ${
+        feature
+          ? "amr-card amr-card-lead col-span-2 sm:col-span-2 sm:p-8"
+          : `amr-card ${wide ? "col-span-2 sm:col-span-1" : ""}`
+      }`}
+    >
+      <p
+        className={`m-0 font-display font-semibold leading-tight tracking-[-0.02em] text-ink ${
+          feature ? "text-[clamp(22px,2.6vw,32px)]" : "text-[16px] sm:text-[18px]"
+        }`}
+      >
         {item.title}
       </p>
-      <p className={`m-0 leading-snug text-ink-2 ${feature ? "max-w-[40ch] text-[16px]" : "text-[14px]"}`}>{item.body}</p>
+      <p className={`m-0 leading-snug text-ink-2 ${feature ? "max-w-[40ch] text-[15px] sm:text-[16px]" : "text-[13px] sm:text-[14px]"}`}>
+        {item.body}
+      </p>
       <div className="mt-auto pt-3">
         <StatusChip status={item.status} />
       </div>
@@ -46,10 +67,19 @@ export function FeatureCard({ item, feature = false }: { item: FutureItem; featu
 /** A grid of capability tiles. `lead` makes the first tile a double-width feature. */
 export function ItemGrid({ items, lead = false, cols = 3 }: { items: FutureItem[]; lead?: boolean; cols?: 2 | 3 | 4 }) {
   const grid = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[cols];
+  // On a phone the tiles are a two-column bento: every third ordinary tile
+  // runs full width, so the column does not read as one stack of equal boxes.
+  // From `sm` up the original grid takes over unchanged.
+  const offset = lead ? 1 : 0;
   return (
-    <ul className={`m-0 grid list-none gap-4 p-0 ${grid}`}>
+    <ul className={`amr-bento m-0 grid list-none gap-3 p-0 sm:gap-4 ${grid}`}>
       {items.map((i, idx) => (
-        <FeatureCard key={i.title} item={i} feature={lead && idx === 0} />
+        <FeatureCard
+          key={i.title}
+          item={i}
+          feature={lead && idx === 0}
+          wide={!(lead && idx === 0) && (idx - offset) % 3 === 2}
+        />
       ))}
     </ul>
   );

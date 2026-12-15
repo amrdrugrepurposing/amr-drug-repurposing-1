@@ -51,7 +51,7 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         </div>
       </header>
 
-      <section aria-label="Dataset" className="mt-14 grid gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-3">
+      <section aria-label="Dataset" className="amr-bento mt-14 grid gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-3">
         <Figure
           value={n(summary.medicines)}
           label="Approved medicines"
@@ -114,7 +114,7 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
           </h2>
           <p className="m-0 text-[13px] text-muted">A medicine can count under more than one</p>
         </div>
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {summary.pathogens.map((p) => (
             <li key={p.key}>
               <Link
@@ -131,7 +131,7 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
                   </span>
                 </span>
                 <span className="mt-auto">
-                  <span className="block font-mono text-[26px] font-medium tabular-nums leading-none text-computational">
+                  <span className="block font-display text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-computational">
                     {n(p.candidates)}
                   </span>
                   <span className="mt-1.5 block text-[12px] leading-snug text-ink-2">
@@ -152,20 +152,19 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
                       />
                     ))}
                   </span>
-                  <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-muted">
-                    <span>{n(p.withActivity)} at {DISCOVERY_THRESHOLD_TEXT}:</span>
-                    <span className="inline-flex items-center gap-1">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 bg-computational" />
-                      {n(p.candidates)} candidates
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent" />
-                      {n(p.existingAntibacterials)} antimicrobials
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span aria-hidden="true" className="h-1.5 w-1.5 bg-faint" />
-                      {n(p.needsReview)} needing review
-                    </span>
+                  <span className="mt-3 block font-mono text-[11px] tabular-nums text-muted">
+                    <span className="block">{n(p.withActivity)} at {DISCOVERY_THRESHOLD_TEXT}</span>
+                    {[
+                      { c: "bg-computational", v: p.candidates, t: "candidates" },
+                      { c: "bg-accent", v: p.existingAntibacterials, t: "antimicrobials" },
+                      { c: "bg-faint", v: p.needsReview, t: "needing review" },
+                    ].map((row) => (
+                      <span key={row.t} className="mt-1 flex items-center gap-2 border-t border-rule-soft pt-1">
+                        <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 ${row.c}`} />
+                        <span className="text-ink">{n(row.v)}</span>
+                        <span>{row.t}</span>
+                      </span>
+                    ))}
                   </span>
                 </span>
                 <span className="text-[13px] font-medium text-ink decoration-accent underline-offset-4 group-hover:underline">
@@ -264,15 +263,15 @@ function Figure({
   accent?: boolean;
 }) {
   return (
-    <div className="bg-raised p-5 md:p-6">
+    <div className="flex flex-col bg-raised p-5 md:p-6">
+      <p className="m-0 font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">{label}</p>
       <p
-        className="m-0 font-mono text-[clamp(30px,3.6vw,46px)] font-medium tabular-nums leading-none"
+        className="m-0 mt-3 font-display text-[clamp(32px,3.6vw,46px)] font-semibold leading-none tracking-[-0.035em] tabular-nums"
         style={{ color: accent ? "var(--color-computational)" : "var(--color-ink)" }}
       >
         {value}
       </p>
-      <p className="m-0 mt-3 font-display text-[15px] font-semibold leading-snug text-ink">{label}</p>
-      {note ? <p className="m-0 mt-1 text-[12px] leading-snug text-muted">{note}</p> : null}
+      {note ? <p className="m-0 mt-3 max-w-[34ch] text-[12.5px] leading-snug text-ink-2">{note}</p> : null}
     </div>
   );
 }

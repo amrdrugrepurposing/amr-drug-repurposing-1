@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { CandidateList, ComputationalBlock } from "@/components/investigate";
 import { ClinicalEvidence } from "@/components/evidence/ClinicalEvidence";
 import { DossierNav, DossierSection } from "@/components/evidence/DossierSection";
-import { EvidenceProvenance } from "@/components/evidence/EvidenceProvenance";
 import { EvidenceSummary } from "@/components/evidence/EvidenceSummary";
 import { ExperimentalEvidence } from "@/components/evidence/ExperimentalEvidence";
 import { MedicalBackground } from "@/components/evidence/MedicalBackground";
@@ -13,7 +12,7 @@ import { MethodologyDisclosure } from "@/components/evidence/MethodologyDisclosu
 import { PredictionInterpretation } from "@/components/evidence/PredictionInterpretation";
 import { PredictionSummary } from "@/components/evidence/PredictionSummary";
 import { ResearchLimitations } from "@/components/evidence/ResearchLimitations";
-import { DockingExplainer, DockingRuler } from "@/components/evidence/StructuralEvidence";
+import { DockingExplainer, DockingProvenance, DockingRuler } from "@/components/evidence/StructuralEvidence";
 import { Page } from "@/components/primitives";
 import { OrganismCell } from "@/components/story/diagrams";
 import { medicineName } from "@/lib/format";
@@ -279,16 +278,7 @@ export default async function MedicinePage(props: {
           {usesFailed ? (
             <QueryUnavailable>Could not load the classification records right now.</QueryUnavailable>
           ) : (
-            <div className="grid gap-4">
-              <MedicalBackground use={use} name={name} />
-              <EvidenceProvenance
-                sources={[
-                  { name: "ChEMBL approved indications", href: medicine.chemblId ? chemblCompound(medicine.chemblId) : null },
-                  { name: "WHO ATC classification (via ChEMBL)", href: null },
-                  { name: "FDA pharmacologic class and DailyMed label", href: use?.indicationSource ?? null },
-                ]}
-              />
-            </div>
+            <MedicalBackground use={use} name={name} />
           )}
         </DossierSection>
 
@@ -310,7 +300,7 @@ export default async function MedicinePage(props: {
               <div className="grid gap-5 sm:grid-cols-2">
                 {dockRows.map((d) =>
                   d.status === "COMPLETED" && d.bestAffinity != null ? (
-                    <div key={d.targetId}>
+                    <div key={d.targetId} className="amr-card flex flex-col rounded-card border border-rule bg-raised p-5">
                       <DockingRuler
                         score={d.bestAffinity}
                         target={DOCKING_SCREENING_TARGET_KCAL_MOL}
@@ -318,10 +308,15 @@ export default async function MedicinePage(props: {
                         pathogenLabel={label(d.pathogenKey as PathogenKey)}
                         targetName={d.proteinName}
                         href={d.pdbId ? pdbStructure(d.pdbId) : null}
+                        pdbId={d.pdbId}
                       />
-                      {dockingOpsEnabled() && d.jobId ? (
-                        <a href={`/docking/${d.jobId}`} className="mt-1.5 inline-block text-[12px]">Poses, configuration and files</a>
-                      ) : null}
+                      <DockingProvenance
+                        proteinName={d.proteinName}
+                        pdbId={d.pdbId}
+                        provenance={d.provenance}
+                        jobId={d.jobId}
+                        jobHref={dockingOpsEnabled() && d.jobId ? `/docking/${d.jobId}` : null}
+                      />
                     </div>
                   ) : (
                     <p key={d.targetId} className="m-0 flex items-start gap-2 text-[13px] leading-snug text-ink-2">
@@ -337,6 +332,11 @@ export default async function MedicinePage(props: {
                                 ? "Not docked: the structure could not be prepared"
                                 : "Docking did not produce a score"}
                         </span>
+                        <DockingProvenance
+                          proteinName={d.proteinName}
+                          pdbId={d.pdbId}
+                          provenance={d.provenance}
+                        />
                       </span>
                     </p>
                   ),
@@ -349,15 +349,17 @@ export default async function MedicinePage(props: {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2">
                 {docking.map((d) => (
-                  <DockingRuler
-                    key={d.pathogenKey}
-                    score={d.scoreKcalMol}
-                    target={DOCKING_SCREENING_TARGET_KCAL_MOL}
-                    pathogen={d.pathogenKey}
-                    pathogenLabel={label(d.pathogenKey)}
-                    targetName={d.targetName}
-                    href={d.pdbId ? pdbStructure(d.pdbId) : null}
-                  />
+                  <div key={d.pathogenKey} className="amr-card rounded-card border border-rule bg-raised p-5">
+                    <DockingRuler
+                      score={d.scoreKcalMol}
+                      target={DOCKING_SCREENING_TARGET_KCAL_MOL}
+                      pathogen={d.pathogenKey}
+                      pathogenLabel={label(d.pathogenKey)}
+                      targetName={d.targetName}
+                      href={d.pdbId ? pdbStructure(d.pdbId) : null}
+                      pdbId={d.pdbId}
+                    />
+                  </div>
                 ))}
               </div>
             )}

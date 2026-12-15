@@ -1,5 +1,6 @@
 import type { SummaryRow, SummaryState } from "@/lib/evidenceSummary";
-import { EvidenceStatus } from "./EvidenceMark";
+import { EVIDENCE } from "@/lib/evidence";
+import { EvidenceMark } from "./EvidenceMark";
 
 const STATE: Record<SummaryState, string> = {
   present: "Recorded",
@@ -11,18 +12,34 @@ const STATE: Record<SummaryState, string> = {
 /** Section B. One row per kind of evidence; the state is written out, not coloured. */
 export function EvidenceSummary({ rows }: { rows: SummaryRow[] }) {
   return (
-    <ul className="m-0 grid list-none gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 sm:grid-cols-2">
+    <ul className="m-0 grid list-none gap-0 border-y border-rule p-0">
       {rows.map((r) => (
-        <li key={r.title} className="flex flex-col gap-2 bg-raised p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="m-0 font-display text-[15px] font-semibold text-ink">{r.title}</p>
-            <span className="font-mono text-[11px] text-muted">{STATE[r.state]}</span>
+        <li
+          key={r.title}
+          className="grid items-baseline gap-x-6 gap-y-1 border-b border-rule-soft py-3.5 last:border-b-0 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]"
+        >
+          {/* The mark carries the evidence class by shape; the class is still
+              written out, so nothing rests on colour. Six boxed cards cost a
+              screen of height for six short facts, so this is one ledger. */}
+          <p className="m-0 flex items-baseline gap-2 font-display text-[15px] font-semibold text-ink">
+            <span className="translate-y-[1px]">
+              <EvidenceMark kind={r.kind} size={12} />
+            </span>
+            {r.title}
+          </p>
+          <div>
+            <p className="m-0 text-[13px] leading-relaxed text-ink-2">{r.text}</p>
+            <p
+              className="m-0 mt-1 font-mono text-[10px] uppercase leading-snug tracking-[0.1em]"
+              style={{ color: EVIDENCE[r.kind].color }}
+            >
+              {EVIDENCE[r.kind].label}
+            </p>
           </div>
-          <EvidenceStatus kind={r.kind} />
-          <p className="m-0 text-[13px] leading-relaxed text-ink-2">{r.text}</p>
-          <a href={`#${r.anchor}`} className="text-[12px]">
-            Go to section
-          </a>
+          <p className="m-0 flex items-baseline gap-4 whitespace-nowrap text-[12px] lg:justify-end">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{STATE[r.state]}</span>
+            <a href={`#${r.anchor}`}>Go to section</a>
+          </p>
         </li>
       ))}
     </ul>

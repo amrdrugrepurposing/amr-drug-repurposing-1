@@ -26,7 +26,7 @@ export function Source({
         {name}
       </span>
       <span className="text-[13px] leading-snug text-ink-2">{role}</span>
-      <span className="mt-auto pt-2 font-mono text-[24px] tabular-nums leading-none text-ink">{figure}</span>
+      <span className="mt-auto pt-2 font-display text-[24px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{figure}</span>
       <span className="text-[12px] leading-snug text-muted">{unit}</span>
     </li>
   );
@@ -81,7 +81,7 @@ export function Journey({
       <div className="amr-glyph-slot flex h-12 items-center">
         <StageGlyph stage={glyph} />
       </div>
-      <span className={`font-mono text-[clamp(26px,2.8vw,36px)] tabular-nums leading-none ${accent ? "text-computational" : "text-ink"}`}>
+      <span className={`font-display text-[clamp(26px,2.8vw,36px)] font-semibold tabular-nums leading-none tracking-[-0.03em] ${accent ? "text-computational" : "text-ink"}`}>
         {value}
       </span>
       <span className="text-[13px] leading-snug text-ink-2">{text}</span>

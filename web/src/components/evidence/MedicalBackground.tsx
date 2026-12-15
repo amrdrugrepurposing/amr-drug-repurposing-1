@@ -49,7 +49,7 @@ export function MedicalBackground({
               <p className="m-0 text-[12px] text-muted">Approved for (as recorded)</p>
               <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
                 {use.indications.slice(0, 16).map((i) => (
-                  <li key={i} className="rounded-full border border-rule-strong bg-paper px-3 py-1 text-[13px] text-ink">
+                  <li key={i} className="rounded-card border border-rule bg-paper px-2.5 py-1 text-[12.5px] text-ink-2">
                     {i.charAt(0).toUpperCase() + i.slice(1)}
                   </li>
                 ))}
