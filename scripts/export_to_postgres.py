@@ -176,6 +176,9 @@ def write_csvs(conn: sqlite3.Connection, out_dir: Path) -> dict[str, int]:
         )
 
     copy_lines.append("commit;")
+    # Outside the transaction: REFRESH ... CONCURRENTLY cannot run inside one.
+    # Until it runs, amr.medicine_primary still holds the previous load.
+    copy_lines.append("refresh materialized view concurrently amr.medicine_primary;")
     (out_dir / "load.sql").write_text("\n".join(copy_lines) + "\n", encoding="utf-8")
     return counts
 
@@ -219,6 +222,14 @@ def load_direct(
                 counts[table] = n
                 del placeholders
         pg.commit()
+        # amr.medicine_primary is a materialized view over drugs: without this
+        # refresh a newly loaded medicine is invisible to every candidate page.
+        # Concurrently, so readers are never blocked, which needs its own
+        # transaction and the unique index migration 0006 creates.
+        if "drugs" in tables:
+            pg.autocommit = True
+            with pg.cursor() as cur:
+                cur.execute("refresh materialized view concurrently amr.medicine_primary")
     return counts
 
 

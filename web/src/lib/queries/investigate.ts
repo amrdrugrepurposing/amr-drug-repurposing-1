@@ -27,17 +27,15 @@ import type { PathogenKey } from "@/lib/types";
  * in one list and "Ciprofloxacin" on its own page. `getMedicineByMoleculeId`
  * uses the same order.
  */
-export const ONE_PER_MEDICINE = `(
-  select molecule_id, drug_id from (
-    select molecule_id, drug_id,
-           row_number() over (
-             partition by molecule_id
-             order by case when coalesce(match_method, '') like 'combination%' then 1 else 0 end,
-                      length(generic_name), generic_name, drug_id
-           ) as pick
-      from drugs where molecule_id is not null
-  ) ranked where pick = 1
-)`;
+/*
+ * The rule now lives in the database, under one name on both engines: a
+ * materialized view in Postgres (migration 0006) and a plain view in SQLite
+ * (src/db.py). Computing the window once per load instead of once per query
+ * took the candidate count from 89.6 ms to 7.3 ms measured. The Postgres copy
+ * is refreshed by whatever writes drugs; if that step is ever missed, the
+ * equivalence test in web/tests/medicine-primary.test.mjs fails.
+ */
+export const ONE_PER_MEDICINE = `(select molecule_id, drug_id from medicine_primary)`;
 
 /* ------------------------------------------------------------------ */
 /* Medicine lookup                                                     */

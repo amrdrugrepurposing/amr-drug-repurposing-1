@@ -413,6 +413,28 @@ CREATE TABLE IF NOT EXISTS pipeline_errors (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_errors_run ON pipeline_errors(run_id);
+
+-- One product row per medicine. Postgres holds this as a materialized view
+-- (web/supabase/migrations/0006_amr_query_performance.sql) so the window is
+-- computed once; SQLite keeps it as a plain view. Both carry the same name and
+-- the same rule, so the website sends one query to either engine.
+DROP VIEW IF EXISTS medicine_primary;
+CREATE VIEW medicine_primary AS
+SELECT molecule_id, drug_id
+  FROM (
+    SELECT molecule_id,
+           drug_id,
+           ROW_NUMBER() OVER (
+             PARTITION BY molecule_id
+             ORDER BY CASE WHEN COALESCE(match_method, '') LIKE 'combination%' THEN 1 ELSE 0 END,
+                      LENGTH(generic_name),
+                      generic_name,
+                      drug_id
+           ) AS pick
+      FROM drugs
+     WHERE molecule_id IS NOT NULL
+  ) ranked
+ WHERE pick = 1;
 """
 
 
