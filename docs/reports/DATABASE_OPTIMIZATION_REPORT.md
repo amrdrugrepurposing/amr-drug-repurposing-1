@@ -2,8 +2,11 @@
 
 **Date:** 2026-12-15
 **Scope:** The Supabase Postgres database the website reads.
-**Status:** Measured and proposed. **Nothing was applied.** No schema was changed, no row was
-written, and no index exists that did not exist before this work.
+**Status (corrected 2026-12-16, Task 003C):** **Applied.** This report was written on 2026-12-15
+while migration 0006 was a proposal. Later the same day the owner applied it to production and the
+code was switched over (commit `ba2c719`, merged to `master` in `ad0c83a` and pushed). Sections 1 to
+7 below are kept as written and describe the measurements and the proposal; section 8 records the
+state as verified read-only on 2026-12-16 and what still needs care.
 
 Evidence was gathered with `EXPLAIN` only — plan costs, with no `ANALYZE`, so no query under test
 was executed — plus timings of the pages themselves over HTTP.
@@ -115,3 +118,39 @@ would gain nothing while carrying a view nobody refreshes. Adoption is four step
 - It does not speed up the model or the predictions; those are precomputed already.
 - The CSV export will still build the whole file in one request. If it is still slow after step 4,
   the next thing to measure is the export's own pagination, not the index set.
+
+## 8. State after adoption (verified 2026-12-16, read-only)
+
+| Check | Result |
+| --- | --- |
+| `amr.medicine_primary` exists, populated | yes, 1,761 rows = distinct `molecule_id` in `amr.drugs` (34,009 rows) |
+| Indexes from 0006 | all six present: `medicine_primary_molecule_idx` (unique), `medicine_primary_drug_idx`, `medicine_use_status_antibacterial_idx`, three `*_trgm_idx` |
+| Equivalence, `web/tests/medicine-primary.test.mjs` | 3 of 3 pass: the view and the window query return identical sets; the view is not stale |
+| Data-integrity suite against a production build | 87 of 87 pass |
+| Adoption steps 1 to 4 (section 6) | all done: migration, pipeline refresh in `scripts/export_to_postgres.py`, SQLite view in `src/db.py`, `ONE_PER_MEDICINE` switched |
+
+Nothing was written to the database in Task 003C; every check above is a `SELECT`.
+
+### What still needs care
+
+- **Materialized-view refresh.** The view is only as fresh as its last
+  `refresh materialized view concurrently amr.medicine_primary`. The exporter runs it after it writes
+  `drugs`. Any other writer of `amr.drugs` (a manual load, the update worker if it ever writes drugs)
+  must also refresh it, or a new medicine is invisible on every candidate page.
+- **Stale-data risk.** A missed refresh fails silently on the site. The equivalence test detects it:
+  run `node --test tests/medicine-primary.test.mjs` after every load.
+- **Failure recovery.** If a refresh fails, the previous contents stay served (a concurrent refresh is
+  all-or-nothing); re-run the refresh. If the unique index is ever dropped, a concurrent refresh
+  errors; recreate the index or refresh non-concurrently (which locks readers briefly).
+- **SQLite compatibility.** SQLite holds `medicine_primary` as a plain view with the same rule
+  (`src/db.py`), so the same SQL runs on both engines. Any change to the selection rule must be made
+  in three places together: the migration's view, the SQLite view, and the test's reference query.
+- **Access control.** The view is owned by `postgres`; `anon` and `authenticated` can `SELECT` it
+  through the schema's default privileges. Materialized views do not carry row-level security. Its
+  content (molecule id to product id) is already public on the site, so this exposes nothing new,
+  but it must be included in the least-privilege role review (`docs/infrastructure/DATABASE_ACCESS_POLICY.md`).
+- **Rollback.** Order matters now that the site reads the view: revert `ONE_PER_MEDICINE` and deploy
+  first, then remove the refresh step, then drop the indexes and the view (the migration file lists
+  the statements).
+- **Controlled sequencing.** Future migrations follow the same order used here: write, measure
+  read-only, owner approval, apply, refresh step, SQLite parity, code switch, equivalence test.

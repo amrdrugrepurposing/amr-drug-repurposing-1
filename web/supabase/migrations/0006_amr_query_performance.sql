@@ -1,8 +1,10 @@
 -- 0006 — query performance for the repurposing pages.
 --
--- NOT APPLIED. This file is a proposal; running it is a production schema
--- change and needs the project owner's approval. It changes no row of data:
--- it adds one materialized view and three indexes.
+-- STATUS: APPLIED to the production database on 2026-12-15 (commit ba2c719
+-- records it; the objects were confirmed present, read-only, on 2026-12-16).
+-- It was written as a proposal and applied by the owner. It changes no row of
+-- data: it adds one materialized view and its indexes, one btree index and
+-- three trigram indexes. The adoption steps below are all done.
 --
 -- Why, measured on the live schema with EXPLAIN (plan cost, no execution):
 --
@@ -70,7 +72,11 @@ create index if not exists medicine_indications_trgm_idx
 
 commit;
 
--- Rollback:
+-- Rollback. The website now reads amr.medicine_primary, so the order matters:
+--   0. first revert ONE_PER_MEDICINE in web/src/lib/queries/investigate.ts to the
+--      window query (commit ba2c719 shows it) and deploy that build; dropping
+--      the view while the deployed site reads it takes every candidate page down;
+--   1. remove the refresh step in scripts/export_to_postgres.py;
 --   drop index if exists amr.drugs_generic_name_trgm_idx;
 --   drop index if exists amr.drugs_brand_name_trgm_idx;
 --   drop index if exists amr.medicine_indications_trgm_idx;
