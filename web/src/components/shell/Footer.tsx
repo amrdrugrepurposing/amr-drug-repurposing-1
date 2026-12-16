@@ -88,7 +88,7 @@ export function Footer() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
-            <div className="flex items-center gap-3 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2">
+            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2 sm:gap-3">
               <span
                 aria-hidden="true"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink font-display text-[12px] font-semibold tracking-[0.02em] text-paper"
@@ -105,7 +105,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${AUTHOR.name} on GitHub`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path
@@ -120,7 +120,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${AUTHOR.name}'s portfolio`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -130,7 +130,7 @@ export function Footer() {
               </a>
             </div>
 
-            <div className="flex items-center gap-3 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2">
+            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2 sm:gap-3">
               <span
                 aria-hidden="true"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink font-display text-[12px] font-semibold tracking-[0.02em] text-paper"
@@ -147,7 +147,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${CONTRIBUTOR.name} on LinkedIn`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path

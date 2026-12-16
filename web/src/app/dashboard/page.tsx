@@ -121,9 +121,10 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
                 href={`/investigate?pathogen=${p.key}`}
                 className="amr-card group flex h-full flex-col gap-4 rounded-card border border-rule bg-raised p-4 no-underline md:p-5"
               >
-                <span className="flex items-center gap-3">
+                {/* Icon above the name in the two-column phone bento, beside it from sm up. */}
+                <span className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
                   <OrganismCell pathogen={p.key} size={44} />
-                  <span>
+                  <span className="min-w-0">
                     <span className="block font-display text-[18px] font-semibold text-ink">
                       {p.label}
                     </span>
