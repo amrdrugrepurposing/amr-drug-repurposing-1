@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { CANNOT_CONCLUDE } from "@/lib/interpretation";
-
 /** What the project cannot say, as fixed statements true of every medicine page. */
 const LIMITS: { head: string; body: string }[] = [
   { head: "Missing data", body: "Absence of a record means it was not found or not captured here. It is not evidence of no effect." },
@@ -13,29 +11,25 @@ const LIMITS: { head: string; body: string }[] = [
   { head: "No clinical validation", body: "Nothing on this page shows the medicine treats an infection, at any dose, or is safe for a new use." },
 ];
 
-/** Section I. Prominent by design: the limits are part of the evidence. */
+/**
+ * Section H. Every limit stays on the page, set as a compact ledger so it is
+ * read rather than skipped. What cannot be concluded is listed once, in the
+ * interpretation section, rather than repeated here.
+ */
 export function ResearchLimitations() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <dl className="m-0 grid gap-4">
+    <div>
+      <dl className="m-0 grid gap-x-8 border-y border-rule md:grid-cols-2">
         {LIMITS.map((l) => (
-          <div key={l.head} className="border-l-2 border-rule-strong pl-4">
-            <dt className="font-display text-[14.5px] font-semibold text-ink">{l.head}</dt>
-            <dd className="m-0 mt-1 text-[13.5px] leading-relaxed text-ink-2">{l.body}</dd>
+          <div key={l.head} className="grid gap-0.5 border-b border-rule-soft py-2.5 last:border-b-0 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+            <dt className="font-display text-[13.5px] font-semibold text-ink">{l.head}</dt>
+            <dd className="m-0 text-[12.5px] leading-snug text-ink-2">{l.body}</dd>
           </div>
         ))}
       </dl>
-      <div className="rounded-card border border-rule bg-raised p-4">
-        <h3 className="m-0 font-display text-[15px] font-semibold text-ink">What cannot be concluded</h3>
-        <ul className="m-0 mt-2 grid list-disc gap-1.5 pl-5 text-[13px] leading-relaxed text-ink-2">
-          {CANNOT_CONCLUDE.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
-        <p className="m-0 mt-4 text-[12.5px]">
-          <Link href="/methodology#limits">Methodology and known limitations</Link>
-        </p>
-      </div>
+      <p className="m-0 mt-3 text-[12.5px]">
+        <Link href="/methodology#evaluation">Methodology and known limitations</Link>
+      </p>
     </div>
   );
 }

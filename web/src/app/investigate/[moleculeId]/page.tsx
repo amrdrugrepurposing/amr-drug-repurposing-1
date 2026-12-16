@@ -8,12 +8,12 @@ import { EvidenceSummary } from "@/components/evidence/EvidenceSummary";
 import { ExperimentalEvidence } from "@/components/evidence/ExperimentalEvidence";
 import { MedicalBackground } from "@/components/evidence/MedicalBackground";
 import { MedicineIntelligenceHeader } from "@/components/evidence/MedicineIntelligenceHeader";
-import { MethodologyDisclosure } from "@/components/evidence/MethodologyDisclosure";
 import { PredictionInterpretation } from "@/components/evidence/PredictionInterpretation";
 import { PredictionSummary } from "@/components/evidence/PredictionSummary";
 import { ResearchLimitations } from "@/components/evidence/ResearchLimitations";
 import { DockingExplainer, DockingProvenance, DockingRuler } from "@/components/evidence/StructuralEvidence";
 import { Page } from "@/components/primitives";
+import { RememberVisit } from "@/components/search/CommandSearch";
 import { OrganismCell } from "@/components/story/diagrams";
 import { medicineName } from "@/lib/format";
 import { buildEvidenceSummary } from "@/lib/evidenceSummary";
@@ -57,6 +57,13 @@ const STUDY_STATUS = ["open", "finished", "stopped"] as const;
  * section holds one kind of evidence (see `lib/evidence.ts`) and the sections
  * are never merged into a single score.
  */
+/** The tab names the medicine, so a reader with several dossiers open can tell them apart. */
+export async function generateMetadata(props: { params: Promise<{ moleculeId: string }> }) {
+  const { moleculeId } = await props.params;
+  const medicine = await getMedicineByMoleculeId(decodeURIComponent(moleculeId)).catch(() => null);
+  return { title: medicine ? `${medicineName(medicine.genericName)} · AMR Drug Repurposing` : "Medicine not found · AMR Drug Repurposing" };
+}
+
 export default async function MedicinePage(props: {
   params: Promise<{ moleculeId: string }>;
   searchParams: Promise<RawSearchParams>;
@@ -71,8 +78,16 @@ export default async function MedicinePage(props: {
   const studyStatus = STUDY_STATUS.find((v) => v === ssRaw);
   const chosen = firstValue(params, "p");
   const candidatePage = numberParam(params, "cp") ?? 1;
+  // "all" asks for every candidate for the pathogen, not only those sharing a
+  // recorded therapeutic subgroup with this medicine.
+  const candidateScope = firstValue(params, "cs") === "all" ? "all" : "related";
   const early = isPathogenKey(chosen)
-    ? getRepurposingCandidates({ pathogenKey: chosen, exclude: moleculeId, page: candidatePage })
+    ? getRepurposingCandidates({
+        pathogenKey: chosen,
+        exclude: moleculeId,
+        shareClassWith: candidateScope === "related" ? moleculeId : undefined,
+        page: candidatePage,
+      })
     : null;
   early?.catch(() => undefined);
 
@@ -142,8 +157,22 @@ export default async function MedicinePage(props: {
   const candidates = early
     ? await early
     : focus
-      ? await getRepurposingCandidates({ pathogenKey: focus, exclude: moleculeId, page: candidatePage })
+      ? await getRepurposingCandidates({
+          pathogenKey: focus,
+          exclude: moleculeId,
+          shareClassWith: candidateScope === "related" ? moleculeId : undefined,
+          page: candidatePage,
+        })
       : null;
+  // A medicine with no recorded ATC code has no therapeutic subgroup to share,
+  // so the related list would be empty for a reason the reader cannot see.
+  // Fall back to every candidate for the pathogen and say which list this is.
+  const relatedEmpty = candidateScope === "related" && candidates !== null && candidates.total === 0;
+  const allCandidates = relatedEmpty && focus
+    ? await getRepurposingCandidates({ pathogenKey: focus, exclude: moleculeId, page: candidatePage }).catch(() => null)
+    : null;
+  const shownCandidates = allCandidates ?? candidates;
+  const showingRelated = candidateScope === "related" && !relatedEmpty;
 
   const path = `/investigate/${encodeURIComponent(moleculeId)}`;
   const n = (v: number) => v.toLocaleString("en-GB");
@@ -214,19 +243,23 @@ export default async function MedicinePage(props: {
   });
   const latest = predictions.map((p) => p.predictedAt).sort().at(-1);
 
+  // The letters follow the page, top to bottom: A is the identity header, and
+  // the evidence summary closes the dossier because it summarises what came
+  // before it. A letter names a position, so it is never left out of order.
   const nav = [
-    { id: "summary", letter: "B", label: "Summary" },
-    { id: "predictions", letter: "C", label: "Predictions" },
-    { id: "understanding", letter: "D", label: "Understanding" },
-    { id: "background", letter: "E", label: "Medical" },
+    { id: "predictions", letter: "B", label: "Predictions" },
+    { id: "structural", letter: "C", label: "Docking" },
+    { id: "understanding", letter: "D", label: "Meaning" },
+    { id: "background", letter: "E", label: "Approved use" },
     { id: "experimental", letter: "F", label: "Laboratory" },
-    { id: "structural", letter: "G", label: "Docking" },
-    { id: "clinical", letter: "H", label: "Studies" },
-    { id: "limitations", letter: "I", label: "Limits" },
+    { id: "clinical", letter: "G", label: "Studies" },
+    { id: "limitations", letter: "H", label: "Cannot show" },
+    { id: "summary", letter: "I", label: "Evidence summary" },
   ];
 
   return (
     <Page>
+      <RememberVisit label={name} href={`/investigate/${encodeURIComponent(moleculeId)}`} note="Medicine dossier" />
       <MedicineIntelligenceHeader
         moleculeId={moleculeId}
         name={name}
@@ -244,19 +277,15 @@ export default async function MedicinePage(props: {
         ]}
       />
 
-      <div className="mt-8">
+      <div className="mt-10">
         <DossierNav items={nav} />
       </div>
 
-      <div className="mt-10 grid gap-12">
-        <DossierSection id="summary" letter="B" title="What is known and unknown" lead="Separate kinds of evidence, never added into one score.">
-          <EvidenceSummary rows={summary} />
-        </DossierSection>
-
+      <div className="mt-14 grid gap-16 md:gap-20">
         <DossierSection
           id="predictions"
-          letter="C"
-          title="AI prediction overview"
+          letter="B"
+          title="AI activity predictions"
           kind="prediction"
           lead={`A model score at or above ${DISCOVERY_THRESHOLD_TEXT} lists a medicine for investigation. It is a screening mark, not a clinical cut-off.`}
         >
@@ -267,33 +296,7 @@ export default async function MedicinePage(props: {
           </p>
         </DossierSection>
 
-        <DossierSection id="understanding" letter="D" title="Understanding the AI result" kind="prediction">
-          <PredictionInterpretation
-            entries={cards.filter((c) => c.interpretation).map((c) => ({ pathogenKey: c.pathogenKey, label: c.label, interpretation: c.interpretation! }))}
-            openKey={focus}
-          />
-        </DossierSection>
-
-        <DossierSection id="background" letter="E" title="Medical background" kind="documented">
-          {usesFailed ? (
-            <QueryUnavailable>Could not load the classification records right now.</QueryUnavailable>
-          ) : (
-            <MedicalBackground use={use} name={name} />
-          )}
-        </DossierSection>
-
-        <DossierSection id="experimental" letter="F" title="Experimental evidence" kind="experimental">
-          <ExperimentalEvidence
-            moleculeId={moleculeId}
-            measured={measuredFailed ? undefined : measured}
-            pathogenLabels={Object.fromEntries(pathogens.map((p) => [p.key, p.label]))}
-            failed={measuredFailed}
-            chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null}
-            name={name}
-          />
-        </DossierSection>
-
-        <DossierSection id="structural" letter="G" title="Computational structural evidence" kind="structural" kindLabel="Computational structural evidence, nothing measured">
+        <DossierSection id="structural" letter="C" title="Molecular docking" kind="structural" kindLabel="Computational structural evidence, nothing measured">
           <div className="grid gap-5">
             <DockingExplainer target={DOCKING_SCREENING_TARGET_KCAL_MOL} />
             {dockRows && dockRows.length > 0 ? (
@@ -363,42 +366,57 @@ export default async function MedicinePage(props: {
                 ))}
               </div>
             )}
-            <MethodologyDisclosure summary="How docking was run" anchor="docking">
-              AutoDock Vina 1.2.5 on CPU, one experimentally solved protein per organism, with its cofactor retained.
-              Earlier stored results used an apo pocket and are kept separate. Other docking engines are being
-              assessed for the future; results from different engines will not be treated as interchangeable.
-            </MethodologyDisclosure>
           </div>
         </DossierSection>
 
-        <DossierSection id="clinical" letter="H" title="Clinical evidence" kind="registered" lead="A registry record shows a study was registered. It does not show what the study found.">
-          <ClinicalEvidence
-            path={path}
-            params={params}
-            name={name}
-            conditions={conditions}
-            filters={{ condition: studyCondition, text: studyText, status: studyStatus ?? "" }}
-            studies={studies}
-            checked={clinicalFailed ? null : (clinical?.checked ?? false)}
-            failed={studiesFailed || studyTotalFailed}
-            keep={firstValue(params, "p") && focus ? { p: focus } : {}}
+        <DossierSection id="understanding" letter="D" title="What these results mean" kind="prediction">
+          <PredictionInterpretation
+            entries={cards.filter((c) => c.interpretation).map((c) => ({ pathogenKey: c.pathogenKey, label: c.label, interpretation: c.interpretation! }))}
+            openKey={highest}
           />
         </DossierSection>
 
-        <DossierSection id="limitations" letter="I" title="Evidence limitations" kind="unavailable" kindLabel="What is unavailable">
-          <ResearchLimitations />
-        </DossierSection>
-      </div>
-
-      {/* --- Other medicines ------------------------------------------- */}
-      <div className="mt-14">
-        <ComputationalBlock id="candidates" title="Other medicines to investigate">
+        {/* --- Other medicines: read once the computational results are understood. */}
+        <div>
+        <ComputationalBlock id="candidates" title="Related medicines to investigate">
           <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-ink-2">
-            Other repurposing candidates: approved medicines besides {name} with AI-predicted
-            activity {DISCOVERY_THRESHOLD_TEXT} against the chosen pathogen, leaving out existing
-            antimicrobials. They are computational candidates for further investigation, not
-            alternatives and not recommendations.
+            {showingRelated
+              ? `Approved medicines that share a recorded WHO ATC therapeutic subgroup with ${name} and have
+                 AI-predicted activity ${DISCOVERY_THRESHOLD_TEXT} against the chosen pathogen, leaving out existing
+                 antimicrobials.`
+              : `Approved medicines besides ${name} with AI-predicted activity ${DISCOVERY_THRESHOLD_TEXT} against the
+                 chosen pathogen, leaving out existing antimicrobials.`}{" "}
+            The shared subgroup is a recorded classification, not a computed similarity, and it does not mean the two
+            medicines act alike. They are computational candidates for further investigation, not alternatives to{" "}
+            {name} and not recommendations.
           </p>
+          {relatedEmpty ? (
+            <p className="m-0 mt-2 max-w-[76ch] text-[12.5px] leading-relaxed text-muted">
+              No candidate shares a recorded therapeutic subgroup with {name}, so every candidate for the chosen
+              pathogen is listed instead.
+            </p>
+          ) : null}
+
+          {/* Which population is listed, stated as a choice rather than a filter chip. */}
+          <nav aria-label="Which medicines to list" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+            {([
+              { key: "related", label: `Related to ${name}` },
+              { key: "all", label: "Every candidate" },
+            ] as const).map((o) => {
+              const on = o.key === "related" ? showingRelated : !showingRelated;
+              return (
+                <Link
+                  key={o.key}
+                  href={`${withParams(path, params, { cs: o.key === "all" ? "all" : null, cp: null })}#candidates`}
+                  aria-current={on ? "true" : undefined}
+                  scroll={false}
+                  className="amr-scope-link"
+                >
+                  {o.label}
+                </Link>
+              );
+            })}
+          </nav>
 
           <nav aria-label="Pathogen" className="amr-species mt-4 inline-flex flex-wrap gap-1 rounded-[26px] bg-sunken p-1">
             {PATHOGEN_KEYS.map((k) => {
@@ -423,9 +441,9 @@ export default async function MedicinePage(props: {
           </nav>
 
           <div className="mt-5">
-            {focus && candidates ? (
+            {focus && shownCandidates ? (
               <CandidateList
-                data={candidates}
+                data={shownCandidates}
                 pathogenLabel={label(focus)}
                 path={path}
                 params={params}
@@ -439,7 +457,52 @@ export default async function MedicinePage(props: {
             )}
           </div>
         </ComputationalBlock>
+        </div>
+
+        <DossierSection id="background" letter="E" title="Approved medical use" kind="documented" folded>
+          {usesFailed ? (
+            <QueryUnavailable>Could not load the classification records right now.</QueryUnavailable>
+          ) : (
+            <MedicalBackground use={use} name={name} />
+          )}
+        </DossierSection>
+
+        <DossierSection id="experimental" letter="F" title="Laboratory measurements" kind="experimental" folded>
+          <ExperimentalEvidence
+            moleculeId={moleculeId}
+            measured={measuredFailed ? undefined : measured}
+            pathogenLabels={Object.fromEntries(pathogens.map((p) => [p.key, p.label]))}
+            failed={measuredFailed}
+            chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null}
+            name={name}
+          />
+        </DossierSection>
+
+        <DossierSection id="clinical" letter="G" title="Registered studies" kind="registered" lead="A registry record shows a study was registered. It does not show what the study found.">
+          <ClinicalEvidence
+            path={path}
+            params={params}
+            name={name}
+            conditions={conditions}
+            filters={{ condition: studyCondition, text: studyText, status: studyStatus ?? "" }}
+            studies={studies}
+            checked={clinicalFailed ? null : (clinical?.checked ?? false)}
+            failed={studiesFailed || studyTotalFailed}
+            keep={firstValue(params, "p") && focus ? { p: focus } : {}}
+          />
+        </DossierSection>
+
+        <DossierSection id="limitations" letter="H" title="What this cannot show" kind="unavailable" kindLabel="What is unavailable" folded>
+          <ResearchLimitations />
+        </DossierSection>
+
+        {/* Section I last: the ledger reads as a conclusion once every kind of
+            evidence above it has been seen. */}
+        <DossierSection id="summary" letter="I" title="Evidence summary" lead="Separate kinds of evidence, never added into one score." folded>
+          <EvidenceSummary rows={summary} />
+        </DossierSection>
       </div>
+
     </Page>
   );
 }
@@ -453,7 +516,7 @@ export default async function MedicinePage(props: {
  */
 function QueryUnavailable({ children }: { children: React.ReactNode }) {
   return (
-    <p className="m-0 rounded-card border border-rule bg-sunken px-4 py-3 text-[13px] leading-relaxed text-muted">
+    <p className="m-0 rounded-control border border-rule bg-sunken px-4 py-3 text-[13px] leading-relaxed text-muted">
       {children}
     </p>
   );

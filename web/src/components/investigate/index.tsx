@@ -40,7 +40,7 @@ function BlockHead({ kind, title, tag }: { kind: EvidenceKind; title: string; ta
         {title}
       </h2>
       <span
-        className="inline-flex items-center rounded-card border px-2 py-0.5 text-[12px] font-medium"
+        className="inline-flex items-center rounded-tag border px-2 py-0.5 text-[12px] font-medium"
         style={{
           color: `var(--color-${kind})`,
           borderColor: "currentColor",
@@ -101,10 +101,12 @@ export function ComputationalBlock({
       className="scroll-mt-24 overflow-hidden rounded-card border border-rule bg-paper"
     >
       {/* A dashed rule where the documented block has a solid one: the two
-          kinds stay apart in greyscale, without a dashed box around the page. */}
+          kinds stay apart in greyscale, without a dashed box around the page.
+          It follows the card's rounded corner instead of ending in a row of
+          dots above it. */}
       <span
         aria-hidden="true"
-        className="block h-[3px] w-24"
+        className="block h-[3px] w-full rounded-t-[inherit] opacity-70"
         style={{
           backgroundImage:
             "repeating-linear-gradient(90deg, var(--color-computational) 0 7px, transparent 7px 13px)",
@@ -258,7 +260,7 @@ export function CandidateList({
                   <span className="min-w-0 font-display text-[16px] font-semibold leading-tight tracking-[-0.01em] text-ink decoration-accent underline-offset-4 group-hover:underline">
                     {medicineName(c.name)}
                   </span>
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-card bg-sunken">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-control bg-sunken">
                     <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
                   </span>
                 </span>

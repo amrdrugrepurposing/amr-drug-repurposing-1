@@ -14,7 +14,7 @@ import { renderStructure } from "@/lib/structure";
  */
 
 const SIZES = {
-  lg: { width: 420, height: 300, annotateStereo: true },
+  lg: { width: 560, height: 420, annotateStereo: true },
   sm: { width: 184, height: 140, annotateStereo: false },
 } as const;
 

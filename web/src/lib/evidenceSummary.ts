@@ -1,5 +1,5 @@
 /**
- * Section B. What is known and unknown about one medicine, as separate rows
+ * Section I. What is known and unknown about one medicine, as separate rows
  * rather than one combined score. Each row names its evidence class, says
  * what exists in words, and keeps "not yet checked", "none found" and "could
  * not load" apart.

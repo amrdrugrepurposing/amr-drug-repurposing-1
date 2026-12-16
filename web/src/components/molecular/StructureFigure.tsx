@@ -27,7 +27,7 @@ export function StructureFigure({
   /** The page's main figure: fetched early rather than on scroll. */
   priority?: boolean;
 }) {
-  const size = compact ? { w: 184, h: 140, q: "sm" } : { w: 420, h: 300, q: "lg" };
+  const size = compact ? { w: 184, h: 140, q: "sm" } : { w: 560, h: 420, q: "lg" };
   const src = `/api/structure/${encodeURIComponent(moleculeId)}?size=${size.q}`;
 
   const image = (
@@ -51,9 +51,12 @@ export function StructureFigure({
 
   return (
     <figure className="m-0">
-      <p className="m-0 mb-2 font-display text-[14px] font-semibold text-ink">Chemical structure</p>
+      <p className="m-0 mb-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Chemical structure</p>
+      {/* The drawing is the page's one picture, so it gets room to be read:
+          a wide, lightly framed field with generous padding rather than a
+          thumbnail squeezed beside the title. */}
       <div
-        className="grid place-items-center rounded-card border border-rule bg-raised p-4"
+        className="grid place-items-center rounded-feature border border-rule bg-raised p-6 md:p-8"
         style={{ aspectRatio: `${size.w} / ${size.h}` }}
       >
         {hasStructure ? (
@@ -64,7 +67,7 @@ export function StructureFigure({
           </p>
         )}
       </div>
-      <figcaption className="m-0 mt-2 text-[12px] leading-relaxed text-muted">
+      <figcaption className="m-0 mt-3 text-[12px] leading-relaxed text-muted">
         A drawing shows what the molecule is, not what it does.
       </figcaption>
     </figure>

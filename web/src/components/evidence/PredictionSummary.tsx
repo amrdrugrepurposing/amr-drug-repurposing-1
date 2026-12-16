@@ -28,7 +28,7 @@ const TRAINING: Record<TrainingStatus, { text: string; tone: "caution" | "neutra
 };
 
 /**
- * Section C. One card per modelled organism: the score with its meaning, the
+ * Section B. One card per modelled organism: the score with its meaning, the
  * model that made it, whether the medicine was in training, what the website's
  * mark says about it, and whether an explanation exists. Deliberately never
  * green: nothing here is a proven benefit.
