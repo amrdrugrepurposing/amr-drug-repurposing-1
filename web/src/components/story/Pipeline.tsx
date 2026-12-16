@@ -12,8 +12,9 @@ import { Reveal } from "./Reveal";
  * estimate against the discovery filter, a molecule in a protein pocket, a
  * registry record, a flask), so the sequence reads before the words do.
  *
- * Beneath, aligned to the stages that produce them, is what each step adds:
- * prediction, structural hypothesis, existing evidence. The line is solid as
+ * Each node names the kind of evidence it adds — a laboratory measurement, a
+ * computed estimate, a clinical record — on its own line, so the sequence does
+ * not need a second row repeating it. The line is solid as
  * far as the project went and dashed into laboratory testing, which was not
  * performed. A tracer runs the solid line once when the diagram is first seen
  * and stops at the last stage the project ran.
@@ -50,8 +51,8 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
     { value: `${n(figures.registryChecked)} / ${n(figures.medicines)}`, text: "medicines checked for registered studies" },
   ];
   return (
-    <Reveal className="amr-process">
-      <ol className="amr-nodes relative m-0 grid list-none grid-cols-1 gap-0 p-0 lg:-mx-[10px] lg:grid-cols-6">
+    <Reveal className="amr-process rounded-feature border border-rule bg-raised p-5 md:p-7">
+      <ol className="amr-nodes relative m-0 grid list-none grid-cols-1 gap-0 p-0 lg:grid-cols-6">
         <span aria-hidden="true" className="amr-track" />
         <span aria-hidden="true" className="amr-track-dashed" />
         <span aria-hidden="true" className="amr-tracer" />
@@ -79,7 +80,7 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
                 <EvidenceIcon kind={s.evidence} size={10} />
                 {s.evidenceLabel}
               </p>
-              <p className="m-0 mt-3 border-t border-rule-soft pt-2.5 text-[12px] leading-snug text-ink-2">
+              <p className="m-0 mt-4 border-t border-rule-soft pt-3 text-[12px] leading-snug text-ink-2 lg:mt-auto">
                 <span className="mr-1.5 font-mono text-[14px] tabular-nums text-ink">{counts[i].value}</span>
                 {counts[i].text}
                 {counts[i].flag ? (
@@ -88,7 +89,6 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
                   </span>
                 ) : null}
               </p>
-              {YIELDS[i] ? <Yield {...YIELDS[i]!} mobile /> : null}
             </div>
           </li>
         ))}
@@ -102,7 +102,7 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
             <h3 className="m-0 mt-1 font-display text-[17px] font-semibold uppercase leading-tight tracking-[0.02em] text-ink-2">
               Laboratory testing
             </h3>
-            <p className="m-0 mt-2 inline-block border border-dashed border-ink px-2 py-1 font-mono text-[12px] text-ink">
+            <p className="m-0 mt-2 inline-block rounded-tag border border-dashed border-ink px-2 py-1 font-mono text-[12px] text-ink">
               Not performed in this project
             </p>
             <p className="m-0 mt-2 text-[13px] leading-snug text-ink-2">
@@ -112,52 +112,7 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
         </li>
       </ol>
 
-      {/* What each stage adds, aligned under the stage that produces it. */}
-      <div className="mt-8 hidden grid-cols-6 items-stretch gap-0 lg:-mx-[10px] lg:grid">
-        <p className="col-span-2 m-0 self-center pr-6 text-right font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-          What each step adds →
-        </p>
-        {YIELDS.slice(2).map((y) => (y ? <Yield key={y.label} {...y} /> : null))}
-        <div className="amr-yield amr-yield-lab mx-2 flex items-center border border-dashed border-ink px-3 py-2.5">
-          <span className="text-[14px] leading-tight text-ink-2">
-            Laboratory testing
-            <span className="mt-0.5 block font-mono text-[11px] text-ink">not performed in this project</span>
-          </span>
-        </div>
-      </div>
     </Reveal>
-  );
-}
-
-const YIELDS: ({ label: string; kind: "computational" | "clinical"; stage: number } | null)[] = [
-  null,
-  null,
-  { label: "Prediction", kind: "computational", stage: 3 },
-  { label: "Structural hypothesis", kind: "computational", stage: 4 },
-  { label: "Existing evidence", kind: "clinical", stage: 5 },
-];
-
-function Yield({
-  label,
-  kind,
-  stage,
-  mobile = false,
-}: {
-  label: string;
-  kind: "computational" | "clinical";
-  stage: number;
-  mobile?: boolean;
-}) {
-  return (
-    <div
-      data-yield={stage}
-      className={`amr-yield flex items-center gap-2 border border-rule bg-raised px-3 py-2.5 ${
-        mobile ? "mt-3 inline-flex lg:hidden" : "mx-2"
-      }`}
-    >
-      <EvidenceIcon kind={kind} size={11} />
-      <span className="text-[14px] leading-tight text-ink">{label}</span>
-    </div>
   );
 }
 

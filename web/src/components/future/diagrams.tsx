@@ -10,8 +10,11 @@
  * - Every figure is `role="img"` with an aria-label that states what it shows,
  *   and is followed by the same content as text, so nothing is available only
  *   as a picture.
- * - Colours come from the design tokens, corners stay at 2px, and nothing
- *   animates.
+ * - Colours come from the design tokens, corners follow the control radius,
+ *   and nothing animates.
+ * - Below the md breakpoint the figure is not drawn: a 620-unit diagram on a
+ *   phone shrinks its labels under 9px. The caption list, which states the same
+ *   content, carries it there instead.
  */
 
 const SOLID = "var(--color-ink)";
@@ -61,7 +64,7 @@ function Box({
         y={y}
         width={w}
         height={h}
-        rx="2"
+        rx="6"
         fill={planned ? "none" : "var(--color-raised)"}
         stroke={planned ? DASH : SOLID}
         strokeWidth="1.2"
@@ -71,7 +74,7 @@ function Box({
         x={x + w / 2}
         y={sub ? y + h / 2 - 2 : y + h / 2 + 4}
         textAnchor="middle"
-        fontSize="11"
+        fontSize="13"
         fontWeight="600"
         fill="var(--color-ink)"
         fontFamily="var(--font-display)"
@@ -81,9 +84,9 @@ function Box({
       {sub ? (
         <text
           x={x + w / 2}
-          y={y + h / 2 + 12}
+          y={y + h / 2 + 14}
           textAnchor="middle"
-          fontSize="9"
+          fontSize="11"
           fill="var(--color-muted)"
           fontFamily="var(--font-mono)"
         >
@@ -101,12 +104,12 @@ function Box({
 export function EcosystemArchitecture() {
   return (
     <figure className="m-0">
-      <div className="overflow-x-auto rounded-card border border-rule bg-paper p-4 md:p-6">
+      <div className="hidden rounded-card border border-rule bg-paper p-6 md:block">
         <svg
           role="img"
           aria-label="Ecosystem concept. At the centre, the research database and the four trained models, which exist today. Above them, three reading surfaces: AMR Web, which exists, and AMR Studio and AMR Developer, which are proposed. Below them, AMR Compute and AMR Cloud, both proposed, feeding docking results back to the database. A review gate sits between every proposed part and anything shown to a reader. The same content follows as a list."
           viewBox="0 0 620 330"
-          className="h-auto w-full min-w-[520px]"
+          className="mx-auto block h-auto w-full max-w-[880px]"
         >
           {/* surfaces */}
           <Box x={20} y={20} w={170} h={46} label="AMR Web" sub="this website" />
@@ -122,8 +125,8 @@ export function EcosystemArchitecture() {
           <Box x={320} y={258} w={280} h={52} label="AMR Cloud" sub="secure services" planned />
 
           {/* review gate */}
-          <rect x={20} y={206} width={580} height={30} rx="2" fill="var(--color-sunken)" stroke={DASH} strokeWidth="1.2" strokeDasharray="4 3" />
-          <text x={310} y={225} textAnchor="middle" fontSize="10.5" fill="var(--color-ink-2)" fontFamily="var(--font-display)" fontWeight="600">
+          <rect x={20} y={206} width={580} height={30} rx="6" fill="var(--color-sunken)" stroke={DASH} strokeWidth="1.2" strokeDasharray="4 3" />
+          <text x={310} y={225} textAnchor="middle" fontSize="13" fill="var(--color-ink-2)" fontFamily="var(--font-display)" fontWeight="600">
             Independent scientific review and owner approval
           </text>
 
@@ -164,14 +167,14 @@ export function EcosystemArchitecture() {
 export function ComputeArchitecture() {
   return (
     <figure className="m-0">
-      <div className="overflow-x-auto rounded-card border border-rule bg-paper p-4 md:p-6">
+      <div className="hidden rounded-card border border-rule bg-paper p-6 md:block">
         <svg
           role="img"
           aria-label="Compute concept. Today: a queue of docking jobs, AutoDock Vina 1.2.5 on CPU workers, results stored with their provenance. Proposed: GPU-capable engines and cloud capacity, which would have to pass an evaluation of scientific validity, software maturity, licensing, reproducibility and preservation of historical results before any migration. Nothing is installed or benchmarked. The same content follows as a list."
           viewBox="0 0 620 300"
-          className="h-auto w-full min-w-[520px]"
+          className="mx-auto block h-auto w-full max-w-[880px]"
         >
-          <text x={20} y={16} fontSize="10" fill="var(--color-muted)" fontFamily="var(--font-mono)" letterSpacing="1">
+          <text x={20} y={16} fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)" letterSpacing="1">
             TODAY
           </text>
           <Box x={20} y={28} w={150} h={50} label="Job queue" sub="medicines x targets" />
@@ -182,7 +185,7 @@ export function ComputeArchitecture() {
             <path d="M390 53 L420 53" />
           </g>
 
-          <text x={20} y={120} fontSize="10" fill="var(--color-muted)" fontFamily="var(--font-mono)" letterSpacing="1">
+          <text x={20} y={120} fontSize="11" fill="var(--color-muted)" fontFamily="var(--font-mono)" letterSpacing="1">
             PROPOSED, NOT BUILT
           </text>
           <Box x={20} y={132} w={150} h={50} label="GPU-capable engine" sub="candidates only" planned />
@@ -194,15 +197,15 @@ export function ComputeArchitecture() {
           </g>
 
           {/* the gate every candidate has to pass; open circle, never a tick */}
-          <rect x={20} y={212} width={580} height={64} rx="2" fill="var(--color-sunken)" stroke={DASH} strokeWidth="1.2" strokeDasharray="4 3" />
+          <rect x={20} y={212} width={580} height={64} rx="6" fill="var(--color-sunken)" stroke={DASH} strokeWidth="1.2" strokeDasharray="4 3" />
           <circle cx={44} cy={244} r="6" fill="none" stroke={DASH} strokeWidth="1.4" />
-          <text x={62} y={238} fontSize="11" fontWeight="600" fill="var(--color-ink)" fontFamily="var(--font-display)">
+          <text x={62} y={238} fontSize="13" fontWeight="600" fill="var(--color-ink)" fontFamily="var(--font-display)">
             Evaluation required before any migration
           </text>
-          <text x={62} y={254} fontSize="10" fill="var(--color-ink-2)" fontFamily="var(--font-body)">
+          <text x={62} y={254} fontSize="12" fill="var(--color-ink-2)" fontFamily="var(--font-body)">
             Scientific validity · software maturity · licensing · infrastructure fit · cost
           </text>
-          <text x={62} y={268} fontSize="10" fill="var(--color-ink-2)" fontFamily="var(--font-body)">
+          <text x={62} y={268} fontSize="12" fill="var(--color-ink-2)" fontFamily="var(--font-body)">
             Reproducibility · preservation of existing results · independent review
           </text>
         </svg>
@@ -224,62 +227,6 @@ export function ComputeArchitecture() {
         </ul>
       </figcaption>
       <Legend />
-    </figure>
-  );
-}
-
-/** The five stages, as a rail: prototype today, institutional platform last. */
-export function TransitionRail() {
-  const stages = [
-    { label: "Research prototype", note: "exists", planned: false },
-    { label: "Explainable platform", note: "in development", planned: false },
-    { label: "Standalone software", note: "proposed", planned: true },
-    { label: "Connected cloud", note: "proposed", planned: true },
-    { label: "Institutional platform", note: "proposed", planned: true },
-  ];
-  return (
-    <figure className="m-0">
-      <div className="overflow-x-auto rounded-card border border-rule bg-paper p-4 md:p-6">
-        <svg
-          role="img"
-          aria-label="Five stages in order: research prototype, which exists; explainable platform, in development; then standalone software, connected cloud and institutional platform, all proposed. The order is a sequence, not a schedule: no dates are attached. The same content follows as a list."
-          viewBox="0 0 620 120"
-          className="h-auto w-full min-w-[520px]"
-        >
-          <line x1="30" y1="60" x2="590" y2="60" stroke={DASH} strokeWidth="1.1" strokeDasharray="4 3" />
-          {stages.map((stage, i) => {
-            const x = 30 + i * 140;
-            return (
-              <g key={stage.label}>
-                <circle
-                  cx={x}
-                  cy={60}
-                  r="7"
-                  fill={stage.planned ? "none" : "var(--color-ink)"}
-                  stroke={stage.planned ? DASH : SOLID}
-                  strokeWidth="1.4"
-                />
-                <text x={x} y={38} textAnchor={i === 0 ? "start" : i === 4 ? "end" : "middle"} fontSize="11" fontWeight="600" fill="var(--color-ink)" fontFamily="var(--font-display)">
-                  {stage.label}
-                </text>
-                <text x={x} y={84} textAnchor={i === 0 ? "start" : i === 4 ? "end" : "middle"} fontSize="9.5" fill="var(--color-muted)" fontFamily="var(--font-mono)">
-                  {stage.note}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <figcaption className="mt-4 text-[13px] leading-relaxed text-ink-2">
-        An order of work, not a schedule. No date is attached to any stage, because none is decided.
-        <ol className="m-0 mt-3 grid list-decimal gap-1 pl-5 text-[12.5px] text-muted">
-          {stages.map((stage) => (
-            <li key={stage.label}>
-              {stage.label} — {stage.note}
-            </li>
-          ))}
-        </ol>
-      </figcaption>
     </figure>
   );
 }

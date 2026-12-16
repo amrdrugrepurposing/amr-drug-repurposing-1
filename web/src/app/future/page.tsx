@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GlassNav } from "@/components/evidence/GlassNav";
 import { PageSection } from "@/components/evidence/PageSection";
 import { ConceptFrame, ItemGrid, Outline, Roadmap, StatusChip } from "@/components/future";
-import { ComputeArchitecture, EcosystemArchitecture, TransitionRail } from "@/components/future/diagrams";
+import { ComputeArchitecture, EcosystemArchitecture } from "@/components/future/diagrams";
 import { Page } from "@/components/primitives";
 import {
   COMMERCIAL_DIRECTIONS,
@@ -128,10 +128,7 @@ export default function Future() {
         </PageSection>
 
         <PageSection id="roadmap" title="The road, in order." lead="Stages, not a schedule.">
-          <TransitionRail />
-          <div className="mt-10">
-            <Roadmap stages={ROADMAP} />
-          </div>
+          <Roadmap stages={ROADMAP} />
         </PageSection>
 
         <PageSection id="responsibility" title="Responsibility comes first.">
@@ -141,7 +138,7 @@ export default function Future() {
           <p className="m-0 mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink-2">
             Evidence is labelled by kind. Gaps are shown beside what is known. Training recall is never called
             validation. Anything near a patient needs independent scientific, clinical and ethical review first. Today&rsquo;s
-            limits are on the <Link href="/methodology#limits">methodology page</Link>.
+            limits are on the <Link href="/methodology#evaluation">methodology page</Link>.
           </p>
         </PageSection>
       </div>
