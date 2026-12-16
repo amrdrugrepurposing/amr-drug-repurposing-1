@@ -40,7 +40,7 @@ function BlockHead({ kind, title, tag }: { kind: EvidenceKind; title: string; ta
         {title}
       </h2>
       <span
-        className="inline-flex items-center rounded-card border px-2 py-0.5 text-[12px] font-medium"
+        className="inline-flex items-center rounded-tag border px-2 py-0.5 text-[12px] font-medium"
         style={{
           color: `var(--color-${kind})`,
           borderColor: "currentColor",
@@ -101,10 +101,12 @@ export function ComputationalBlock({
       className="scroll-mt-24 overflow-hidden rounded-card border border-rule bg-paper"
     >
       {/* A dashed rule where the documented block has a solid one: the two
-          kinds stay apart in greyscale, without a dashed box around the page. */}
+          kinds stay apart in greyscale, without a dashed box around the page.
+          It follows the card's rounded corner instead of ending in a row of
+          dots above it. */}
       <span
         aria-hidden="true"
-        className="block h-[3px] w-24"
+        className="block h-[3px] w-full rounded-t-[inherit] opacity-70"
         style={{
           backgroundImage:
             "repeating-linear-gradient(90deg, var(--color-computational) 0 7px, transparent 7px 13px)",
@@ -258,7 +260,7 @@ export function CandidateList({
                   <span className="min-w-0 font-display text-[16px] font-semibold leading-tight tracking-[-0.01em] text-ink decoration-accent underline-offset-4 group-hover:underline">
                     {medicineName(c.name)}
                   </span>
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-card bg-sunken">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-control bg-sunken">
                     <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
                   </span>
                 </span>
@@ -353,23 +355,25 @@ function StudyRow({ study }: { study: Study }) {
   // a text match on the registration, not a check that the study is relevant.
   const names = matchModelledPathogen(study.conditions);
   return (
-    <li className={`amr-study-row grid gap-x-5 gap-y-2 border-b border-rule-soft px-4 py-4 last:border-b-0 ${GRID}`}>
+    <li className={`amr-study-row grid gap-x-5 gap-y-2 border-b border-rule-soft px-4 py-3.5 last:border-b-0 ${GRID}`}>
       <div className="min-w-0">
         <p className="m-0 text-[14px] leading-snug text-ink">{study.title ?? "Untitled registration"}</p>
         {/* The registry id is shown as text, not as a link: the registry's own
             page renders in the browser and has failed to show the record for
             readers, so the stored record is given here instead. */}
-        <p className="m-0 mt-1.5 font-mono text-[11px] text-muted">
-          <span className="select-all text-ink-2">{study.nctId}</span>
-          {study.startDate ? ` · start ${study.startDate}` : ""}
+        {/* Registry id, start date and the one short tag share a line, so each
+            row is three lines tall; the full wording stays in the record below. */}
+        <p className="m-0 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-snug">
+          <span className="font-mono text-muted">
+            <span className="select-all text-ink-2">{study.nctId}</span>
+            {study.startDate ? ` · start ${study.startDate}` : ""}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-ink-2">
+            <EvidenceIcon kind={names ? "clinical" : "none"} size={10} />
+            {names ? "Condition text names a modelled bacterium" : "Registered for other conditions"}
+          </span>
         </p>
-        {/* One short tag per row instead of a repeated sentence; the full
-            wording stays in the record below, so nothing is lost. */}
-        <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 text-[11px] leading-snug text-ink-2">
-          <EvidenceIcon kind={names ? "clinical" : "none"} size={10} />
-          {names ? "Condition text names a modelled bacterium" : "Registered for other conditions"}
-        </p>
-        <details className="amr-record mt-2">
+        <details className="amr-record mt-1.5">
           <summary className="cursor-pointer font-display text-[12px] font-medium text-ink-2">
             Registered record
           </summary>

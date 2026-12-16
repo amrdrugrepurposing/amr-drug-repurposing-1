@@ -46,6 +46,11 @@ export interface CandidateFilterOptions {
   pathogenKey?: PathogenKey;
   /** Remove one medicine (the one being investigated). */
   exclude?: string;
+  /**
+   * Only medicines that share a recorded WHO ATC therapeutic subgroup with
+   * this one. A documented classification, never a computed similarity.
+   */
+  shareClassWith?: string;
   /** Remove a set of medicines, as a SQL subquery over molecule_id. */
   excludeWhere?: { sql: string; params: (string | number)[] };
   /** Medicine name contains. */
@@ -90,6 +95,17 @@ export function candidateFilter(options: CandidateFilterOptions = {}): {
   if (options.exclude) {
     where.push("one.molecule_id <> ?");
     params.push(options.exclude);
+  }
+  if (options.shareClassWith) {
+    // ATC level 3 (the first three characters, e.g. "J01") is the therapeutic
+    // subgroup: "quinolone antibacterials", not the individual substance.
+    where.push(
+      `one.molecule_id in (select molecule_id from medicine_classes
+         where system = 'WHO ATC' and code is not null
+           and substr(code, 1, 3) in (select substr(code, 1, 3) from medicine_classes
+                where molecule_id = ? and system = 'WHO ATC' and code is not null))`,
+    );
+    params.push(options.shareClassWith);
   }
   if (options.excludeWhere) {
     where.push(`one.molecule_id not in (${options.excludeWhere.sql})`);

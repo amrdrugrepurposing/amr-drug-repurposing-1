@@ -64,7 +64,7 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
       <div
         role="tablist"
         aria-label="Pathogen coverage: the four pathogen species"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-rule bg-rule lg:grid-cols-4"
+        className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-rule bg-rule min-[420px]:grid-cols-2 lg:grid-cols-4"
       >
         {items.map((p, i) => {
           const on = p.key === active;
@@ -82,12 +82,12 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
               tabIndex={on ? 0 : -1}
               onClick={() => select(p.key)}
               onKeyDown={(e) => onKey(e, i)}
-              className="amr-bench-tab flex items-center gap-4 bg-raised px-4 py-4 text-left md:px-5"
+              className="amr-bench-tab flex items-center gap-3.5 bg-raised px-4 py-4 text-left md:gap-4 md:px-5"
             >
               <OrganismCell pathogen={p.key} size={52} />
               <span className="min-w-0">
                 <span
-                  className={`block font-display text-[18px] font-semibold leading-tight text-ink ${
+                  className={`block break-words font-display text-[17px] font-semibold leading-tight text-ink md:text-[18px] ${
                     p.key === "mrsa" ? "" : "italic"
                   }`}
                 >
@@ -155,7 +155,7 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
                   onMouseLeave={() => setHot(null)}
                   onFocus={() => setHot(i)}
                   onBlur={() => setHot(null)}
-                  className="amr-note flex w-full items-start gap-3 rounded-card px-2 py-1.5 text-left text-[14px] leading-snug text-ink"
+                  className="amr-note flex w-full items-start gap-3 rounded-tag px-2 py-1.5 text-left text-[14px] leading-snug text-ink"
                   data-hot={hot === i ? "" : undefined}
                 >
                   <span className="mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent font-mono text-[11px] text-accent">

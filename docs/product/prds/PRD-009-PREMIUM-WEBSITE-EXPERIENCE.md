@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Medicine dossier, `/methodology` and `/future` built on `feat/amr-intelligence-v2`; not deployed |
+| Status | Implemented: nine-section dossier, `/methodology`, `/future`, model cards, loading and empty states; merged to `master` 2026-12-15; final polish in Task 003C. Reconciled 2026-12-16 (Task 003C) |
 | Related | PRD-005, PRD-008, `docs/reports/WEBSITE_REDESIGN_REPORT.md` |
 
 ## 2. Design direction

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { EvidenceIcon } from "@/components/investigate";
 import { Page } from "@/components/primitives";
-import { InvestigateSearch } from "@/components/search/InvestigateSearch";
+import { SearchTrigger } from "@/components/search/CommandSearch";
 import { MicrobeBench } from "@/components/story/MicrobeBench";
 import { Pipeline } from "@/components/story/Pipeline";
 import { HeroMotif } from "@/components/story/HeroMotif";
@@ -180,10 +180,11 @@ export default async function Overview() {
         </h2>
         <p className="m-0 mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">
           Search a condition to see the medicines already documented for it and the other medicines
-          the model surfaces, or search a medicine to see all four of its predictions.
+          the model surfaces, or search a medicine to see all four of its predictions. Press Ctrl K
+          (⌘ K on a Mac) from any page.
         </p>
-        <div className="mt-6 max-w-[760px]">
-          <InvestigateSearch />
+        <div className="mt-6 max-w-[640px]">
+          <SearchTrigger size="hero" />
         </div>
       </section>
     </Page>
@@ -222,41 +223,42 @@ function PopulationPanel({
       <MolecularSources total={molecules} sources={sources} />
 
       {/* Sheet two: the approved-medicine library, the population screened. */}
-      <div className="rounded-card border border-rule bg-raised p-5 md:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule-soft pb-3">
-          <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Approved-medicine library</p>
-          <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2">Source · FDA Orange Book</p>
-        </div>
-        <p className="amr-key-library m-0 mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-display text-[clamp(30px,3vw,40px)] font-semibold tabular-nums leading-none tracking-[-0.035em] text-ink">
+      <div className="amr-hero-card rounded-feature border border-rule bg-raised p-5 md:px-7 md:py-6">
+        <CardHeader label="Approved-medicine library" source="FDA Orange Book" swatch="bg-ink" />
+        <p className="amr-key-library m-0 mt-4 flex items-center gap-4">
+          <span className="font-display text-[clamp(34px,3.4vw,48px)] font-semibold tabular-nums leading-none tracking-[-0.035em] text-ink">
             {n(medicines)}
           </span>
-          <span className="text-[15px] text-ink">approved medicines checked</span>
+          <span aria-hidden="true" className="h-10 w-px shrink-0 bg-rule" />
+          <span className="text-[16px] leading-snug text-ink">approved medicines checked</span>
         </p>
 
-        <div className="mt-3 max-w-[400px]">
+        <div className="mt-4">
           <UnitField count={pills} marked={marked} />
-          {/* The bracket: under the indigo capsules, naming what they are. */}
-          <div className="amr-key-candidates relative mt-1.5" style={{ width: `${(marked / pills) * 100}%` }}>
-            <span aria-hidden="true" className="amr-bracket block h-2 border-x border-b border-computational" />
-            <p className="m-0 mt-2 font-display text-[26px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-computational">
-              {n(candidates)}
-            </p>
-          </div>
-          <p className="m-0 mt-1.5 text-[13px] leading-snug text-ink-2">
-            repurposing candidates: not already antimicrobials, with AI-predicted activity{" "}
-            {DISCOVERY_THRESHOLD_TEXT} against at least one pathogen
-          </p>
         </div>
 
-        <p className="m-0 mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule-soft pt-3.5">
-          <span className="self-center">
-            <EvidenceIcon kind="clinical" size={10} />
+        {/* The candidates, named under the indigo capsules they fill. */}
+        <p className="amr-key-candidates m-0 mt-3.5 flex items-center gap-4 rounded-control bg-[color-mix(in_oklab,var(--color-computational)_7%,var(--color-raised))] px-4 py-3.5 md:px-5">
+          <span className="font-display text-[clamp(28px,2.6vw,36px)] font-semibold tabular-nums leading-none tracking-[-0.03em] text-computational">
+            {n(candidates)}
           </span>
-          <span className="font-display text-[22px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{n(studies)}</span>
-          <span className="text-[13px] text-ink-2">registered clinical studies linked to them</span>
+          <span aria-hidden="true" className="h-9 w-px shrink-0 bg-[color-mix(in_oklab,var(--color-computational)_25%,transparent)]" />
+          <span className="text-[14px] leading-snug text-ink">
+            repurposing candidates: not already antimicrobials, with AI-predicted activity {DISCOVERY_THRESHOLD_TEXT} against
+            at least one pathogen.
+          </span>
         </p>
-        <p className="m-0 mt-3 text-[11px] leading-snug text-faint">
+
+        <p className="m-0 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule-soft pt-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" className="shrink-0 text-clinical">
+            <path d="M12 4 3 8.5l9 4.5 9-4.5L12 4Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+            <path d="m3 12.5 9 4.5 9-4.5M3 16.5l9 4.5 9-4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          </svg>
+          <span className="font-display text-[clamp(24px,2.2vw,30px)] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{n(studies)}</span>
+          <span aria-hidden="true" className="h-7 w-px shrink-0 bg-rule" />
+          <span className="text-[14px] text-ink-2">registered clinical studies linked to them</span>
+        </p>
+        <p className="m-0 mt-3 text-[11.5px] leading-snug text-faint">
           One capsule ≈ {UNIT} medicines. Rounded.
         </p>
       </div>
@@ -285,30 +287,38 @@ function MolecularSources({
     { key: "other", value: sources.other, label: "other ChEMBL drug entries outside that library", tone: "bg-rule-strong" },
   ].filter((p) => p.value > 0);
   return (
-    <div className="amr-key-molecules amr-prov rounded-card border border-rule bg-raised p-5 md:p-6">
-      {/* Both hero cards share one header pattern: the label left, the source
-          right, in the same small-caps mono as every other label on the site. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule-soft pb-3">
-        <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Broader molecular dataset</p>
-        <p className="m-0 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2">
-          <span aria-hidden="true" className="h-1.5 w-1.5 bg-experimental" />
-          Source · ChEMBL
-        </p>
-      </div>
+    <div className="amr-key-molecules amr-prov amr-hero-card relative rounded-feature border border-rule bg-raised p-5 md:px-7 md:py-6">
+      <CardHeader label="Broader molecular dataset" source="ChEMBL" swatch="bg-experimental" />
 
-      <div className="mt-4">
-        <p className="m-0 font-display text-[clamp(36px,3.6vw,48px)] font-semibold leading-[0.85] tracking-[-0.04em] text-ink">
+      <div className="mt-4 flex items-center gap-4 sm:gap-5">
+        <p className="m-0 shrink-0 font-display text-[clamp(44px,4.6vw,64px)] font-semibold leading-[0.85] tracking-[-0.045em] text-ink">
           {`${Math.floor(total / 1000)}K`}
         </p>
-        <p className="m-0 mt-2 text-[14px] font-medium leading-snug text-ink">Molecular structures</p>
-        <p className="m-0 mt-0.5 max-w-[44ch] text-[12.5px] leading-snug text-ink-2">
-          Extracted from ChEMBL, an open database of bioactive molecules
-        </p>
+        <span aria-hidden="true" className="h-14 w-px shrink-0 bg-rule" />
+        <div className="min-w-0">
+          <p className="m-0 font-display text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink">Molecular structures</p>
+          <p className="m-0 mt-1 max-w-[34ch] text-[13px] leading-snug text-ink-2">
+            Extracted from ChEMBL, an open database of bioactive molecules.
+          </p>
+        </div>
+        <MoleculeMotif />
+      </div>
+
+      {/* The split, drawn to scale, above the ledger that names its parts. */}
+      <div className="amr-prov-bar mt-4 flex h-2.5 gap-[3px]" aria-hidden="true">
+        {parts.map((p, i) => (
+          <span
+            key={p.key}
+            data-part={p.key}
+            className={`amr-prov-seg block h-full rounded-full ${p.tone}`}
+            style={{ flexGrow: p.value, flexBasis: 0, minWidth: 6, ["--i" as string]: i }}
+          />
+        ))}
       </div>
 
       {/* The parts as a ledger: swatch, what it is, how many. The same row
           pattern the dossier's evidence summary uses. */}
-      <dl className="m-0 mt-4 grid border-t border-rule-soft">
+      <dl className="m-0 mt-3 grid">
         {parts.map((p, i) => (
           <div
             key={p.key}
@@ -316,33 +326,91 @@ function MolecularSources({
             className="amr-prov-row grid grid-cols-[10px_minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-rule-soft py-2 last:border-b-0"
             style={{ ["--i" as string]: i }}
           >
-            <span aria-hidden="true" className={`h-2 w-2 translate-y-[-1px] rounded-[2px] ${p.tone}`} />
-            <dt className="text-[12.5px] leading-snug text-ink-2">{p.label}</dt>
-            <dd className="m-0 font-display text-[15px] font-semibold tabular-nums tracking-[-0.02em] text-ink">{n(p.value)}</dd>
+            <span aria-hidden="true" className={`h-2.5 w-2.5 translate-y-[1px] rounded-[3px] ${p.tone}`} />
+            <dt className="text-[13px] leading-snug text-ink-2">{p.label}</dt>
+            <dd className="m-0 font-display text-[16px] font-semibold tabular-nums tracking-[-0.02em] text-ink">{n(p.value)}</dd>
           </div>
         ))}
       </dl>
 
-      {/* The split, drawn to scale. */}
-      <div className="amr-prov-bar mt-4 flex h-1.5 gap-[2px] overflow-hidden" aria-hidden="true">
-        {parts.map((p, i) => (
-          <span
-            key={p.key}
-            data-part={p.key}
-            className={`amr-prov-seg block h-full ${p.tone}`}
-            style={{ flexGrow: p.value, flexBasis: 0, minWidth: 3, ["--i" as string]: i }}
-          />
-        ))}
-      </div>
-
-      <p className="m-0 mt-3 max-w-[60ch] text-[11px] leading-snug text-faint">
-        {n(total)} valid structures, each counted once.{" "}
-        {sources.libraryWithLab > 0
-          ? `The ${n(sources.library)} library medicines include ${n(sources.libraryWithLab)} that also have laboratory records, so ${n(sources.labTested + sources.libraryWithLab)} structures have records in all.`
-          : ""}
-        {sources.dropped > 0 ? ` ${n(sources.dropped)} that could not be read were dropped, not repaired.` : ""}
+      <p className="m-0 mt-3 flex gap-3 rounded-control bg-sunken px-4 py-3 text-[12px] italic leading-snug text-ink-2">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" className="mt-px shrink-0 text-accent">
+          <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          <path d="M10 9v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="10" cy="6.25" r="0.95" fill="currentColor" />
+        </svg>
+        <span>
+          {n(total)} valid structures, each counted once.{" "}
+          {sources.libraryWithLab > 0
+            ? `The ${n(sources.library)} library medicines include ${n(sources.libraryWithLab)} that also have laboratory records, so ${n(sources.labTested + sources.libraryWithLab)} structures have records in all.`
+            : ""}
+          {sources.dropped > 0 ? ` ${n(sources.dropped)} that could not be read were dropped, not repaired.` : ""}
+        </span>
       </p>
     </div>
+  );
+}
+
+/**
+ * The header both hero cards share: the label in ink with a short ochre rule,
+ * and the source on the right behind the swatch the card uses for it.
+ */
+function CardHeader({ label, source, swatch }: { label: string; source: string; swatch: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule-soft pb-3.5">
+      <p className="m-0 inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink">
+        {label}
+        <span aria-hidden="true" className="h-px w-7 bg-accent" />
+      </p>
+      <p className="m-0 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-2">
+        <span aria-hidden="true" className={`h-2 w-2 rounded-[2px] ${swatch}`} />
+        Source — {source}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * A ball-and-stick sketch beside the structure count. Schematic and generic:
+ * it stands for "molecular structures", not for any molecule in the dataset.
+ */
+function MoleculeMotif() {
+  const atoms: [number, number, number][] = [
+    [14, 52, 6],
+    [38, 40, 9],
+    [64, 50, 10],
+    [84, 24, 8],
+    [74, 72, 7],
+    [104, 16, 5],
+  ];
+  const bonds: [number, number][] = [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+    [2, 4],
+    [3, 5],
+  ];
+  return (
+    <svg aria-hidden="true" viewBox="0 0 116 86" className="amr-molecule ml-auto hidden w-[104px] shrink-0 sm:block">
+      {bonds.map(([a, b]) => (
+        <line
+          key={`${a}-${b}`}
+          x1={atoms[a][0]}
+          y1={atoms[a][1]}
+          x2={atoms[b][0]}
+          y2={atoms[b][1]}
+          stroke="var(--color-rule-strong)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      ))}
+      {atoms.map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r} fill="var(--color-sunken)" stroke="var(--color-rule-strong)" strokeWidth="1" />
+          <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.32} fill="var(--color-raised)" />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -356,7 +424,7 @@ function UnitField({ count, marked = 0 }: { count: number; marked?: number }) {
   return (
     <svg
       viewBox={`0 0 ${count * SX} ${SY + 2}`}
-      className="amr-units amr-units-pill block h-auto w-full max-w-[400px]"
+      className="amr-units amr-units-pill block h-auto w-full max-w-[560px]"
       aria-hidden="true"
     >
       {Array.from({ length: count }, (_, i) => {

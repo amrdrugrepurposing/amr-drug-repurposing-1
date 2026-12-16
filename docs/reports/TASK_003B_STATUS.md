@@ -1,5 +1,12 @@
 # Task 003 / 003B — status: what is done, what is left
 
+> **Superseded 2026-12-16 by Task 003C.** Read `docs/reports/AMR_V2_RELEASE_READINESS_REPORT.md`
+> for the current state. Since this file was written: the work was committed (`e114ffc`), migration
+> 0006 was **applied** and the code switched to it (`ba2c719`), and both were merged to `master`
+> (`ad0c83a`) and pushed. Task 003C then ran `npm ci`, the production build, every regression suite,
+> the responsive and accessibility sweep and the PRD and roadmap reconciliation listed in §2.2 below.
+> This file is kept as the 003B record.
+
 **Date:** 2026-12-15
 **Branch:** `feat/amr-intelligence-v2-finalization`, created from `master` at `e3dcd36`.
 **Committed:** nothing yet. All work below is in the working tree.

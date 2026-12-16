@@ -37,7 +37,7 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
             <span />
             <span className="text-right">less potent</span>
           </div>
-          <div className="relative mt-2 grid grid-cols-[2fr_1fr_2fr] gap-px overflow-hidden rounded-card border border-rule bg-rule">
+          <div className="relative mt-2 grid grid-cols-[2fr_1fr_2fr] gap-px overflow-hidden rounded-control border border-rule bg-rule">
             <Zone
               tone="active"
               title="Active"
@@ -264,12 +264,12 @@ function LearningDiagram({ threshold }: { threshold: string }) {
           <path d={`M64 ${30 + i * 56} C96 ${30 + i * 56} 100 92 128 92`} fill="none" stroke="var(--color-rule-strong)" strokeWidth="1.2" />
         </g>
       ))}
-      <text x="8" y="186" fontFamily="var(--font-mono)" fontSize="10" fill="var(--color-muted)">labelled examples</text>
+      <text x="8" y="186" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">labelled examples</text>
 
       {/* The learned pattern. */}
       <rect x="130" y="64" width="62" height="58" rx="3" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.4" />
       <Grid x={145} y={77} bits={PATTERN} cls="amr-pattern" on="var(--color-computational)" hot={PATTERN} />
-      <text x="161" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fill="var(--color-muted)">pattern</text>
+      <text x="161" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">pattern</text>
       <path d="M194 93 H228 M222 88 L228 93 L222 98" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinejoin="round" />
 
       {/* A new approved medicine, as a capsule and its fingerprint. */}
@@ -279,7 +279,7 @@ function LearningDiagram({ threshold }: { threshold: string }) {
         <rect x="234" y="56" width="36" height="16" rx="8" fill="none" stroke="var(--color-ink)" strokeWidth="1.4" />
         <path d="M252 56 V72" stroke="var(--color-ink)" strokeWidth="1.4" />
         <Grid x={236} y={82} bits={NEW} />
-        <text x="252" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fill="var(--color-muted)">new medicine</text>
+        <text x="252" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">new medicine</text>
       </g>
       <path d="M282 93 H312 M306 88 L312 93 L306 98" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinejoin="round" />
 
@@ -289,15 +289,15 @@ function LearningDiagram({ threshold }: { threshold: string }) {
         {[0, 1, 2, 3, 4].map((k) => (
           <path key={k} d={`M${320 + k * 28} 110 v5`} stroke="var(--color-ink)" strokeWidth="1.2" />
         ))}
-        <text x="320" y="128" fontFamily="var(--font-mono)" fontSize="9.5" fill="var(--color-muted)">0</text>
-        <text x="432" y="128" textAnchor="end" fontFamily="var(--font-mono)" fontSize="9.5" fill="var(--color-muted)">100%</text>
+        <text x="320" y="128" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">0</text>
+        <text x="432" y="128" textAnchor="end" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">100%</text>
         <path d="M364.8 70 V116" stroke="var(--color-accent)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="364.8" y="64" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9.5" fill="var(--color-accent)">{threshold}</text>
+        <text x="364.8" y="64" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-accent)">{threshold}</text>
         <g className="amr-estimate">
           <path d="M404 84 L412 98 H396 Z" fill="none" stroke="var(--color-computational)" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M404 98 V110" stroke="var(--color-computational)" strokeWidth="1.2" />
         </g>
-        <text x="376" y="146" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10" fill="var(--color-muted)">AI-predicted activity</text>
+        <text x="436" y="146" textAnchor="end" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">AI-predicted activity</text>
       </g>
     </svg>
   );

@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Interpretation layer implemented on `feat/amr-intelligence-v2` (tested, not deployed) |
+| Status | Implemented: interpretation layer and dossier sections C and D, merged to `master` 2026-12-15 (39 interpretation tests pass). Per-prediction explanation is **not** implemented and is not claimed. Reconciled 2026-12-16 (Task 003C) |
 | Related | PRD-007, PRD-009, `docs/reports/EXPLAINABILITY_IMPLEMENTATION_REPORT.md` |
 
 ## 2. Executive summary

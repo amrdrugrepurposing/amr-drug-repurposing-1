@@ -51,7 +51,7 @@ export function EvidenceStatus({
   const info = EVIDENCE[kind];
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-card border px-2 py-0.5 text-[12px] font-medium leading-snug"
+      className="inline-flex items-center gap-1.5 rounded-tag border px-2 py-0.5 text-[12px] font-medium leading-snug"
       style={{ color: info.color, borderColor: "currentColor", borderStyle: info.dashed ? "dashed" : "solid" }}
     >
       <EvidenceMark kind={kind} size={size} />

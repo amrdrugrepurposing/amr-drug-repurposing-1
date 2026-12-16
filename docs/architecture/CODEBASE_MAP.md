@@ -218,6 +218,13 @@ The definition lives once, in `web/src/lib/queries/repurposing.ts`
 (`candidateFilter`), and serves the dashboard, the pathogen lists, the
 condition view and both CSV exports.
 
+`medicine_primary` picks one product row per medicine. In Postgres it is a
+materialized view (`web/supabase/migrations/0006_amr_query_performance.sql`,
+applied 2026-12-15) refreshed by `scripts/export_to_postgres.py` after `drugs` is
+written; in SQLite it is a plain view (`src/db.py`). `ONE_PER_MEDICINE` in
+`web/src/lib/queries/investigate.ts` reads it. `web/tests/medicine-primary.test.mjs`
+fails if the view goes stale.
+
 `clinical_queries` is the one that is easy to overlook and matters most: it
 records that a medicine *was searched*, which is what lets the interface say
 "not yet checked" instead of implying no evidence exists.

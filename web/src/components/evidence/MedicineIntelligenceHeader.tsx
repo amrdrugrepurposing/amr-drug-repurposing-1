@@ -31,15 +31,15 @@ export function MedicineIntelligenceHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:gap-10">
+    <header className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,clamp(340px,34vw,480px))] md:gap-14">
       <div className="min-w-0">
         <h1 className="m-0 break-words font-display text-[clamp(32px,4.6vw,56px)] font-semibold leading-[1.03] tracking-[-0.03em] text-ink">
           {name}
         </h1>
-        <p className="m-0 mt-3 font-display text-[15px] font-semibold text-ink">{reading.roleLabel}</p>
-        <p className="m-0 mt-1 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{reading.summary}</p>
-        <p className="m-0 mt-2 max-w-[62ch] text-[13px] leading-relaxed text-muted">{productLine}</p>
-        <dl className="m-0 mt-6 flex flex-wrap gap-x-8 gap-y-3">
+        <p className="m-0 mt-4 font-display text-[15px] font-semibold text-ink">{reading.roleLabel}</p>
+        <p className="m-0 mt-2 max-w-[58ch] text-[15px] leading-[1.6] text-ink-2">{reading.summary}</p>
+        <p className="m-0 mt-3 max-w-[58ch] text-[13px] leading-relaxed text-muted">{productLine}</p>
+        <dl className="m-0 mt-8 flex flex-wrap gap-x-10 gap-y-4">
           {facts.map((f) => (
             <div key={f.label}>
               <dt className="text-[12px] text-muted">{f.label}</dt>

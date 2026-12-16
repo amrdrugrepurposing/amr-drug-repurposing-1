@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Mark } from "@/components/shell/Mark";
+
 /**
  * Placeholders shown while a page's data is still being fetched.
  *
@@ -12,7 +14,7 @@ import type { ReactNode } from "react";
  * removes it through the global rule in globals.css.
  */
 export function SkeletonBar({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`amr-skeleton block rounded-card bg-sunken ${className}`} />;
+  return <span aria-hidden="true" className={`amr-skeleton block rounded-control bg-sunken ${className}`} />;
 }
 
 export function SkeletonCard({ lines = 3 }: { lines?: number }) {
@@ -50,6 +52,12 @@ export function PageSkeleton({
       className="mx-auto max-w-shell px-4 py-8 md:px-8 md:py-12 lg:px-12"
     >
       <span className="sr-only">{label}</span>
+      {/* The mark, and the one word that says what is happening: a loading
+          page that shows only grey bars reads as a broken page. */}
+      <p className="m-0 mb-7 flex items-center gap-2.5">
+        <Mark size={28} className="amr-mark-loading" />
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">Loading</span>
+      </p>
       <SkeletonBar className="h-3 w-32" />
       <SkeletonBar className="mt-5 h-[clamp(34px,5.4vw,64px)] w-[min(100%,18ch)]" />
       <SkeletonBar className="mt-5 h-3 w-[min(100%,52ch)]" />

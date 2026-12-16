@@ -23,7 +23,7 @@ export function ExperimentalEvidence({
 }) {
   if (failed || !measured) {
     return (
-      <p className="m-0 rounded-card border border-rule bg-sunken px-4 py-3 text-[13px] text-muted">
+      <p className="m-0 rounded-control border border-rule bg-sunken px-4 py-3 text-[13px] text-muted">
         Could not load laboratory records right now. This is a loading problem, not a finding.
       </p>
     );
@@ -32,27 +32,27 @@ export function ExperimentalEvidence({
   const total = rows.reduce((a, [, v]) => a + v.records, 0);
   const n = (v: number) => v.toLocaleString("en-GB");
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {rows.length === 0 ? (
         <StateNote kind="none" head="No evidence found">
           No laboratory measurement against the four organisms in the ChEMBL records loaded here.
         </StateNote>
       ) : (
-        <table className="w-full border-collapse text-left text-[13px]">
+        <table className="w-full max-w-[640px] border-collapse text-left text-[12.5px]">
           <caption className="sr-only">Laboratory records for {name} by organism</caption>
           <thead>
             <tr className="border-b border-rule text-[12px] text-muted">
-              <th scope="col" className="py-2 pr-3 font-medium">Organism</th>
-              <th scope="col" className="py-2 pr-3 text-right font-medium">Records</th>
-              <th scope="col" className="py-2 text-right font-medium">Labelled active</th>
+              <th scope="col" className="py-1.5 pr-3 font-medium">Organism</th>
+              <th scope="col" className="py-1.5 pr-3 text-right font-medium">Records</th>
+              <th scope="col" className="py-1.5 text-right font-medium">Labelled active</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k} className="border-b border-rule-soft">
-                <th scope="row" className="py-2 pr-3 font-medium text-ink">{pathogenLabels[k] ?? k}</th>
-                <td className="py-2 pr-3 text-right font-mono tabular-nums">{n(v.records)}</td>
-                <td className="py-2 text-right font-mono tabular-nums">{n(v.actives)}</td>
+                <th scope="row" className="py-1.5 pr-3 font-medium text-ink">{pathogenLabels[k] ?? k}</th>
+                <td className="py-1.5 pr-3 text-right font-mono tabular-nums">{n(v.records)}</td>
+                <td className="py-1.5 text-right font-mono tabular-nums">{n(v.actives)}</td>
               </tr>
             ))}
           </tbody>

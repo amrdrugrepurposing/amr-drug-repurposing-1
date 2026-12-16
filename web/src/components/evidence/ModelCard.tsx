@@ -47,7 +47,7 @@ function ReliabilityDiagram({ bins, label }: { bins: CalibrationBin[]; label: st
         role="img"
         aria-label={`Reliability diagram for ${label}: model score against observed share of active labels in held-out compounds, ten bins. Detail follows in the table.`}
         viewBox={`0 0 ${S} ${S}`}
-        className="h-auto w-full max-w-[220px]"
+        className="h-auto w-full max-w-[260px]"
       >
         <rect x={P} y={8} width={S - P - 8} height={S - P - 8} fill="none" stroke="var(--color-rule)" />
         <path d={`M${x(0)} ${y(0)} L${x(1)} ${y(1)}`} stroke="var(--color-rule-strong)" strokeDasharray="3 3" fill="none" />
@@ -60,8 +60,8 @@ function ReliabilityDiagram({ bins, label }: { bins: CalibrationBin[]; label: st
         {pts.map((b) => (
           <circle key={b.lower} cx={x(b.meanScore)} cy={y(b.observedActive as number)} r={Math.max(1.8, Math.min(4.2, Math.sqrt(b.count) / 6))} fill="var(--color-raised)" stroke="var(--color-computational)" strokeWidth="1.3" />
         ))}
-        <text x={x(0.5)} y={S - 4} textAnchor="middle" fontSize="7.5" fill="var(--color-muted)" fontFamily="var(--font-mono)">model score</text>
-        <text x="7" y={y(0.5)} textAnchor="middle" fontSize="7.5" fill="var(--color-muted)" fontFamily="var(--font-mono)" transform={`rotate(-90 7 ${y(0.5)})`}>observed active</text>
+        <text x={x(0.5)} y={S - 4} textAnchor="middle" fontSize="9.5" fill="var(--color-muted)" fontFamily="var(--font-mono)">model score</text>
+        <text x="7" y={y(0.5)} textAnchor="middle" fontSize="9.5" fill="var(--color-muted)" fontFamily="var(--font-mono)" transform={`rotate(-90 7 ${y(0.5)})`}>observed active</text>
       </svg>
       <figcaption className="mt-1 text-[11px] leading-snug text-muted">Dashed line: perfect calibration. Circle size: compounds in the bin.</figcaption>
     </figure>

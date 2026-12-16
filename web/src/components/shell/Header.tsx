@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { InvestigateSearch } from "@/components/search/InvestigateSearch";
+import { CommandSearch, SearchTrigger } from "@/components/search/CommandSearch";
 import { Mark } from "./Mark";
 
 const BASE_NAV = [
@@ -16,8 +16,9 @@ const BASE_NAV = [
 const DOCKING_NAV = { href: "/docking", label: "Docking" };
 
 /**
- * Identity, the two places to start, and the search once the reader is
- * investigating. The overview and the dashboard carry their own search.
+ * Identity, the places to start, and the search trigger. The one search
+ * dialog for the whole site is mounted here, so every page shares it and
+ * Ctrl K / Cmd K works everywhere.
  *
  * Built from the site's one action shape, the capsule: the brand sits in a
  * capsule chip with the mark, and the navigation is a capsule switch whose ink
@@ -27,7 +28,6 @@ const DOCKING_NAV = { href: "/docking", label: "Docking" };
 export function Header({ showDocking = false }: { showDocking?: boolean }) {
   const NAV = showDocking ? [...BASE_NAV, DOCKING_NAV] : BASE_NAV;
   const pathname = usePathname();
-  const investigating = pathname.startsWith("/investigate");
   const at = NAV.findIndex((item) =>
     item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
@@ -79,11 +79,10 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
           })}
         </nav>
 
-        {investigating ? (
-          <div className="min-w-0 flex-1 basis-[320px] lg:ml-auto lg:max-w-[640px]">
-            <InvestigateSearch compact />
-          </div>
-        ) : null}
+        <div className="min-w-0 flex-1 basis-[260px] lg:ml-auto lg:max-w-[420px]">
+          <SearchTrigger />
+        </div>
+        <CommandSearch />
       </div>
     </header>
   );

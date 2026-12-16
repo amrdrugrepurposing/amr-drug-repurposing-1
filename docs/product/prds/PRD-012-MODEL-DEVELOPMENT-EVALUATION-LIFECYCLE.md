@@ -1,5 +1,7 @@
 # PRD-012 — Model Development, Evaluation and Lifecycle Management
 
+**Status:** Governance rules written, not yet adopted as a gate. The four production models are unchanged; four experimental candidates are review-required. Roadmap priority 6. Reconciled 2026-12-16 (Task 003C).
+
 ## 1. Executive summary
 This PRD sets the rules a model in this project must follow from first experiment to retirement. It exists because the four classifiers in production were trained, evaluated and promoted with no written gate between those steps, and because Task 003 produced four experimental candidates that must not reach readers without one. It is documentation and governance only: it approves no model, promotes nothing, and authorises no production write.
 

@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Findings documented 2026-12-14; governance gates proposed, not yet adopted |
+| Status | Findings documented 2026-12-14; gates proposed, not yet adopted. Lifecycle rules now live in PRD-012; four experimental calibrated candidates exist and are **review-required**, not promoted. Reconciled 2026-12-16 (Task 003C) |
 | Related | PRD-008, PRD-010, PRD-011, `docs/reports/MODEL_QUALITY_AUDIT.md`, `docs/models/` |
 
 ## 2. Executive summary

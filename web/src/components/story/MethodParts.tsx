@@ -18,7 +18,7 @@ export function Source({
 }) {
   return (
     <li className="amr-source flex flex-col gap-2 bg-raised p-5">
-      <div className="amr-glyph-slot mb-1 flex h-14 items-center rounded-card bg-paper px-3">
+      <div className="amr-glyph-slot mb-1 flex h-14 items-center rounded-control bg-paper px-3">
         <StageGlyph stage={glyph} />
       </div>
       <span className="flex items-center gap-2 font-display text-[16px] font-semibold text-ink">

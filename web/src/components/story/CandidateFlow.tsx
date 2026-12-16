@@ -78,17 +78,18 @@ export function CandidateFlow(p: Props) {
           <div className="flex min-w-0 items-start pt-1">
             <span className={`amr-pill ${r.tone}`} style={{ width: pct(r.value) }} />
             {r.piece ? (
-              <span className="amr-piece-wrap ml-2 flex min-w-0 flex-col" style={{ width: pct(r.piece.value) }}>
+              <span className="ml-2 flex min-w-0" style={{ width: pct(r.piece.value) }}>
                 <span className={`amr-pill amr-piece ${r.piece.tone}`} />
-                <span className="mt-2.5 hidden whitespace-nowrap text-[12px] leading-none text-ink-2 lg:block">
-                  <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
-                </span>
               </span>
             ) : null}
           </div>
           {r.piece ? (
-            <p className="m-0 text-[12px] leading-snug text-ink-2 lg:hidden">
-              <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
+            // One label position at every width: a label pinned under its piece ran off the card edge.
+            <p className="m-0 flex items-center gap-2 text-[12px] leading-snug text-ink-2 md:col-start-2">
+              <span aria-hidden="true" className={`amr-pill ${r.piece.tone} !h-2 !w-4 shrink-0`} />
+              <span>
+                <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
+              </span>
             </p>
           ) : null}
         </li>

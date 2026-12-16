@@ -6,8 +6,11 @@
   (project 70cc63eb-94e3-4dbf-9192-d5eb1f2ae1f3) — the visual source of truth.
 
   The world is warm paper + editorial serif + a dominant technical mono.
-  Corners are 2px, not pills. Motion is near-absent by design: this is an
-  instrument that gets read, not a landing page that gets scrolled.
+  Corners follow one small radius scale (below; docs/architecture/DESIGN_SYSTEM.md).
+  The original 2px corners were retired in Task 003D: they belonged to an
+  earlier design generation and clashed with the 20px tiles of the newer pages.
+  Motion is near-absent by design: this is an instrument that gets read, not a
+  landing page that gets scrolled.
 */
 
 @theme {
@@ -48,8 +51,16 @@
   --font-body: Literata, Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* --- Radius: the design uses 2px everywhere. Only avatars are round. --- */
-  --radius-card: 2px;
+  /* --- Radius scale. Nested surfaces step down so corners stay concentric.
+     tag: inline marks, chips, small labels.
+     control: inputs, dropdown menus, notes and wells inside a card.
+     card: standard cards, tables, diagram frames, grids of cells.
+     feature: the tinted tiles and lead cards (.amr-card).
+     Pills (999px) are reserved for buttons, the nav and the search capsule. --- */
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-feature: 20px;
 
   /* --- Shell --- */
   --spacing-shell: 1560px;
@@ -674,7 +685,7 @@ table {
    from type and space. */
 .amr-card {
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-feature);
   background: rgba(239, 235, 226, 0.62);
   box-shadow: none;
 }

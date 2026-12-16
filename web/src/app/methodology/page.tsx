@@ -284,7 +284,7 @@ export default async function Methodology() {
                 ["Checks itself", "model files are checksum-verified and a known-answer test runs on every start"],
                 ["Publishes", "the new predictions to the database this site reads"],
               ].map(([verb, text], i) => (
-                <li key={verb} className="flex gap-3 rounded-card border border-rule-soft bg-paper p-3">
+                <li key={verb} className="flex gap-3 rounded-control border border-rule-soft bg-paper p-3">
                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-accent font-mono text-[11px] text-accent">
                     {i + 1}
                   </span>
@@ -533,7 +533,7 @@ export default async function Methodology() {
 /** Detail that only some readers need: closed by default, no motion. */
 function Disclosure({ summary, children }: { summary: string; children: React.ReactNode }) {
   return (
-    <details className="amr-record mt-10 border border-rule bg-paper">
+    <details className="amr-record mt-10 rounded-card border border-rule bg-paper">
       <summary className="cursor-pointer px-4 py-3.5 font-display text-[14px] font-semibold text-ink">
         {summary}
       </summary>

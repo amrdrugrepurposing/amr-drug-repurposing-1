@@ -53,7 +53,7 @@ export function DockingRuler({
       </div>
 
       <p
-        className="m-0 mt-6 font-display text-[36px] font-semibold leading-none tracking-[-0.035em] tabular-nums"
+        className="m-0 mt-4 font-display text-[32px] font-semibold leading-none tracking-[-0.035em] tabular-nums"
         style={{ color: meets ? "var(--color-computational)" : "var(--color-ink)" }}
       >
         {score.toFixed(1)}
@@ -64,7 +64,7 @@ export function DockingRuler({
         {meets ? "At or past" : "Short of"} this project&rsquo;s {target.toFixed(1)} kcal/mol screening mark
       </p>
 
-      <div aria-hidden="true" className="relative mt-6 h-[10px]">
+      <div aria-hidden="true" className="relative mt-5 h-[10px]">
         <span className="absolute inset-x-0 top-1/2 block h-px bg-rule-strong" />
         <span className="absolute -top-[5px] block h-5 w-px bg-accent" style={{ left: pos(target) }} />
         <span className="absolute -top-[18px] -translate-x-1/2 font-mono text-[9.5px] text-accent" style={{ left: pos(target) }}>
@@ -93,9 +93,11 @@ export function DockingExplainer({ target }: { target: number }) {
   return (
     <p className="m-0 max-w-[68ch] text-[13px] leading-relaxed text-ink-2">
       Docking asks software to fit the medicine into the pocket of one solved protein and estimates the energy of the
-      best fit, in kcal/mol. The method is AutoDock Vina 1.2.5, one protein per organism. This project&rsquo;s screening
-      target is {target.toFixed(1)} kcal/mol, its own mark and not a universal cutoff. A docking score is a structural
-      hypothesis. It does not show that the medicine binds, that it acts on this protein, or that it works in a patient.
+      best fit, in kcal/mol: AutoDock Vina 1.2.5 on CPU, one experimentally solved protein per organism, with its
+      cofactor retained, the receptor held rigid. Earlier stored results used an apo pocket and are kept separate.
+      This project&rsquo;s screening target is {target.toFixed(1)} kcal/mol, its own mark and not a universal cutoff.
+      A docking score is a structural hypothesis. It does not show that the medicine binds, that it acts on this
+      protein, or that it works in a patient.
     </p>
   );
 }
@@ -182,7 +184,7 @@ export function DockingProvenance({
   ];
 
   return (
-    <details className="amr-record mt-2 border border-rule-soft bg-paper">
+    <details className="amr-record mt-3 rounded-control border border-rule-soft bg-paper">
       <summary className="cursor-pointer px-3 py-2 font-display text-[12.5px] font-semibold text-ink">
         How this docking was done
       </summary>
@@ -200,11 +202,6 @@ export function DockingProvenance({
             {p.bindingSiteDefinition}
           </p>
         ) : null}
-        <p className="m-0 mt-3 text-[11.5px] leading-relaxed text-muted">
-          The receptor is held rigid and only the medicine is flexible, so the score is an estimate
-          for this pocket as solved in this structure. It is not a measurement, and it does not show
-          the medicine binds this protein.
-        </p>
         {jobHref && jobId ? (
           <p className="m-0 mt-2 text-[12px]">
             <a href={jobHref}>Poses, configuration and files for job {jobId}</a>

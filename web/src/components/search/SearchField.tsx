@@ -193,7 +193,7 @@ export function SearchField({
               take(list[active]);
             }
           }}
-          className={`min-h-11 w-full rounded-card border border-rule-strong bg-pure py-2.5 pl-3 pr-9 font-mono text-[12px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(180,83,9,0.14)] ${inputClassName}`}
+          className={`min-h-11 w-full rounded-control border border-rule-strong bg-pure py-2.5 pl-3 pr-9 font-mono text-[12px] text-ink outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(180,83,9,0.14)] ${inputClassName}`}
         />
 
         {term ? (
@@ -219,7 +219,7 @@ export function SearchField({
           role="listbox"
           aria-label={`${label} suggestions`}
           aria-busy={loading}
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 m-0 max-h-[300px] list-none overflow-y-auto rounded-card border border-rule bg-raised p-0 shadow-[0_8px_24px_-12px_rgba(18,19,15,0.25)]"
+          className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 m-0 max-h-[300px] list-none overflow-y-auto rounded-control border border-rule bg-raised p-0 shadow-[0_8px_24px_-12px_rgba(18,19,15,0.25)]"
         >
           {hits === null ? (
             <li className="list-none px-3 py-2.5 font-mono text-[11px] text-muted">

@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
  * says explicitly when no model covers it.
  */
 export async function GET(request: Request) {
-  const term = new URL(request.url).searchParams.get("q") ?? "";
+  // Capped: a name or condition is never longer, and an unbounded LIKE pattern is not free.
+  const term = (new URL(request.url).searchParams.get("q") ?? "").slice(0, 80);
   if (term.trim().length < 2) return NextResponse.json([]);
 
   try {

@@ -38,23 +38,23 @@ export function MedicalBackground({
   }
   const reading = readMedicalBackground(use);
   return (
-    <div className="grid gap-6">
-      <p className="m-0 max-w-[62ch] font-body text-[16px] leading-[1.6] text-ink">
+    <div className="grid gap-4">
+      <p className="m-0 max-w-[68ch] font-body text-[15px] leading-[1.55] text-ink">
         <strong className="font-semibold">{reading.roleLabel}.</strong> {reading.summary}
       </p>
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
           {use.indications.length > 0 ? (
             <>
               <p className="m-0 text-[12px] text-muted">Approved for (as recorded)</p>
               <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
-                {use.indications.slice(0, 16).map((i) => (
-                  <li key={i} className="rounded-card border border-rule bg-paper px-2.5 py-1 text-[12.5px] text-ink-2">
+                {use.indications.slice(0, 10).map((i) => (
+                  <li key={i} className="rounded-tag border border-rule bg-paper px-2 py-0.5 text-[12px] text-ink-2">
                     {i.charAt(0).toUpperCase() + i.slice(1)}
                   </li>
                 ))}
-                {use.indications.length > 16 ? (
-                  <li className="px-1 py-1 text-[13px] text-muted">and {use.indications.length - 16} more</li>
+                {use.indications.length > 10 ? (
+                  <li className="px-1 py-0.5 text-[12px] text-muted">and {use.indications.length - 10} more</li>
                 ) : null}
               </ul>
               <p className="m-0 mt-2 text-[12px] leading-snug text-muted">
@@ -67,7 +67,7 @@ export function MedicalBackground({
             </StateNote>
           )}
         </div>
-        <dl className="m-0 grid content-start gap-3 text-[13px]">
+        <dl className="m-0 grid content-start gap-2.5 text-[12.5px]">
           {use.atcGroups.length > 0 ? (
             <div>
               <dt className="text-[12px] text-muted">WHO therapeutic group (ATC)</dt>
