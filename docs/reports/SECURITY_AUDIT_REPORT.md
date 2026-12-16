@@ -53,6 +53,29 @@ rendering `<mark>` elements as React children. There is no
 
 ---
 
+### S-004 · Baseline Content-Security-Policy (Task 003E)
+
+- **Change:** `web/next.config.ts` now sends, on every response:
+  `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'
+  'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src
+  'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+  frame-ancestors 'none'`. Development adds `'unsafe-eval'` for React's
+  tooling; production does not.
+- **What it stops:** scripts, styles, fonts and connections from any other
+  origin; plugins; `<base>` hijacking; form posts elsewhere; framing.
+- **What it does not stop:** inline script injected into the page.
+  `'unsafe-inline'` is required because Next.js inlines its bootstrap script.
+  Removing it needs a per-request nonce from Proxy, which makes every page
+  dynamic (`/future`, `/credits`, `/_not-found` and the icon are static today)
+  and runs Proxy on every request. That trade is the owner's to make; it is
+  item 5 below.
+- **Verification:** production build on :3301 with docking ops off, nine
+  routes scrolled end to end: 0 CSP violations, 0 broken images; the CSV
+  export (200, `text/csv`), structure SVGs (200, `image/svg+xml`) and the
+  Research Explorer (7 results for "metformin") all work under the policy.
+- **Also:** `Permissions-Policy` drops `interest-cohort=()`, an unrecognised
+  token that logged a console error on every page.
+
 ## Reviewed and found sound
 
 - **SQL injection.** Every query goes through the parameterised helpers in
@@ -90,8 +113,9 @@ perform any of them, and none has been performed.
    enabled.
 4. **Backup and recovery rehearsal.** Backups exist; a restore has not been
    rehearsed.
-5. **A real Content-Security-Policy**, issued with a per-request nonce from
-   middleware (see S-001).
+5. **A nonce-based Content-Security-Policy.** A baseline policy ships from
+   Task 003E (S-004); a nonce policy that also stops inline script needs the
+   owner's decision on making every page dynamic.
 6. **The `semver` advisory.** It is reachable only through a development
    dependency. No compatible upgrade exists that does not pull a breaking
    major, so it was not forced. It does not affect the production bundle.

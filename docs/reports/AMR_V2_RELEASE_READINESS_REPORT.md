@@ -288,3 +288,40 @@ infrastructure actions.
 Not re-run in this session, and therefore not re-asserted here: the Python
 suite, the model checksums and a clean `npm ci`. No Python file, model file or
 dependency was changed.
+
+---
+
+## Task 003E update — 2026-12-16
+
+Full record: `docs/reports/TASK_003E_FINAL_CRAFTSMANSHIP_REPORT.md`.
+
+### The production `/docking` 404 is intentional
+
+- **Observed:** `https://amr-drug-repurposing.vercel.app/docking` and
+  `/api/docking/status` return HTTP 404 with a plain-text body; `/` and
+  `/api/health` return 200.
+- **Cause:** `web/src/proxy.ts` matches `/docking`, `/docking/:path*` and
+  `/api/docking/:path*` and answers 404 unless `AMR_DOCKING_OPS=1`
+  (`web/src/lib/dockingOps.ts`). Docking operations were made local-only on
+  purpose in `2dc08b9` (2026-10-03). The header link and the dossier's job
+  links are hidden in the same condition, so no public page links there.
+- **Changed in 003E:** a gated page now shows the site's branded not-found
+  page (still HTTP 404, `Cache-Control: no-store`); the API keeps its plain
+  404. Verified on a production build with ops off (:3301) and on (:3300).
+- **Owner action:** none, unless the owner wants public read-only docking
+  pages, which is not recommended while the queue and operator actions live
+  there.
+
+### Other release-relevant changes
+
+- React hydration error #418 on every dossier with a queued docking target
+  (live in production today) is fixed, with a regression test (D-016).
+- A baseline Content-Security-Policy is added (S-004). It does not stop
+  inline script; the nonce policy stays an owner decision.
+- New public page `/credits` ("Behind the Research"), linked from the header,
+  the footer, the Research Explorer and the methodology page.
+
+### Blockers
+
+Unchanged from §15. Task 003E adds none. Pushing it needs the owner's
+authorisation.
