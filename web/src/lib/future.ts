@@ -25,7 +25,7 @@ export interface RoadmapStage {
 /** Research prototype → … → institutional platform. Order, not dates. */
 export const ROADMAP: RoadmapStage[] = [
   { id: "prototype", title: "Research prototype", summary: "Four models, CPU docking, one database.", status: "implemented" },
-  { id: "website", title: "Scientific intelligence website", summary: "Scores shown beside evidence and limits. Dossier being finished.", status: "in-development" },
+  { id: "website", title: "Scientific intelligence website", summary: "Scores shown beside evidence and limits. Dossier complete; search, SEO and admin views open.", status: "in-development" },
   { id: "studio", title: "Standalone software", summary: "A desktop researcher workspace.", status: "planned" },
   { id: "cloud", title: "Connected cloud ecosystem", summary: "Hosted services and governed compute. Hosting unverified.", status: "planned" },
   { id: "institutional", title: "Institutional research platform", summary: "Shared workspaces, access control, audit trails.", status: "research-concept" },

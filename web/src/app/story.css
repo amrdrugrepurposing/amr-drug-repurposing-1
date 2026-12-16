@@ -541,7 +541,7 @@
 }
 .amr-piece {
   width: 100%;
-  transform: translateY(5px) rotate(4deg);
+  transform: translateY(3px) rotate(1.5deg);
   transform-origin: left center;
 }
 .amr-breaks li:nth-child(n + 2) .amr-pill:not(.amr-piece) {

@@ -62,7 +62,7 @@ export function buildEvidenceSummary(i: SummaryInput): SummaryRow[] {
                 ? " Training membership could not be checked."
                 : i.predictionsInTraining > 0
                   ? ` ${n(i.predictionsInTraining)} of them are recall: the medicine was in the training data.`
-                  : " None are recall. None is independently validated."),
+                  : " None was in a model's training data. None is independently validated."),
             anchor: "predictions",
           },
   );
