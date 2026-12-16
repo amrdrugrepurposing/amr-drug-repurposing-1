@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft, planning only. Nothing is provisioned. |
+| Status | Draft, planning only. Nothing is provisioned. Roadmap priority 2 (feasibility). Reconciled 2026-12-16 (Task 003C) |
 | Owner | Project owner |
 | Created | 2026-12-14 |
 | Scope | Software architecture level. No resources are created by this document. |

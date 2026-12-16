@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | Draft. `/api/health` exists; no alerting, audit table or roles. Roadmap priority 4. Reconciled 2026-12-16 (Task 003C) |
 | Created | 2026-12-14 |
 
 ## 2. Executive summary

@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | Partly implemented: loading, empty, not-found and database-error states; accessibility sweep; responsive layout at 1440 to 360px; trigram search indexes (migration 0006). Open: SEO, search relevance, export pagination. Reconciled 2026-12-16 (Task 003C) |
 | Created | 2026-12-14 |
 | Constraint | Scientific rules in `CLAUDE.md` are fixed and not up for redesign. |
 

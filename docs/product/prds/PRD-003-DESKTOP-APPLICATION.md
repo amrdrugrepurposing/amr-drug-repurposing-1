@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft, exploratory. No framework is chosen. |
+| Status | Draft, exploratory. No framework is chosen. Presented publicly as "AMR Studio" (planned) on `/future`. Roadmap priority 3. Reconciled 2026-12-16 (Task 003C) |
 | Created | 2026-12-14 |
 
 ## Update 2026-12-14 (Task 003): AMR Studio requirements

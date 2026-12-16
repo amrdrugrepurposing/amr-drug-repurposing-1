@@ -2,6 +2,8 @@
 
 Read `docs/architecture/CODEBASE_MAP.md` first. It lists every file, what it does, and where
 the data lives.
+Current state and next task: `docs/reports/AMR_V2_RELEASE_READINESS_REPORT.md` and
+`docs/product/ROADMAP.md`.
 
 ## What this project is
 

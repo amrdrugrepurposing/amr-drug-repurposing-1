@@ -1,5 +1,7 @@
 # PRD-011 — GPU Docking Infrastructure
 
+**Status:** Planning only. No engine chosen, installed or benchmarked. Roadmap priority 6 (future infrastructure, needs scientific review). Reconciled 2026-12-16 (Task 003C).
+
 ## 1. Executive summary
 Docking today uses AutoDock Vina 1.2.5 on CPU. This PRD defines how to assess GPU-capable alternatives and a modern compute environment without compromising existing results. It is documentation and planning only. No engine is chosen, installed or benchmarked, and no workload is run.
 

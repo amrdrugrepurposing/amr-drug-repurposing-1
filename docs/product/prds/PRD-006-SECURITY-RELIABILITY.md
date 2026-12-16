@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | In progress (2026-12-14): lockfile, TLS code, dependency patches, runbook and access policy done; deploy, rotation, roles, backups open. CI/CD **deferred** |
+| Status | In progress: lockfile, TLS code, dependency patches, runbook and access policy done; TLS build merged to `master`. Open: credential rotation, least-privilege roles, Supabase "Enforce SSL", security headers, backups and restore drill. CI/CD **deferred**. Reconciled 2026-12-16 (Task 003C) |
 | Created | 2026-12-14 |
 
 ## 2. Executive summary
@@ -52,7 +52,7 @@ Owner and engineers.
 4. Move credentials to a password manager or secret store.
 5. Scheduled backups of Postgres and the Storage bucket; documented, tested restore.
 6. A separate non-production Supabase project or branch.
-7. CI: type check, lint, tests, build, dependency audit.
+7. CI: type check, lint, tests, build, dependency audit. (Deferred until separately approved: roadmap priority 7.)
 8. Regenerate `package-lock.json` so `npm ci` works.
 9. Incident response checklist (credential leak, data corruption, worker abuse).
 
@@ -87,7 +87,7 @@ Preview-deployment connection test; restore drill into a scratch project;
 negative test that the read-only role is refused writes.
 
 ## 18. Implementation milestones
-1. Lockfile and CI. 2. TLS on preview. 3. Read-only role. 4. Rotation.
+1. Lockfile (done; CI deferred). 2. TLS on preview. 3. Read-only role. 4. Rotation.
 5. Backup and restore drill. 6. Staging environment.
 
 ## 19. Open questions

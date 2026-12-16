@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | `/future` page built on `feat/amr-intelligence-v2`; everything it describes beyond the website is unbuilt |
+| Status | `/future` page implemented and merged to `master`; everything it describes beyond the website is unbuilt. Its stages are product stages, not the work order: the work order is `docs/product/ROADMAP.md`. Reconciled 2026-12-16 (Task 003C) |
 | Related | PRD-001, PRD-002, PRD-003, PRD-004, PRD-006, PRD-007, PRD-011 |
 
 ## 2. Long-term product direction

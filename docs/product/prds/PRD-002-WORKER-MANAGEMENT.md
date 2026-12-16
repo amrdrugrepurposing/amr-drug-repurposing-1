@@ -3,7 +3,7 @@
 ## 1. Metadata
 | Field | Value |
 | --- | --- |
-| Status | Draft |
+| Status | Draft. Read-only `/docking` status page and `/api/docking/*` exist; no admin console, audit log or worker control UI. Roadmap priority 4. Reconciled 2026-12-16 (Task 003C) |
 | Created | 2026-12-14 |
 | Scope | Software only. No new scientific computation. |
 
