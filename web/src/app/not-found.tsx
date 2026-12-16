@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Mark } from "@/components/shell/Mark";
+
 /**
  * A page that does not exist, or a record this site does not hold.
  *
@@ -12,6 +14,12 @@ export default function NotFound() {
   return (
     <main className="mx-auto max-w-shell px-4 py-16 md:px-8 md:py-24 lg:px-12">
       <div className="max-w-[68ch]">
+        {/* The mark says which site this is: a reader who lands here from a
+            broken link may never have seen the rest of it. */}
+        <div className="mb-7 flex items-center gap-3">
+          <Mark size={40} />
+          <span className="font-display text-[15px] font-semibold text-ink">AMR Drug Repurposing</span>
+        </div>
         <p className="m-0 mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
           Not found
         </p>

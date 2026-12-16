@@ -55,6 +55,43 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30 },
   },
 
+  /*
+    Security headers. Every value was checked against what the site actually
+    serves: no frames, no third-party scripts, no cross-origin embedding.
+
+    No Content-Security-Policy is set here. Next.js serves inline bootstrap
+    scripts and inline style elements, so a useful policy needs the per-request
+    nonce that only middleware can mint; a blanket 'unsafe-inline' would be a
+    policy in name only. Recorded as outstanding work rather than faked.
+  */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // The browser obeys the declared type instead of sniffing another.
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Nothing here is meant to be framed, by anyone.
+          { key: "X-Frame-Options", value: "DENY" },
+          // Referrers stay inside this origin; a dossier URL names a medicine.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // The site asks for none of these, so no frame may ask on its behalf.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+          // No cross-origin page may open this one in a popup and keep a handle.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // Served over TLS, and asked to stay that way. Set without preload:
+          // the owner, not the code, decides to enter the preload list.
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+        ],
+      },
+      {
+        // The structure and export endpoints are read by this site alone.
+        source: "/api/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       { source: "/medicines/:moleculeId", destination: "/investigate/:moleculeId", permanent: false },
