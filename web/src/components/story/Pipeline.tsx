@@ -84,7 +84,7 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
                 <span className="mr-1.5 font-mono text-[14px] tabular-nums text-ink">{counts[i].value}</span>
                 {counts[i].text}
                 {counts[i].flag ? (
-                  <span className="ml-1.5 whitespace-nowrap border border-accent px-1.5 py-px font-mono text-[10px] text-accent">
+                  <span className="ml-1.5 whitespace-nowrap rounded-tag border border-accent px-1.5 py-px font-mono text-[10px] text-accent">
                     {counts[i].flag}
                   </span>
                 ) : null}
@@ -190,9 +190,8 @@ export function StageGlyph({ stage }: { stage: number }) {
             <path d="M64 30 L71 42 H57 Z" fill="none" stroke={INDIGO} strokeWidth="1.75" strokeLinejoin="round" />
             <path d="M64 42 V50" stroke={INDIGO} strokeWidth="1.25" />
           </g>
-          <text x="40.8" y="14" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill={OCHRE}>
-            40%
-          </text>
+          {/* No "40%" lettering: at icon size it rendered at 6–7px. The
+              threshold is named in the text beside every use of this glyph. */}
         </>
       ) : null}
       {stage === 4 ? (

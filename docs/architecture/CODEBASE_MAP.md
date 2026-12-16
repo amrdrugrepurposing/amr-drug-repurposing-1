@@ -23,6 +23,10 @@ exact.
 | Add a model card page | `web/src/app/models/[version]/` |
 | Change a loading or not-found state | `web/src/app/*/loading.tsx`, `web/src/app/not-found.tsx`, `web/src/components/primitives/Skeleton.tsx` |
 | Change a future-vision diagram | `web/src/components/future/diagrams.tsx` |
+| Change the credits page (people, sources, software, journey) | `web/src/lib/credits.ts` (content, sourced) + `web/src/app/credits/page.tsx` |
+| Change an ink title card or its drawing | `web/src/components/story/InkCard.tsx` |
+| Change what `/docking` does when docking ops are off | `web/src/proxy.ts` (pages: branded 404; API: plain 404) |
+| Test the Research Explorer's keyboard and race behaviour | `web/tests/explorer.test.mjs` (`npm run test:explorer`, needs a running site and Chrome) |
 | Change how a docking run is explained | `web/src/components/evidence/StructuralEvidence.tsx` (`DockingProvenance`) |
 | Change a scientific display rule | `web/src/lib/science.ts` (+ `web/tests/science.test.mjs`) |
 | Change thresholds, paths, model settings | `configs/config.yaml` |

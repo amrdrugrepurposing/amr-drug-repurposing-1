@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:data": "node --test tests/data-integrity.test.mjs",
     "test:science": "node --test tests/science.test.mjs",
-    "test:docking": "node --test tests/docking-status.test.mjs"
+    "test:docking": "node --test tests/docking-status.test.mjs",
+    "test:explorer": "node --test tests/explorer.test.mjs"
   },
   "dependencies": {
     "@rdkit/rdkit": "^2026.3.6",
@@ -29,6 +30,7 @@
     "better-sqlite3": "^13.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

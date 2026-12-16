@@ -52,7 +52,9 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         </div>
       </header>
 
-      <section aria-label="Dataset" className="amr-bento mt-14 grid gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-3">
+      {/* Phones: one row per figure, numbers in one column. From sm, three
+          columns whose label, number and note rows line up (subgrid). */}
+      <section aria-label="Dataset" className="mt-14 grid gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
         <Figure
           value={n(summary.medicines)}
           label="Approved medicines"
@@ -276,15 +278,15 @@ function Figure({
   accent?: boolean;
 }) {
   return (
-    <div className="flex flex-col bg-raised p-5 md:p-6">
-      <p className="m-0 font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">{label}</p>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 bg-raised p-5 sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 md:p-6">
+      <p className="col-start-2 m-0 font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted sm:col-start-1">{label}</p>
       <p
-        className="m-0 mt-3 font-display text-[clamp(32px,3.6vw,46px)] font-semibold leading-none tracking-[-0.035em] tabular-nums"
+        className="col-start-1 row-span-2 row-start-1 m-0 font-display text-[clamp(32px,3.6vw,46px)] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:row-span-1 sm:row-start-2"
         style={{ color: accent ? "var(--color-computational)" : "var(--color-ink)" }}
       >
         {value}
       </p>
-      {note ? <p className="m-0 mt-3 max-w-[34ch] text-[12.5px] leading-snug text-ink-2">{note}</p> : null}
+      {note ? <p className="col-start-2 m-0 mt-1.5 max-w-[34ch] text-[12.5px] leading-snug text-ink-2 sm:col-start-1 sm:mt-0">{note}</p> : null}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { EvidenceIcon } from "@/components/investigate";
+import { ChapterMarker } from "@/components/evidence/PageSection";
 import { Page } from "@/components/primitives";
 import { SearchTrigger } from "@/components/search/CommandSearch";
 import { MicrobeBench } from "@/components/story/MicrobeBench";
@@ -78,10 +79,14 @@ export default async function Overview() {
 
       {/* --- Repurposing -------------------------------------------------- */}
       <Chapter
+        n={1}
+        label="The idea"
         title="What is drug repurposing?"
         lede="Finding a new use for a medicine that is already approved. Its safety in people is already known, so testing a new use can be faster and cheaper than starting from nothing."
       >
-        <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 md:grid-cols-3">
+        {/* One column on a phone: each card is a short timeline, and at half
+            width its labels broke onto two lines. */}
+        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
           {REPURPOSING_EXAMPLES.map((e) => (
             <li key={e.name} className="amr-repurpose flex flex-col rounded-card border border-rule bg-raised p-5 md:p-6">
               <p className="m-0 flex items-center gap-2.5 font-display text-[18px] font-semibold text-ink">
@@ -121,6 +126,8 @@ export default async function Overview() {
 
       {/* --- How it works ------------------------------------------------ */}
       <Chapter
+        n={2}
+        label="The method"
         id="how-it-works"
         title="How this site works"
         lede="From molecule to evidence: five steps the project ran, and the one it did not."
@@ -146,6 +153,8 @@ export default async function Overview() {
       </section>
 
       <Chapter
+        n={3}
+        label="The pathogens"
         id="microbes"
         title="Four pathogens. Four different resistance problems."
         lede="Only these four can show a percentage. Any other condition shows documented evidence only."
@@ -434,6 +443,8 @@ function UnitField({ count, marked = 0 }: { count: number; marked?: number }) {
         const on = i < marked;
         return (
           <g key={i} className={`amr-unit ${on ? "is-marked" : ""}`} style={style}>
+            {/* The inner group carries the hover jiggle, so it never restarts the entrance. */}
+            <g className="amr-unit-body">
             <rect
               x={x}
               y={y}
@@ -445,6 +456,7 @@ function UnitField({ count, marked = 0 }: { count: number; marked?: number }) {
               strokeWidth="1.1"
             />
             <path d={`M${x + 7.5} ${y} V${y + 7}`} stroke={on ? "var(--color-raised)" : "var(--color-ink)"} strokeWidth="1" />
+            </g>
           </g>
         );
       })}
@@ -452,19 +464,27 @@ function UnitField({ count, marked = 0 }: { count: number; marked?: number }) {
   );
 }
 
+/** The overview's three chapters; the closing "start" panel is not numbered. */
+const CHAPTERS = 3;
+
 function Chapter({
   id,
+  n,
+  label,
   title,
   lede,
   children,
 }: {
   id?: string;
+  n: number;
+  label: string;
   title: string;
   lede?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="mt-20 scroll-mt-[calc(var(--header-h)+16px)]">
+    <section id={id} className="mt-20 scroll-mt-[calc(var(--header-h)+16px)] md:mt-24">
+      <ChapterMarker n={n} of={CHAPTERS} label={label} />
       <h2 className="m-0 font-display text-[clamp(26px,3.2vw,40px)] font-semibold tracking-[-0.025em] text-ink">
         {title}
       </h2>

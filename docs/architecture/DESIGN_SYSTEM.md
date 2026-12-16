@@ -112,6 +112,8 @@ card.
 
 ## 5. Spacing and layout
 
+Chapter gaps on the overview are 80px, 96px from `md`.
+
 Spacing follows a rhythm rather than a grid of arbitrary values: `4, 8, 12, 16,
 20, 24, 32, 40, 56, 72`. Section gaps grow with the importance of the break —
 16px inside a card, 24–32px between blocks, 64–80px between dossier sections.
@@ -155,12 +157,66 @@ filter select, the search trigger, the explorer's close button, the fold
 summaries and the dossier chips all fill with ink on hover. Text links do not;
 they thicken their ochre underline instead.
 
+### Chapter markers
+
+`ChapterMarker` (`components/evidence/PageSection.tsx`) heads every numbered
+chapter on the long pages: the overview (three chapters), the methodology page
+(six) and the vision page (eight). It reads "02 / 08 — Ecosystem": the number
+in ochre, the count, a 28px rule and the chapter's name, in the mono label
+style. On the methodology and vision pages it repeats the number the chapter
+rail shows, so a reader who scrolled into a chapter knows where they are. Added
+in Task 003E; it replaces the earlier rule that `PageSection` carried no
+numbers. The dossier keeps its own "Section B" lettering, which names a fixed
+reading order rather than a chapter count.
+
 ### Folds
 
 `.amr-fold` is the one disclosure pattern: a `<details>` whose summary carries
 a rotating chevron and a Show / Hide pair of labels. The body is always in the
 served HTML, so a folded section stays searchable, linkable and printable.
 Folding never means evidence is absent.
+
+`.amr-record` is the smaller disclosure for one stored record (a study's
+registry entry, a model's bin table, docking provenance). Inside a bordered
+container its summary takes the container's corner; on its own (no
+`rounded-*` class) the summary takes the tag radius and 6px of side padding,
+pulled back by a negative margin, so its hover fill is never a square slab.
+
+### Ink title card
+
+`components/story/InkCard.tsx`. Paper type on ink (`bg-ink`), radius
+`feature`, a faint dot field that fades in from the right, and the page's
+own drawing beside the title: `Sieve` (methodology), `Orbit` (future
+vision), the convergence drawing (credits). The accent on ink is a lighter
+ochre, `--ink-ochre: #e3a35f` (8.9:1 on ink), used for one phrase of the
+headline and nothing else. The credits page closes with a second ink card;
+its links are `.amr-ink-pill`. Drawings carry an `aria-label` that calls them
+an illustration, and their lettering grows on phones (`.amr-ink-label`).
+
+### Phone menu
+
+Below 768px the capsule switch is replaced by a capsule **Menu** button
+(`components/shell/MobileMenu.tsx`): a short ink line over a shorter ochre one
+that fold into a cross. It opens a full-screen native `<dialog>` holding every
+page as a bento: the overview as a wide ink tile, the rest as raised tiles
+with a number, the name and one line; the current page has an ochre border and
+dot. The sheet wipes down and the tiles rise in (reduced motion: neither).
+Below 380px the button shows its icon only, its name kept for screen readers.
+
+### Credits roll
+
+`/credits` sets people as film credits: a mono role in ochre above a large
+centred name, groups separated by a short rule with an ochre dot. No
+photographs, monograms or cards. The order is the owner's: co-founders, then
+the technical lead, then contributors.
+
+### Not-yet-available records
+
+A record that exists but has no result yet (a docking target still queued) is
+drawn as a card with a dashed `rule-strong` border and no fill: the same
+footprint as the completed card beside it, so the grid stays even, and the
+dashed edge says "not here yet" in greyscale as well as in words. It is never
+filled with a placeholder figure.
 
 ### Filter select
 
@@ -187,11 +243,33 @@ unfolding. Hover transitions are 160–200ms.
 Every animation is inside `@media (prefers-reduced-motion: no-preference)`. The
 site is complete without any of them.
 
+**Exception: the editorial pages (Task 003E, at the owner's request).** The
+ink title cards on `/methodology`, `/future` and `/credits`, the chapters of
+those pages and the credits roll may use entrances of 420–1000ms. Each still
+runs once, eases out, travels at most 16px and holds nothing a reader needs:
+the content is in the server HTML, and `Reveal` holds back only a block it
+knows is off screen. The one perpetual motion on the site is the Future
+Vision orbit: three bodies turning on 70–160s loops, decorative and labelled
+as an illustration. None of it runs under reduced motion. Working pages
+(dashboard, investigation, dossier, model cards) keep the 320ms ceiling.
+
+**Hover jiggle (overview).** Pointing at the capsule shelf, the molecule or
+a hero card's capsules sets them swinging: a damped rotation of at most 9°
+that settles within a second, rippling along the row. It animates the
+separate `rotate` property on an inner element, so it composes with each
+piece's tilt and never replays the entrance; fine pointers only. Nothing on
+the overview moves vertically on load.
+
+`<circle>` strokes are not drawn with `pathLength` dash animation: Chrome did
+not paint them (found on the credits signature). Rings scale and fade instead.
+
 ## 8. Scientific visualisation
 
 - A chart never implies a comparison the records do not support. Two
   populations that are not summable are drawn as two sheets, not one bar.
 - Every figure states its unit and its source.
+- A pictogram (the pipeline stage glyphs) carries no lettering: at icon size
+  a "40%" rendered at 6–7px. The threshold is written in the text beside it.
 - A diagram label is at least 9.5px, and a diagram that cannot be read at a
   small width is replaced by its caption list rather than shrunk.
 - A drawn structure is the molecule, never a claim about what it does. Its

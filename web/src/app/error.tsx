@@ -34,7 +34,7 @@ export default function Error({
     <main className="mx-auto max-w-shell px-4 py-16 md:px-8 md:py-24 lg:px-12">
       <div className="max-w-[68ch]">
         <div className="mb-7 flex items-center gap-3">
-          <Mark size={40} />
+          <Mark size={40} className="rounded-full" />
           <span className="font-display text-[15px] font-semibold text-ink">AMR Drug Repurposing</span>
         </div>
         <p className="m-0 mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">

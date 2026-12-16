@@ -17,7 +17,7 @@ export default function NotFound() {
         {/* The mark says which site this is: a reader who lands here from a
             broken link may never have seen the rest of it. */}
         <div className="mb-7 flex items-center gap-3">
-          <Mark size={40} />
+          <Mark size={40} className="rounded-full" />
           <span className="font-display text-[15px] font-semibold text-ink">AMR Drug Repurposing</span>
         </div>
         <p className="m-0 mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">

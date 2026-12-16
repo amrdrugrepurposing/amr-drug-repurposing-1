@@ -200,3 +200,68 @@ Recorded so they are not re-investigated:
 - `semver` appears in a development-only dependency path. No compatible
   low-risk upgrade exists that does not pull a breaking major; it is recorded
   in the security report rather than forced.
+
+---
+
+## Task 003E — 2026-12-16
+
+## D-016 · P1 · Dossier hydration error (React #418) in production
+
+- **Where:** `web/src/app/investigate/[moleculeId]/page.tsx`, the row for a
+  target not yet docked.
+- **Reproduction:** Open any dossier with a queued docking job (for example
+  `/investigate/AIWRTTMUVOZGPW-HSPKUQOVSA-N`) on the live site: the console
+  shows minified React error #418 at every width. In development: "In HTML,
+  <details> cannot be a descendant of <p>".
+- **Cause:** The row was a `<p>` holding `DockingProvenance`, which renders a
+  `<details>`. The browser closes the `<p>` early, so the server HTML and the
+  client tree differ.
+- **Fix:** The row is a `<div>`, styled as a dashed card matching a completed
+  target's footprint.
+- **Verification:** New test "pages serve HTML the browser parses as written"
+  in `web/tests/data-integrity.test.mjs` fails against the live site and
+  passes on the fix; 0 page errors across 17 routes x 12 widths.
+
+## D-017 · P3 · Permissions-Policy logged a console error on every page
+
+- **Where:** `web/next.config.ts`.
+- **Cause:** `interest-cohort=()` is a token browsers no longer recognise.
+- **Fix:** Removed; the header keeps camera, microphone and geolocation off.
+
+## D-018 · P3 · Footer "Explore" links sat 12px right of their label
+
+- **Where:** `web/src/components/shell/Footer.tsx`. **Fix:** the list is pulled
+  back by the links' own padding.
+
+## D-019 · P3 · Square corners off the radius scale
+
+- **Where:** the pipeline's "in progress" tag (`Pipeline.tsx`), the
+  investigation hits list (`investigate/page.tsx`), the focus ring of a bare
+  `.amr-record` summary (`story.css`), the mark on the 404 and error pages.
+- **Fix:** each takes its radius from the scale (`tag`, `card`, round mark).
+
+## D-020 · P2 · Diagram lettering under 9.5px on phones
+
+- **Where:** `Pipeline.tsx` (a "40%" inside a glyph, 5.7–8.5px),
+  `MicrobeBench.tsx` (numbered markers, 7.2px at 320), `Training.tsx` (the
+  learning diagram, 6px at 320).
+- **Fix:** The "40%" is removed (the threshold is named beside it). The
+  markers grow below 480px. The learning diagram drops its lettering below
+  480px and names its steps in a list underneath.
+- **Verification:** The 12-width audit finds no diagram text under the floor;
+  the only sub-9.5px glyph left is a decorative `aria-hidden` arrow.
+
+## D-021 · P3 · Repurposing examples cramped on phones
+
+- **Where:** `web/src/app/page.tsx`. **Fix:** one column below `md`.
+
+## Not defects (Task 003E)
+
+- **`/docking` returns 404 on the live site.** Intentional since `2dc08b9`
+  (2026-10-03): `proxy.ts` hides docking operations unless `AMR_DOCKING_OPS=1`.
+  Pages now show the site's branded not-found page; the API keeps a plain 404.
+- **Docking-link prefetch 404s on a local build run with ops off.** Static
+  pages are prerendered with the build machine's `.env.local`; a local build
+  with `AMR_DOCKING_OPS=1` and a server started with `=0` keeps the link in
+  `/future` and `/credits`. Vercel builds without the variable, so production
+  is unaffected.

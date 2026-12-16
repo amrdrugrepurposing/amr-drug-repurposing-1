@@ -32,6 +32,8 @@ export function HeroMotif() {
             style={{ ["--i" as string]: i, ["--tilt" as string]: `${tilt}deg` }}
           >
             <g transform={`translate(${cx - 17} 22)`}>
+            {/* Inside the translate, so the hover jiggle pivots on the capsule itself. */}
+            <g className="amr-motif-body">
               <path
                 d="M17 1 h8 a8 8 0 0 1 0 16 H17 Z"
                 fill={turned ? "var(--color-accent)" : "#f5e6d8"}
@@ -48,6 +50,7 @@ export function HeroMotif() {
                 strokeWidth={turned ? 1.6 : 1.2}
               />
               <path d="M17 1 V17" stroke={turned ? "var(--color-accent)" : "var(--color-ink-2)"} strokeWidth={turned ? 1.6 : 1.2} />
+            </g>
             </g>
           </g>
         );

@@ -16,7 +16,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Header showDocking={dockingOpsEnabled()} />
-      <main id="main" className="flex-1">
+      {/* At least a screen tall: while a page streams in, its short loading
+          skeleton would otherwise pull the footer into view, and the footer
+          jumping away when the page arrives was a 0.38 layout shift. */}
+      <main id="main" className="min-h-svh flex-1">
         {children}
       </main>
       <Footer />

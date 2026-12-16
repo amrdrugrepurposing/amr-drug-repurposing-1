@@ -6,6 +6,7 @@ import { PageSection } from "@/components/evidence/PageSection";
 import { ConceptFrame, ItemGrid, Outline, Roadmap, StatusChip } from "@/components/future";
 import { ComputeArchitecture, EcosystemArchitecture } from "@/components/future/diagrams";
 import { Page } from "@/components/primitives";
+import { InkCard, Orbit } from "@/components/story/InkCard";
 import {
   COMMERCIAL_DIRECTIONS,
   COMPUTE_DIRECTIONS,
@@ -41,13 +42,15 @@ export default function Future() {
 
   return (
     <Page>
-      <h1 className="m-0 max-w-[18ch] font-display text-[clamp(40px,7vw,88px)] font-semibold leading-[0.98] tracking-[-0.045em] text-ink">
-        Beyond Screening. Towards a Global Drug Intelligence Ecosystem.
-      </h1>
-      <p className="m-0 mt-7 max-w-[50ch] font-body text-[18px] leading-[1.55] text-ink-2">
-        An ambition, not an inventory. Only the research prototype and this website exist today.
-      </p>
-      <ul className="m-0 mt-5 flex list-none flex-wrap gap-x-5 gap-y-2 p-0" aria-label="Status words used on this page">
+      <InkCard kicker="Future vision" figure={<Orbit />}>
+        <h1 className="m-0 mt-6 max-w-[16ch] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-semibold leading-[0.98] tracking-[-0.04em]">
+          Beyond Screening. Towards a Global Drug Intelligence <span className="amr-ink-ochre">Ecosystem.</span>
+        </h1>
+        <p className="m-0 mt-7 max-w-[46ch] font-body text-[17px] leading-[1.55] text-paper/75">
+          An ambition, not an inventory. Only the research prototype and this website exist today.
+        </p>
+      </InkCard>
+      <ul className="m-0 mt-6 flex list-none flex-wrap gap-x-5 gap-y-2 p-0" aria-label="Status words used on this page">
         {(["implemented", "in-development", "planned", "research-concept", "requires-validation"] as const).map((s) => (
           <li key={s}>
             <StatusChip status={s} />
@@ -58,7 +61,7 @@ export default function Future() {
       <GlassNav items={nav} />
 
       <div className="mt-20 grid gap-28">
-        <PageSection id="vision" title="Medicine knowledge is scattered." lead="Labels, classifications, papers and registries each speak differently. Reading them together, with every claim labelled by kind, is what this project is for. No global figure is claimed.">
+        <PageSection id="vision" nav={nav} title="Medicine knowledge is scattered." lead="Labels, classifications, papers and registries each speak differently. Reading them together, with every claim labelled by kind, is what this project is for. No global figure is claimed.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="amr-card p-7">
               <p className="m-0 font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">Exists today</p>
@@ -73,18 +76,18 @@ export default function Future() {
           </div>
         </PageSection>
 
-        <PageSection id="intelligence" title="Next-generation intelligence." lead="Directions for the science. None is a validated method.">
+        <PageSection id="intelligence" nav={nav} title="Next-generation intelligence." lead="Directions for the science. None is a validated method.">
           <ItemGrid items={RESEARCH_DIRECTIONS} lead cols={2} />
         </PageSection>
 
-        <PageSection id="ecosystem" title="One platform, eight working names." lead="Proposed product divisions. Not finalised. Only the website is built.">
+        <PageSection id="ecosystem" nav={nav} title="One platform, eight working names." lead="Proposed product divisions. Not finalised. Only the website is built.">
           <ItemGrid items={ECOSYSTEM} lead cols={4} />
           <div className="mt-10">
             <EcosystemArchitecture />
           </div>
         </PageSection>
 
-        <PageSection id="studio" title="AMR Studio." lead="A researcher workspace, not a packaged website. Institutional and developer features are later concepts.">
+        <PageSection id="studio" nav={nav} title="AMR Studio." lead="A researcher workspace, not a packaged website. Institutional and developer features are later concepts.">
           <ConceptFrame title="Layout concept">
             <div className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)_160px]">
               <div className="grid content-start gap-3">
@@ -110,14 +113,14 @@ export default function Future() {
           </div>
         </PageSection>
 
-        <PageSection id="compute" title="Beyond CPU. A New Era of Computational Research." lead="Faster is not the same as right. No engine is chosen, installed or benchmarked, and no speed or cost figure exists.">
+        <PageSection id="compute" nav={nav} title="Beyond CPU. A New Era of Computational Research." lead="Faster is not the same as right. No engine is chosen, installed or benchmarked, and no speed or cost figure exists.">
           <ItemGrid items={COMPUTE_DIRECTIONS} lead cols={2} />
           <div className="mt-10">
             <ComputeArchitecture />
           </div>
         </PageSection>
 
-        <PageSection id="collaboration" title="Built to be checked, and to last." lead="No partnership, licence or revenue exists. These are possibilities only.">
+        <PageSection id="collaboration" nav={nav} title="Built to be checked, and to last." lead="No partnership, licence or revenue exists. These are possibilities only.">
           <ItemGrid
             items={[
               { title: "Independent review", body: "Universities, laboratories and reviewers checking the work.", status: "planned" },
@@ -127,11 +130,11 @@ export default function Future() {
           />
         </PageSection>
 
-        <PageSection id="roadmap" title="The road, in order." lead="Stages, not a schedule.">
+        <PageSection id="roadmap" nav={nav} title="The road, in order." lead="Stages, not a schedule.">
           <Roadmap stages={ROADMAP} />
         </PageSection>
 
-        <PageSection id="responsibility" title="Responsibility comes first.">
+        <PageSection id="responsibility" nav={nav} title="Responsibility comes first.">
           <p className="m-0 max-w-[40ch] font-display text-[clamp(22px,2.8vw,34px)] font-medium leading-[1.2] tracking-[-0.025em] text-ink">
             A score is a reason to run an experiment, not a reason to treat a person.
           </p>

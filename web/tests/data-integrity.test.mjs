@@ -1165,3 +1165,59 @@ describe("no page claims clinical benefit", () => {
     });
   }
 });
+
+/*
+  A block element inside a <p> is not an error the server notices: the browser's
+  parser closes the paragraph early, so the DOM React hydrates is not the one
+  it rendered, and hydration fails (React #418). That happened on any medicine
+  page with a not-yet-docked target, where a <details> sat inside a <p>.
+*/
+describe("pages serve HTML the browser parses as written", () => {
+  const BLOCK = new Set(["details", "div", "ul", "ol", "dl", "table", "section", "figure", "form", "h1", "h2", "h3", "h4", "h5", "h6", "p", "header", "footer", "nav", "aside"]);
+
+  function blockInParagraph(page) {
+    const body = page.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+    let inP = false;
+    for (const [, close, name] of body.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g)) {
+      const tag = name.toLowerCase();
+      if (tag === "p") inP = !close;
+      else if (!close && inP && BLOCK.has(tag)) return tag;
+    }
+    return null;
+  }
+
+  it("a medicine with a target not yet docked nests no block inside a paragraph", async () => {
+    const [row] = await sql`
+      select l.molecule_id from docking.jobs j join docking.ligands l on l.ligand_id = j.ligand_id
+      where j.status in ('QUEUED', 'RUNNING') and l.molecule_id is not null limit 1`;
+    if (!row) return; // every job is done: no such page exists to check
+    const route = `/investigate/${row.molecule_id}`;
+    assert.equal(blockInParagraph(await html(route)), null, `${route} puts a block element inside a <p>`);
+  });
+
+  for (const route of PUBLIC_ROUTES) {
+    it(`${route} nests no block inside a paragraph`, async () => {
+      assert.equal(blockInParagraph(await html(route)), null);
+    });
+  }
+});
+
+/*
+  The credits page names real people. It publishes their names, roles and
+  public profile links, and nothing a reader could use to contact them
+  privately: no e-mail address, no phone number.
+*/
+describe("the credits page names people without exposing them", () => {
+  it("/credits renders and carries no e-mail address or phone number", async () => {
+    const visible = (await html("/credits")).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+    assert.ok(/Science\s+is\s+never\s+built\s+alone/.test(visible), "the page renders its headline");
+    assert.ok(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/.test(visible), "no e-mail address");
+    assert.ok(!/(\+91[\s-]?)?\b[6-9]\d{9}\b/.test(visible), "no phone number");
+  });
+
+  it("/credits carries no efficacy language and says use implies no endorsement", async () => {
+    const page = await html("/credits");
+    assert.ok(!/proven to treat|clinically effective|most effective|treatment probability/i.test(page));
+    assert.ok(/implies no endorsement/.test(page));
+  });
+});

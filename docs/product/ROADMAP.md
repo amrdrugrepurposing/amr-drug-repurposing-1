@@ -15,7 +15,9 @@ public Future Vision page (`/future`, data in `web/src/lib/future.ts`).
 | 002 | Security and reliability, first pass (lockfile, verified TLS, dependency patches, runbook, access policy) | Done, merged to `master`; owner actions open (below) | `docs/reports/SECURITY_RELIABILITY_REPORT.md` |
 | 003 | AMR Intelligence 2.0: interpretation layer, nine-section dossier, `/methodology`, `/future`, model cards, PRD-007 to 011 | Done, merged to `master` | `docs/reports/TASK_003_FINAL_REPORT.md` |
 | 003B | Calibration study (exploratory), docking provenance, premium UI pass, database profiling, PRD-012 | Done, merged to `master` 2026-12-15; migration 0006 applied by the owner | `docs/reports/TASK_003B_STATUS.md` |
-| 003C | Release closure: clean install, production build, regression, responsive and accessibility sweep, PRD and roadmap reconciliation | Done locally on `feat/amr-intelligence-v2-finalization`; not pushed | `docs/reports/AMR_V2_RELEASE_READINESS_REPORT.md` |
+| 003C | Release closure: clean install, production build, regression, responsive and accessibility sweep, PRD and roadmap reconciliation | Done, merged to `master` | `docs/reports/AMR_V2_RELEASE_READINESS_REPORT.md` |
+| 003D | Product quality: dossier, explorer, design-system pass | Done, merged to `master` 2026-12-16 | `docs/reports/TASK_003D_PRODUCT_QUALITY_REPORT.md` |
+| 003E | Final craftsmanship: hydration fix, baseline CSP, diagram legibility at 320px, chapter markers, ink title cards, `/credits`, explorer regression tests, performance measurement | Done locally on `feat/amr-final-craftsmanship`; not pushed | `docs/reports/TASK_003E_FINAL_CRAFTSMANSHIP_REPORT.md` |
 
 ## Owner actions still open (from Task 002, not scheduled work)
 

@@ -102,3 +102,25 @@ Recorded rather than claimed:
   The accessibility work here is keyboard, contrast, naming, shape-with-colour
   and touch-target work, verified in the browser. It is not a claim of WCAG
   conformance.
+
+---
+
+## Task 003E rerun — 2026-12-17
+
+Production build of `feat/amr-final-craftsmanship`, `next start` on :3300
+(docking ops on) and :3301 (ops off).
+
+| Suite | Pass | Fail | Skip |
+| --- | ---: | ---: | ---: |
+| data-integrity | 102 | 0 | 0 |
+| science | 11 | 0 | 0 |
+| interpretation | 39 | 0 | 0 |
+| medicine-primary | 3 | 0 | 0 |
+| docking-status | 4 | 0 | 1 |
+| explorer (new) | 7 | 0 | 0 |
+| Python (`pytest tests/`) | 348 | 0 | 11 |
+
+`tsc` and lint clean; build exit 0; four model checksums match the manifest.
+New regression tests: block-in-paragraph HTML (the D-016 hydration error),
+credits privacy and wording, Research Explorer keyboard and race behaviour,
+the phone menu. Full record: `TASK_003E_FINAL_CRAFTSMANSHIP_REPORT.md`.

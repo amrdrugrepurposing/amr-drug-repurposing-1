@@ -23,11 +23,13 @@ Owner approval is needed for anything touching production.
 | TD-16 | `docs/history/` holds long historical specs that duplicate some current docs | Low | S | | 5 |
 | TD-17 | `docs/` has no index page; `web/README.md` is minimal | Low | S | | 5 |
 | TD-18 | Hard-coded labels `local/kaggle/colab` in `web/src/components/docking/LiveProgress.tsx` and a comment in `web/src/lib/queries/docking.ts` and migration `0005` | Low | S | UI change review | 5 |
-| TD-19 | No `loading.tsx`; custom not-found page absent | Low | S | PRD-005 | 5 |
+| TD-19 | ~~No `loading.tsx`; custom not-found page absent~~ **Resolved** in Task 003D (D-015); gated `/docking` pages use the branded 404 since Task 003E | Low | S | PRD-005 | done |
 | TD-20 | Python and web code have no dead-code tooling (vulture, knip) | Low | S | | 5 |
-| TD-21 | Live site sends no `Content-Security-Policy`, `X-Frame-Options` or `X-Content-Type-Options`, and exposes `X-Powered-By` | Medium | S | PRD-005 | 3 |
+| TD-21 | ~~Live site sends no security headers~~ six headers since Task 003; **Task 003E adds a baseline `Content-Security-Policy`** (no `object`, no framing, `self`-only sources). It still allows inline script, so it does not stop injected inline script; a per-request nonce policy remains open (see SECURITY_AUDIT_REPORT S-004). Not yet deployed | Medium | M | owner approval to deploy | 3 |
 | TD-22 | Streamlit showed whether a molecule was in a model's training set; the website does not | Low | M | PRD-005, scientific review | 4 |
 | TD-23 | Several dev-tool major versions are behind (eslint 10, @types/node 26, postgres 4, react 19.3); no advisories, not needed | Low | M | | 5 |
+| TD-24 | `.amr-card` in `globals.css` is unlayered, so it overrides Tailwind utilities on every card (border, radius, background). Intended today, but a utility added to an `.amr-card` silently loses. Move it into `@layer components` when cards are next touched | Low | S | | 5 |
+| TD-25 | Docking-ops link visibility on static pages is fixed at build time by the build machine's environment. Harmless on Vercel; confusing on a local build run with ops off | Low | S | | 5 |
 
 ## Resolved in this consolidation
 - Streamlit dashboard, Kaggle, Colab, GCP worker script, Uni-Dock benchmark image
