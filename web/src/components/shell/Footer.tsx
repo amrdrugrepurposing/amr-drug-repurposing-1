@@ -15,6 +15,7 @@ const EXPLORE = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/methodology", label: "Methodology" },
   { href: "/future", label: "Future Vision" },
+  { href: "/credits", label: "Credits & Acknowledgements" },
 ];
 
 /** The author's links. */
@@ -53,7 +54,9 @@ export function Footer() {
           {/* Places to go. */}
           <nav aria-label="Footer">
             <p className="m-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Explore</p>
-            <ul className="m-0 mt-3 flex list-none flex-col items-start gap-1 p-0">
+            {/* Pulled back by the links' own padding, so the words line up
+                with the label above while each row keeps its 44px target. */}
+            <ul className="m-0 -ml-3 mt-1.5 flex list-none flex-col items-start p-0">
               {EXPLORE.map((item) => (
                 <li key={item.href}>
                   <Link
