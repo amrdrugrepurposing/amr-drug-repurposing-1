@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 
 import { CommandSearch, SearchTrigger } from "@/components/search/CommandSearch";
 import { Mark } from "./Mark";
+import { MobileMenu } from "./MobileMenu";
 
 const BASE_NAV = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/methodology", label: "Methodology" },
   { href: "/future", label: "Future Vision" },
+  { href: "/credits", label: "Credits" },
 ];
 /** Local-only: shown where the docking operations pages exist (see lib/dockingOps). */
 const DOCKING_NAV = { href: "/docking", label: "Docking" };
@@ -38,24 +40,28 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
       className="amr-header sticky top-0 z-40 border-b border-rule bg-[rgba(246,244,239,0.94)] backdrop-blur-[8px]"
     >
       <span aria-hidden="true" className="amr-progress" />
-      <div className="mx-auto flex max-w-shell flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 md:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-shell flex-wrap items-center gap-x-3 gap-y-2 md:gap-x-5 px-4 py-2.5 md:px-8 lg:px-12">
         <Link href="/" aria-label="AMR Drug Repurposing, Smart Screening: overview" className="amr-brand flex items-center gap-3 rounded-full no-underline">
           <Mark size={36} className="rounded-full" />
-          <span className="flex flex-col pr-3 leading-none">
-            <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
+          <span className="flex flex-col leading-none sm:pr-3">
+            <span className="font-display text-[14px] font-semibold tracking-[-0.01em] text-ink sm:text-[15px]">
               AMR Drug Repurposing
             </span>
             <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Smart Screening
-              <span aria-hidden="true" className="h-px w-3 bg-rule-strong" />
-              <span className="normal-case tracking-normal">research prototype</span>
+              <span aria-hidden="true" className="hidden h-px w-3 bg-rule-strong sm:block" />
+              <span className="hidden normal-case tracking-normal sm:inline">research prototype</span>
             </span>
           </span>
         </Link>
 
+        {/* Below md the capsule switch cannot hold every page legibly; the menu
+            button opens them as a bento sheet instead. */}
+        <MobileMenu items={NAV} at={at} />
+
         <nav
           aria-label="Main"
-          className="amr-navpill relative grid rounded-full"
+          className="amr-navpill relative hidden rounded-full md:grid"
           style={{
             gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))`,
             ["--at" as string]: Math.max(at, 0),

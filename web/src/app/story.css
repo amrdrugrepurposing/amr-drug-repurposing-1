@@ -434,7 +434,7 @@
   transform: rotate(var(--tilt, 0deg));
 }
 .amr-motif-cap.is-turned {
-  transform: translateY(-7px) rotate(-34deg);
+  transform: rotate(-34deg);
 }
 @media (prefers-reduced-motion: no-preference) {
   .amr-motif-shelf {
@@ -450,22 +450,24 @@
       amr-motif-settle 520ms var(--amr-ease-out) calc(var(--i, 0) * 45ms + 200ms) both,
       amr-motif-turn 720ms cubic-bezier(0.34, 1.4, 0.64, 1) 1050ms both;
   }
+  /* No vertical travel: the capsules fade in where they rest, and the odd
+     one tips over on the shelf (Task 003E, at the owner's request). */
   @keyframes amr-motif-settle {
     from {
       opacity: 0;
-      transform: translateY(-6px) rotate(var(--tilt, 0deg));
+      transform: rotate(var(--tilt, 0deg)) scale(0.92);
     }
     to {
       opacity: 1;
-      transform: translateY(0) rotate(var(--tilt, 0deg));
+      transform: rotate(var(--tilt, 0deg));
     }
   }
   @keyframes amr-motif-turn {
     from {
-      transform: translateY(0) rotate(var(--tilt, 0deg));
+      transform: rotate(var(--tilt, 0deg));
     }
     to {
-      transform: translateY(-7px) rotate(-34deg);
+      transform: rotate(-34deg);
     }
   }
 }
@@ -2096,6 +2098,14 @@ select.amr-input {
 .amr-record > summary {
   border-radius: inherit;
 }
+/* A bare record link (no container of its own: a study row, the bin table)
+   inherits no corner, so its hover fill would be a square slab. Give it the
+   tag radius and a little room, pulled back so the text stays on its column. */
+.amr-record:not([class*="rounded-"]) > summary {
+  border-radius: var(--radius-tag);
+  padding-inline: 6px;
+  margin-inline: -6px;
+}
 
 /* The candidate-scope choice: a sentence of links, the current one in ink. */
 .amr-scope-link {
@@ -2195,6 +2205,522 @@ select.amr-input {
     }
     50% {
       opacity: 0.45;
+    }
+  }
+}
+
+/* ===== Diagram lettering on a phone (Task 003E) ===================== */
+/* The learning diagram names its steps in a list below 480px instead of
+   shrinking its lettering under the 9.5px floor; above it the list is hidden. */
+.amr-learn-captions {
+  display: none;
+}
+@media (max-width: 479px) {
+  .amr-learn .amr-learn-label {
+    display: none;
+  }
+  .amr-learn-captions {
+    display: block;
+  }
+  /* The pathogen drawing's numbered markers grow as the drawing shrinks, so
+     the numeral stays readable at 320px (SVG 2 geometry properties). */
+  .amr-marker circle {
+    r: 15px;
+  }
+  .amr-marker text {
+    font-size: 17px;
+  }
+}
+
+/* ===== Credits, and the ink title cards (Task 003E) ========================================== */
+
+/* The page's ink title cards: the opening and the closing. A lighter ochre
+   carries the accent on ink, where the site's ochre would sink (#e3a35f on
+   #12130f is 8.9:1). A faint dot field gives the card depth without a
+   picture; it fades out under the text. */
+.amr-ink-card {
+  --ink-ochre: #e3a35f;
+  isolation: isolate;
+}
+.amr-ink-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in oklab, var(--color-paper) 16%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(105deg, transparent 30%, #000 85%);
+  pointer-events: none;
+}
+.amr-ink-ochre {
+  color: var(--ink-ochre);
+}
+.amr-ink-pill {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--color-paper) 28%, transparent);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.amr-ink-pill:focus-visible {
+  outline-color: var(--ink-ochre);
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-ink-pill:hover {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+/* Text links on the credits page: ink, with an ochre underline that
+   thickens on hover; the arrow leans toward where the link goes. */
+.amr-cred-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms ease, text-decoration-thickness 160ms ease;
+}
+.amr-cred-link > span[aria-hidden] {
+  display: inline-block;
+  transition: transform 180ms var(--amr-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-cred-link:hover {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+  }
+  .amr-cred-link:hover > span[aria-hidden] {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* A rolled name sits in a mask it rises out of. */
+.amr-roll-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.06em;
+  vertical-align: bottom;
+}
+.amr-roll-mask > span {
+  display: inline-block;
+}
+
+/* The journey: one vertical rule, a node per step. A finished step is a
+   filled ink node; the planned one is hollow and dashed, so the difference
+   reads without colour. */
+.amr-journey-row {
+  position: relative;
+}
+.amr-journey-node {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: 13px;
+  height: 13px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 4px var(--color-paper);
+  z-index: 1;
+}
+.amr-journey-row[data-status="planned"] .amr-journey-node {
+  background: var(--color-paper);
+  border: 1.5px dashed var(--color-ink-2);
+}
+/* The rule runs from each node down to the next, drawn on the row so it
+   ends exactly at the following node. Column centre: 14px on a phone, the
+   150px date column plus a 24px gap plus half the 28px node column from md. */
+.amr-journey-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  bottom: -4px;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--color-rule-strong);
+}
+/* Into the planned step the rule is dashed: the road ahead is not built. */
+.amr-journey-row:nth-last-child(2)::before {
+  background: repeating-linear-gradient(to bottom, var(--color-rule-strong) 0 4px, transparent 4px 8px);
+}
+@media (min-width: 768px) {
+  .amr-journey-row:not(:last-child)::before {
+    left: 188px;
+  }
+}
+
+/* Phone: the convergence drawing's labels grow as the drawing shrinks. */
+@media (max-width: 639px) {
+  .amr-converge-label,
+  .amr-ink-label {
+    font-size: 19px;
+  }
+}
+
+/*
+  Motion on the credits page. The page is the site's closing chapter, so it
+  is allowed a little more choreography than the working pages: entrances of
+  420-700ms, always ease-out, at most 16px of travel, staggers of 70-90ms.
+  Everything is visible in the server HTML; Reveal holds a block back only
+  once it knows the block is off screen, and none of this runs when the
+  reader asks for less motion.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* Title card: kicker, headline and copy rise in sequence. */
+  .amr-ink-hero > div:first-child > * {
+    animation: amr-cred-rise 620ms var(--amr-ease-out) both;
+  }
+  .amr-ink-hero > div:first-child > :nth-child(1) { animation-delay: 60ms; }
+  .amr-ink-hero > div:first-child > :nth-child(2) { animation-delay: 140ms; }
+  .amr-ink-hero > div:first-child > :nth-child(3) { animation-delay: 240ms; }
+
+  /* Future vision's orbits: they open out once, then each body turns, slowly
+     and at its own pace, for as long as the page is open. */
+  .amr-orbit-ring,
+  .amr-orbit-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: amr-cred-ring 800ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 300ms);
+  }
+  .amr-orbit-mark {
+    animation: amr-cred-land 600ms var(--amr-ease-out) both 200ms;
+  }
+  .amr-orbit-body {
+    transform-box: view-box;
+    transform-origin: 200px 160px;
+    animation:
+      amr-cred-fade 500ms ease both calc(var(--i, 0) * 110ms + 700ms),
+      amr-orbit-turn var(--s, 90s) linear infinite;
+  }
+  @keyframes amr-orbit-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Methodology's sieve: the gates stand, then each wave of dots arrives
+     after the last, and the lead lights at the end. */
+  .amr-sieve-gate {
+    animation: amr-cred-fade 500ms ease both;
+    animation-delay: calc(var(--i, 0) * 120ms + 200ms);
+  }
+  .amr-sieve-dot {
+    animation: amr-cred-rise 520ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 240ms + 420ms);
+  }
+  .amr-sieve-lead {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: amr-cred-land 600ms var(--amr-ease-out) both 1180ms;
+  }
+
+  /* The four strands draw toward the mark one after another; the mark lands
+     as the last arrives, and its rings open out once. */
+  .amr-converge path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: amr-draw 700ms var(--amr-ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+  }
+  .amr-converge-dot,
+  .amr-converge-label {
+    animation: amr-cred-fade 400ms ease both;
+    animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+  }
+  .amr-converge-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: amr-cred-land 560ms var(--amr-ease-out) both;
+    animation-delay: 820ms;
+  }
+  .amr-converge-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: amr-cred-ring 760ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 920ms);
+  }
+
+  /* Chapters: the marker's rule draws, the title lifts. */
+  .amr-chap .amr-chap-title,
+  .amr-chap .amr-chap-body {
+    transition: opacity 480ms ease, transform 560ms var(--amr-ease-out);
+  }
+  .amr-chap .amr-chap-body {
+    transition-delay: 140ms;
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-chap-title,
+  .amr-chap[data-armed]:not([data-in]) .amr-chap-body {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .amr-chap > p:first-child > span[aria-hidden] {
+    transform-origin: left center;
+    transition: transform 460ms var(--amr-ease-out) 80ms;
+  }
+  .amr-chap[data-armed]:not([data-in]) > p:first-child > span[aria-hidden] {
+    transform: scaleX(0);
+  }
+
+  /* Inside a chapter, its parts arrive one after another (--d is the order). */
+  .amr-chap .amr-stagger {
+    transition: opacity 460ms ease, transform 540ms var(--amr-ease-out);
+    transition-delay: calc(var(--d, 0) * 80ms + 180ms);
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-stagger {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  /* A rolled name rises out of its mask, like a title in end credits. */
+  .amr-roll-mask > span {
+    transition: transform 760ms var(--amr-ease-out);
+    transition-delay: calc(var(--d, 0) * 80ms + 220ms);
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-roll-mask > span {
+    transform: translateY(105%);
+  }
+
+  /* The braid draws its three strands into one. */
+  .amr-braid path[pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 760ms var(--amr-ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms + 160ms);
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-braid path[pathLength] {
+    stroke-dashoffset: 1;
+  }
+  .amr-braid path:not([pathLength]) {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 560ms var(--amr-ease-out) 600ms;
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-braid path:not([pathLength]) {
+    transform: scaleX(0);
+  }
+
+  /* The journey: each step's rule grows down to the next and its node
+     settles, in order. */
+  .amr-journey-row::before {
+    transform-origin: top;
+    transition: scale 440ms var(--amr-ease-out);
+  }
+  .amr-journey .amr-journey-node {
+    transition: transform 340ms var(--amr-ease-out), opacity 220ms ease;
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-journey-row::before {
+    scale: 1 0;
+  }
+  .amr-chap[data-armed]:not([data-in]) .amr-journey-node {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  .amr-journey-row:nth-child(1) .amr-journey-node { transition-delay: 200ms; }
+  .amr-journey-row:nth-child(1)::before { transition-delay: 260ms; }
+  .amr-journey-row:nth-child(2) .amr-journey-node { transition-delay: 300ms; }
+  .amr-journey-row:nth-child(2)::before { transition-delay: 360ms; }
+  .amr-journey-row:nth-child(3) .amr-journey-node { transition-delay: 400ms; }
+  .amr-journey-row:nth-child(3)::before { transition-delay: 460ms; }
+  .amr-journey-row:nth-child(4) .amr-journey-node { transition-delay: 500ms; }
+  .amr-journey-row:nth-child(4)::before { transition-delay: 560ms; }
+  .amr-journey-row:nth-child(5) .amr-journey-node { transition-delay: 600ms; }
+  .amr-journey-row:nth-child(5)::before { transition-delay: 660ms; }
+  .amr-journey-row:nth-child(6) .amr-journey-node { transition-delay: 700ms; }
+
+  /* Closing card: the rings draw around the mark, then the words arrive. */
+  .amr-signature .amr-sig-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 900ms var(--amr-ease-out), opacity 600ms ease;
+    transition-delay: calc(var(--i, 0) * 130ms);
+  }
+  .amr-cred-close[data-armed]:not([data-in]) .amr-signature .amr-sig-ring {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  .amr-signature-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 600ms var(--amr-ease-out) 320ms, opacity 400ms ease 320ms;
+  }
+  .amr-cred-close[data-armed]:not([data-in]) .amr-signature-mark {
+    transform: scale(0.8) rotate(-24deg);
+    opacity: 0;
+  }
+  .amr-cred-close-text {
+    transition: opacity 520ms ease 400ms, transform 600ms var(--amr-ease-out) 400ms;
+  }
+  .amr-cred-close[data-armed]:not([data-in]) .amr-cred-close-text {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  @keyframes amr-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes amr-cred-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes amr-cred-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes amr-cred-land {
+    from {
+      opacity: 0;
+      transform: scale(0.7) rotate(-24deg);
+    }
+  }
+  @keyframes amr-cred-ring {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+}
+
+/* A printed page shows every block, whether or not the reader scrolled to it. */
+@media print {
+  [data-reveal] *,
+  [data-reveal] *::before {
+    opacity: 1 !important;
+    transform: none !important;
+    scale: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ===== Overview: a soothing jiggle on hover (Task 003E) ============= */
+/* Pointing at the capsule shelf, a hero card's capsules or its molecule sets
+   them wobbling: a damped swing that settles in under a second, rippling
+   along the row. It animates the separate rotate property on an inner
+   element, so it composes with each piece's tilt and never replays the
+   entrance. Fine pointers only; none of it under reduced motion. */
+.amr-motif-body,
+.amr-unit-body,
+.amr-molecule {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .amr-motif:hover .amr-motif-body {
+    animation: amr-jiggle 900ms cubic-bezier(0.33, 1, 0.68, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  .amr-hero-card:hover .amr-unit-body {
+    animation: amr-jiggle-sm 820ms cubic-bezier(0.33, 1, 0.68, 1) both;
+    animation-delay: calc((var(--r, 0) + var(--c, 0)) * 22ms);
+  }
+  .amr-hero-card:hover .amr-molecule {
+    animation: amr-jiggle 1000ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  }
+  @keyframes amr-jiggle {
+    0% { rotate: 0deg; }
+    16% { rotate: -7deg; }
+    34% { rotate: 5deg; }
+    52% { rotate: -3deg; }
+    70% { rotate: 1.5deg; }
+    86% { rotate: -0.5deg; }
+    100% { rotate: 0deg; }
+  }
+  @keyframes amr-jiggle-sm {
+    0% { rotate: 0deg; }
+    18% { rotate: -9deg; }
+    38% { rotate: 6deg; }
+    58% { rotate: -3deg; }
+    78% { rotate: 1deg; }
+    100% { rotate: 0deg; }
+  }
+}
+
+/* ===== Phone menu (Task 003E) ======================================= */
+/* Two short lines that fold into a cross: the capsule button's only mark. */
+.amr-menu-icon {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+}
+.amr-menu-icon > span {
+  position: absolute;
+  left: 0;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 260ms var(--amr-ease-out), width 260ms var(--amr-ease-out), top 260ms var(--amr-ease-out);
+}
+.amr-menu-icon > span:first-child {
+  top: 1px;
+  width: 16px;
+}
+.amr-menu-icon > span:last-child {
+  top: 7.5px;
+  width: 10px;
+  background: var(--color-accent);
+}
+.amr-menu-icon[data-open] > span {
+  top: 4.2px;
+  width: 16px;
+}
+.amr-menu-icon[data-open] > span:first-child {
+  transform: rotate(45deg);
+}
+.amr-menu-icon[data-open] > span:last-child {
+  transform: rotate(-45deg);
+}
+.amr-menu {
+  border: 0;
+  overscroll-behavior: contain;
+}
+.amr-menu::backdrop {
+  background: var(--color-paper);
+}
+.amr-menu-tile > a {
+  transition: transform 160ms var(--amr-ease-out), border-color 160ms ease;
+}
+.amr-menu-tile > a:active {
+  transform: scale(0.98);
+}
+.amr-menu-tile > a[aria-current="page"] {
+  border-color: var(--color-accent);
+}
+:root:has(.amr-menu[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The sheet wipes down from the header; its tiles rise in after it. */
+  .amr-menu[open] {
+    animation: amr-menu-wipe 380ms var(--amr-ease-out) both;
+  }
+  .amr-menu[open] .amr-menu-tile {
+    animation: amr-cred-rise 420ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+  }
+  @keyframes amr-menu-wipe {
+    from {
+      clip-path: inset(0 0 100% 0 round 0 0 28px 28px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 0);
     }
   }
 }

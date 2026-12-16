@@ -101,7 +101,7 @@ async function MedicineResolution({ text }: { text: string }) {
             {result.hits.length === 1 ? "One medicine matches." : `${result.hits.length} medicines match.`}{" "}
             Choose one to investigate.
           </p>
-          <ul className="m-0 mt-5 grid max-w-[900px] list-none gap-px border border-rule bg-rule p-0 sm:grid-cols-2">
+          <ul className="m-0 mt-5 grid max-w-[900px] list-none gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 sm:grid-cols-2">
             {result.hits.map((hit) => (
               <li key={hit.href} className="bg-raised">
                 <Link href={hit.href} className="flex min-h-[64px] flex-col justify-center gap-0.5 p-3.5 no-underline hover-row">

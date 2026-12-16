@@ -251,7 +251,8 @@ function Grid({ x, y, bits, cls = "", on = "var(--color-ink)", hot }: { x: numbe
 function LearningDiagram({ threshold }: { threshold: string }) {
   const T = "var(--color-experimental)";
   return (
-    <svg viewBox="0 0 440 190" className="mt-5 block h-auto w-full" aria-hidden="true">
+    <>
+    <svg viewBox="0 0 440 190" className="amr-learn mt-5 block h-auto w-full" aria-hidden="true">
       {/* Inputs: labelled fingerprints. */}
       {PRINTS.map((p, i) => (
         <g key={i} className="amr-in" style={{ ["--i" as string]: i }}>
@@ -264,12 +265,12 @@ function LearningDiagram({ threshold }: { threshold: string }) {
           <path d={`M64 ${30 + i * 56} C96 ${30 + i * 56} 100 92 128 92`} fill="none" stroke="var(--color-rule-strong)" strokeWidth="1.2" />
         </g>
       ))}
-      <text x="8" y="186" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">labelled examples</text>
+      <text className="amr-learn-label" x="8" y="186" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">labelled examples</text>
 
       {/* The learned pattern. */}
       <rect x="130" y="64" width="62" height="58" rx="3" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.4" />
       <Grid x={145} y={77} bits={PATTERN} cls="amr-pattern" on="var(--color-computational)" hot={PATTERN} />
-      <text x="161" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">pattern</text>
+      <text className="amr-learn-label" x="161" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">pattern</text>
       <path d="M194 93 H228 M222 88 L228 93 L222 98" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinejoin="round" />
 
       {/* A new approved medicine, as a capsule and its fingerprint. */}
@@ -279,7 +280,7 @@ function LearningDiagram({ threshold }: { threshold: string }) {
         <rect x="234" y="56" width="36" height="16" rx="8" fill="none" stroke="var(--color-ink)" strokeWidth="1.4" />
         <path d="M252 56 V72" stroke="var(--color-ink)" strokeWidth="1.4" />
         <Grid x={236} y={82} bits={NEW} />
-        <text x="252" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">new medicine</text>
+        <text className="amr-learn-label" x="252" y="140" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">new medicine</text>
       </g>
       <path d="M282 93 H312 M306 88 L312 93 L306 98" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinejoin="round" />
 
@@ -289,16 +290,25 @@ function LearningDiagram({ threshold }: { threshold: string }) {
         {[0, 1, 2, 3, 4].map((k) => (
           <path key={k} d={`M${320 + k * 28} 110 v5`} stroke="var(--color-ink)" strokeWidth="1.2" />
         ))}
-        <text x="320" y="128" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">0</text>
-        <text x="432" y="128" textAnchor="end" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">100%</text>
+        <text className="amr-learn-label" x="320" y="128" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">0</text>
+        <text className="amr-learn-label" x="432" y="128" textAnchor="end" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-muted)">100%</text>
         <path d="M364.8 70 V116" stroke="var(--color-accent)" strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="364.8" y="64" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-accent)">{threshold}</text>
+        <text className="amr-learn-label" x="364.8" y="64" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="11.5" fill="var(--color-accent)">{threshold}</text>
         <g className="amr-estimate">
           <path d="M404 84 L412 98 H396 Z" fill="none" stroke="var(--color-computational)" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M404 98 V110" stroke="var(--color-computational)" strokeWidth="1.2" />
         </g>
-        <text x="436" y="146" textAnchor="end" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">AI-predicted activity</text>
+        <text className="amr-learn-label" x="436" y="146" textAnchor="end" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">AI-predicted activity</text>
       </g>
     </svg>
+    {/* Below 480px the drawing is too small for its lettering, so it keeps the
+        shapes and the steps are named here instead (DESIGN_SYSTEM.md §8). */}
+    <ol className="amr-learn-captions m-0 mt-3 list-none p-0 font-mono text-[12px] leading-relaxed text-muted">
+      <li>1 · Labelled examples</li>
+      <li>2 · A learned pattern</li>
+      <li>3 · A new medicine, as a fingerprint</li>
+      <li>4 · AI-predicted activity, 0 to 100%, filtered at {threshold}</li>
+    </ol>
+    </>
   );
 }

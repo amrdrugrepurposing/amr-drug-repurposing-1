@@ -346,8 +346,9 @@ function BenchDiagram({ pathogen, hot }: { pathogen: PathogenKey; hot: number | 
           <circle cx={n.x} cy={n.y} r="11" fill="var(--color-raised)" stroke={OCHRE} strokeWidth="1.25" />
           <text
             x={n.x}
-            y={n.y + 4}
+            y={n.y}
             textAnchor="middle"
+            dominantBaseline="central"
             fontFamily="var(--font-mono)"
             fontSize="12"
             fill={OCHRE}

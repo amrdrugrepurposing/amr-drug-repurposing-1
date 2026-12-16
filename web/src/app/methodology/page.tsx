@@ -5,6 +5,7 @@ import { GlassNav } from "@/components/evidence/GlassNav";
 import { EvidenceLegend, EvidenceMark, EvidenceStatus } from "@/components/evidence/EvidenceMark";
 import { PageSection } from "@/components/evidence/PageSection";
 import { Page } from "@/components/primitives";
+import { InkCard, Sieve } from "@/components/story/InkCard";
 import { OrganismCell } from "@/components/story/diagrams";
 import { Journey, Phase, Reading, Source, State, Step } from "@/components/story/MethodParts";
 import { Training } from "@/components/story/Training";
@@ -59,14 +60,16 @@ export default async function Methodology() {
 
   return (
     <Page>
-      <h1 className="m-0 max-w-[18ch] font-display text-[clamp(34px,5.4vw,64px)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
-        Methodology and model transparency
-      </h1>
-      <p className="m-0 mt-5 max-w-[58ch] text-[16px] leading-relaxed text-ink-2">
-        What the project used, how its four models were trained and checked, and how to read each kind of result.
-        Everything here is computational: no new patient or laboratory experiments were performed, and every
-        candidate is a lead for laboratory testing.
-      </p>
+      <InkCard kicker="Methodology" figure={<Sieve />}>
+        <h1 className="m-0 mt-6 max-w-[14ch] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-semibold leading-[0.98] tracking-[-0.04em]">
+          Methodology and <span className="amr-ink-ochre">model transparency.</span>
+        </h1>
+        <p className="m-0 mt-7 max-w-[52ch] text-[16px] leading-relaxed text-paper/75">
+          What the project used, how its four models were trained and checked, and how to read each kind of result.
+          Everything here is computational: no new patient or laboratory experiments were performed, and every
+          candidate is a lead for laboratory testing.
+        </p>
+      </InkCard>
 
       <ol className="amr-journey m-0 mt-8 grid list-none grid-cols-2 gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 lg:grid-cols-4">
         <Journey i={0} value={n(labelled)} text="labelled laboratory records to learn from" glyph={1} />
@@ -80,7 +83,7 @@ export default async function Methodology() {
       <div className="mt-16 grid gap-24">
         {/* 1 ------------------------------------------------------------- */}
         <PageSection
-          id="approach"
+          id="approach" nav={nav}
           title="Research approach"
           lead="A computational screen of medicines that are already approved, against four bacterial species. It produces leads for a laboratory, and says so on every page."
         >
@@ -100,7 +103,7 @@ export default async function Methodology() {
 
         {/* 2 ------------------------------------------------------------- */}
         <PageSection
-          id="sources"
+          id="sources" nav={nav}
           title="Data sources and provenance"
           lead="Every figure on the site traces to one of these sources. The counts are read live from the database, not written into the page."
         >
@@ -162,7 +165,7 @@ export default async function Methodology() {
 
         {/* 3 ------------------------------------------------------------- */}
         <PageSection
-          id="models"
+          id="models" nav={nav}
           title="Understanding the existing models"
           lead="Four models, one per species, each trained on published laboratory measurements and checked on molecules it had not seen."
         >
@@ -304,7 +307,7 @@ export default async function Methodology() {
 
         {/* 4 ------------------------------------------------------------- */}
         <PageSection
-          id="evaluation"
+          id="evaluation" nav={nav}
           title="Model evaluation and limitations"
           lead="Each model was measured once on a held-out split of the same literature. That is internal validation: it is not independent, and it is not a laboratory result."
         >
@@ -390,7 +393,7 @@ export default async function Methodology() {
 
         {/* 5 ------------------------------------------------------------- */}
         <PageSection
-          id="evidence"
+          id="evidence" nav={nav}
           title="Understanding scientific evidence"
           lead="The site keeps eight kinds of evidence apart and never merges them into a single verdict. This is how to read each one."
         >
@@ -468,7 +471,7 @@ export default async function Methodology() {
 
         {/* 6 ------------------------------------------------------------- */}
         <PageSection
-          id="transparency"
+          id="transparency" nav={nav}
           title="Scientific transparency and documentation"
           lead="Which versions are live, what each model record contains, and where the code is."
         >
@@ -497,7 +500,8 @@ export default async function Methodology() {
               <p className="m-0 font-display text-[18px] font-semibold text-ink">The code behind it</p>
               <p className="m-0 mt-1 max-w-[60ch] text-[14px] leading-relaxed text-ink-2">
                 The pipeline, the models&rsquo; training, the checks and this website are in one public
-                repository on GitHub.
+                repository on GitHub. The people, sources and software behind it are named on{" "}
+                <Link href="/credits" className="amr-cred-link text-ink">Behind the Research</Link>.
               </p>
             </div>
             <a
