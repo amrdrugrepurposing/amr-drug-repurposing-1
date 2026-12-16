@@ -254,3 +254,37 @@ The research prototype has no new blocker from this task.
 drill, a refresh check for `amr.medicine_primary` after every load, CSV export pagination, and the
 least-privilege role review including the materialized view. Owner actions (rotation, Enforce SSL)
 can run alongside it.
+
+---
+
+## Task 003D update — 2026-12-16
+
+The final product-quality pass is complete and merged. Full detail in
+`TASK_003D_PRODUCT_QUALITY_REPORT.md`; verified results in
+`FINAL_REGRESSION_REPORT.md`.
+
+Verified on this date, against the production build:
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, production build | Pass |
+| Website suites | 88 / 4 / 39 / 3 / 11 pass, 0 fail, 1 skip |
+| HTTP smoke tests, nine routes | All as expected, 404 included |
+| Security headers | Six present, verified live |
+| Horizontal overflow | None at the tested widths |
+
+Changed since the Task 003C report: the radius scale replaced the legacy 2px
+token site-wide; search moved into the header as the Research Explorer; the
+medicine dossier was reordered, relettered and de-duplicated, and its candidate
+block now lists related medicines; security response headers were added; the
+loading, 404 and error states carry the mark.
+
+Still open before release, unchanged by this task and listed in
+`SECURITY_AUDIT_REPORT.md`: credential rotation, a restricted database role,
+Supabase "Enforce SSL", a rehearsed restore, and a Content-Security-Policy
+issued with a per-request nonce from middleware. All five are owner-controlled
+infrastructure actions.
+
+Not re-run in this session, and therefore not re-asserted here: the Python
+suite, the model checksums and a clean `npm ci`. No Python file, model file or
+dependency was changed.
