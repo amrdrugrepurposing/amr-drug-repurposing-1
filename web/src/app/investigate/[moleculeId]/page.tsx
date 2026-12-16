@@ -322,7 +322,9 @@ export default async function MedicinePage(props: {
                       />
                     </div>
                   ) : (
-                    <p key={d.targetId} className="m-0 flex items-start gap-2 text-[13px] leading-snug text-ink-2">
+                    // A div, not a p: the provenance inside is a <details>, which a
+                    // paragraph cannot hold (the parser closes the p and hydration fails).
+                    <div key={d.targetId} className="flex items-start gap-3 rounded-card border border-dashed border-rule-strong p-5 text-[13px] leading-snug text-ink-2">
                       <OrganismCell pathogen={d.pathogenKey as PathogenKey} size={22} />
                       <span>
                         {d.proteinName} <span className="text-muted">({label(d.pathogenKey as PathogenKey)})</span>
@@ -341,7 +343,7 @@ export default async function MedicinePage(props: {
                           provenance={d.provenance}
                         />
                       </span>
-                    </p>
+                    </div>
                   ),
                 )}
               </div>
