@@ -395,7 +395,10 @@ describe("a medicine opens with its own four predictions", () => {
     const expected = { n: pool.size };
     void floor;
 
-    const route = `/investigate/${self.molecule_id}?p=mtb`;
+    // `cs=all` asks for every candidate for the pathogen. The dossier's own
+    // default is narrower (see the related-medicines test below), so the full
+    // population is checked against the database here.
+    const route = `/investigate/${self.molecule_id}?p=mtb&cs=all`;
     const page = await html(route);
     // React separates adjacent text with `<!-- -->`; read the text as shown.
     const text = page.replace(/<!-- -->/g, "");
@@ -414,6 +417,52 @@ describe("a medicine opens with its own four predictions", () => {
     );
     assert.equal(Number(count.n), 4, "the opened medicine has all four predictions");
     assert.equal((other.match(/AI-predicted activity<\/span>/g) ?? []).length >= 4, true);
+  });
+
+  it("lists related medicines by recorded therapeutic subgroup, not by similarity", async () => {
+    const [self] = await sql`
+      select molecule_id from drugs where lower(generic_name) = 'levoketoconazole' limit 1`;
+    const pool = await candidateIds("mtb");
+    pool.delete(self.molecule_id);
+
+    // The same rule the page applies: WHO ATC level 3, read from the records.
+    const related = await sql`
+      select molecule_id from medicine_classes
+        where system = 'WHO ATC' and code is not null
+          and substr(code, 1, 3) in (select substr(code, 1, 3) from medicine_classes
+               where molecule_id = ${self.molecule_id} and system = 'WHO ATC' and code is not null)`;
+    const expected = new Set(related.map((r) => r.molecule_id).filter((id) => pool.has(id)));
+
+    const page = readable(await html(`/investigate/${self.molecule_id}?p=mtb`));
+    if (expected.size === 0) {
+      assert.ok(
+        /No candidate shares a recorded therapeutic subgroup/.test(page),
+        "an empty related list says why, and falls back to every candidate",
+      );
+      return;
+    }
+
+    // Every medicine the page lists must be one the records relate to this
+    // one. The count is not re-derived here: the page lists one row per
+    // medicine, and duplicating that rule in the test would only test the
+    // copy. What matters is that nothing unrelated is listed as related.
+    assert.ok(expected.size < pool.size, "the related set is narrower than every candidate");
+    const listed = [...page.matchAll(/href="\/investigate\/([A-Z0-9-]+)(?:\?[^"]*)?"/g)]
+      .map((m) => m[1])
+      .filter((id) => id !== self.molecule_id && pool.has(id));
+    assert.ok(listed.length > 0, "related medicines are listed as links");
+    for (const id of listed) {
+      assert.ok(expected.has(id), `${id} shares a recorded therapeutic subgroup with the medicine`);
+    }
+    assert.ok(
+      /share a recorded WHO ATC therapeutic subgroup/.test(page),
+      "the page says the relation is a recorded classification",
+    );
+    assert.ok(/not a computed similarity/.test(page), "the relation is never presented as similarity");
+
+    // Asking for every candidate must widen the list, not narrow it.
+    const all = readable(await html(`/investigate/${self.molecule_id}?p=mtb&cs=all`));
+    assert.ok(all.includes(`of ${grouped(pool.size)} medicines`), "cs=all lists every candidate for the pathogen");
   });
 
   it("says a medicine with no structure has no prediction and was not checked", async () => {
@@ -551,7 +600,15 @@ describe("the overview carries the presentation's figures and sections", () => {
     for (const stage of ["Collect", "Represent", "Predict", "Check fit", "Check evidence"]) {
       assert.ok(page.includes(`>${stage}<`), `stage ${stage}`);
     }
-    for (const step of ["Prediction", "Structural hypothesis", "Existing evidence"]) {
+    // Each stage names the kind of evidence it adds, on the stage itself.
+    // (Task 003D removed the second row that repeated these labels.)
+    for (const step of [
+      "Lab measurement",
+      "Molecular fingerprint",
+      "AI-predicted activity",
+      "Computer prediction",
+      "Clinical record",
+    ]) {
       assert.ok(page.includes(step), step);
     }
     assert.ok(/Not performed in this project/i.test(page), "laboratory testing is marked as not performed");
@@ -942,29 +999,33 @@ describe("the medicine view shows its existing use first", () => {
   // Task 003 deliberately re-ordered the dossier: the header already names the
   // classification, then the evidence summary, the model scores and how to read
   // them, and only then the documented medical background and the evidence.
-  it("classification first, then scores and how to read them, then background and evidence", async () => {
+  it("classification first, then the computational results, then the documented evidence, then the summary", async () => {
     const [row] = await sql.unsafe(
       `select c.molecule_id from (${candidateSql("mtb")}) c
          join medicine_indications mi on mi.molecule_id = c.molecule_id limit 1`,
       [discoveryThreshold()],
     );
     const page = readable(await html(`/investigate/${row.molecule_id}?p=mtb`));
+    // The reading order set in Task 003D: what the medicine already is, then
+    // the computational results and what they mean, then the medicines related
+    // to it, then the documented evidence, and last the summary of all of it.
     const order = [
       "Approved medicine, screened as a candidate",
-      'id="summary"',
       'id="predictions"',
+      'id="structural"',
       'id="understanding"',
+      'id="candidates"',
       'id="background"',
       'id="experimental"',
-      'id="structural"',
       'id="clinical"',
       'id="limitations"',
+      'id="summary"',
     ].map((marker) => page.indexOf(marker));
     assert.ok(order.every((i) => i > 0), `all sections present: ${order}`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, "sections appear in the required order");
     assert.ok(/Approved for/.test(page), "the approved indications are listed");
-    assert.ok(/M\. tuberculosis/.test(page.slice(order[2], order[3])), "names the pathogen in the prediction overview");
-    assert.ok(/not a probability of benefit/.test(page.slice(order[2], order[3])), "a score is not presented as a probability of benefit");
+    assert.ok(/M\. tuberculosis/.test(page.slice(order[1], order[2])), "names the pathogen in the prediction overview");
+    assert.ok(/not a probability of benefit/.test(page.slice(order[1], order[2])), "a score is not presented as a probability of benefit");
   });
 
   it("an existing antibacterial says it is not a repurposing candidate", async () => {
