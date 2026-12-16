@@ -9,7 +9,7 @@ import { DOCKING_SCREENING_TARGET_KCAL_MOL } from "@/lib/science";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Docking result" };
+export const metadata: Metadata = { title: "Docking result · AMR Drug Repurposing" };
 
 /**
  * One docking job: the score, every pose, the exact inputs (with checksums),
@@ -159,7 +159,7 @@ export default async function DockingJobPage(props: { params: Promise<{ jobId: s
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-rule bg-raised p-4 md:p-5">
+    <div className="min-w-0 rounded-card border border-rule bg-raised p-4 md:p-5">
       <h2 className="m-0 text-[13px] font-medium text-ink-2">{title}</h2>
       <dl className="m-0 mt-3 space-y-2.5">{children}</dl>
     </div>
@@ -167,9 +167,9 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function Item({ k, v, mono, small, link }: { k: string; v: string | null; mono?: boolean; small?: boolean; link?: string }) {
-  const cls = `m-0 break-words text-ink ${mono ? "font-mono" : ""} ${small ? "text-[12px]" : "text-[14px]"}`;
+  const cls = `m-0 min-w-0 [overflow-wrap:anywhere] text-ink ${mono ? "font-mono" : ""} ${small ? "text-[12px]" : "text-[14px]"}`;
   return (
-    <div className="grid gap-1 sm:grid-cols-[170px_1fr] sm:gap-3">
+    <div className="grid gap-1 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-3">
       <dt className="text-[12px] text-muted">{k}</dt>
       <dd className={cls}>
         {v == null ? (

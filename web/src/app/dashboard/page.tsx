@@ -5,9 +5,8 @@ import { DownloadButton } from "@/components/shell/DownloadButton";
 import { CandidateFlow } from "@/components/story/CandidateFlow";
 import { OrganismCell } from "@/components/story/diagrams";
 import { Page } from "@/components/primitives";
-import { InvestigateSearch } from "@/components/search/InvestigateSearch";
+import { SearchTrigger } from "@/components/search/CommandSearch";
 import { SearchField } from "@/components/search/SearchField";
-import { StudiesToggle } from "@/components/investigate/StudiesToggle";
 import { StudyTimeline } from "@/components/investigate/StudyTimeline";
 import { conditionTerms, getStudies, getStudyTimeline } from "@/lib/queries/investigate";
 import { getRepurposingSummary } from "@/lib/queries/repurposing";
@@ -15,6 +14,8 @@ import { DISCOVERY_THRESHOLD_TEXT } from "@/lib/science";
 import { firstValue, numberParam, type RawSearchParams } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Research dashboard · AMR Drug Repurposing" };
 
 /**
  * The dashboard: the search, the library and the repurposing candidates within
@@ -46,8 +47,8 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
           Search approved medicines for AI-predicted activity against four drug-resistant
           pathogens, and see what evidence is already documented for each one.
         </p>
-        <div className="mt-8">
-          <InvestigateSearch />
+        <div className="mt-8 max-w-[640px]">
+          <SearchTrigger size="hero" />
         </div>
       </header>
 
@@ -185,7 +186,7 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
           <p className="m-0 text-[13px] text-muted">{STUDY_NOTE}</p>
         </div>
 
-        <form action="/dashboard#studies" method="get" className="mb-4 flex flex-wrap items-end gap-2.5">
+        <form action="/dashboard#studies" method="get" className="mb-5 flex flex-wrap items-end gap-3">
           <div className="flex min-w-0 flex-1 basis-[300px] flex-col gap-1.5 sm:max-w-[620px]">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Condition</span>
             <div className="amr-filter flex items-center">
@@ -210,7 +211,6 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
               </button>
             </div>
           </div>
-          <StudiesToggle target="studies-body" total={studies.total} />
           {studyCondition ? (
             <Link href="/dashboard#studies" className="amr-btn-quiet">
               All conditions
@@ -219,14 +219,25 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         </form>
 
         {studyCondition ? (
-          <p className="m-0 mb-3 text-[13px] text-ink-2">
+          <p className="m-0 mb-4 text-[13px] text-ink-2">
             {n(studies.total)} registered {studies.total === 1 ? "study" : "studies"} whose
             listed conditions mention &ldquo;{studyCondition}&rdquo;.
           </p>
         ) : null}
 
-        <div id="studies-body">
+        {/* The years are the overview, so they stay in view; the list of
+            studies itself is long, and opens only when it is asked for. */}
         <StudyTimeline data={timeline} total={studies.total} />
+        <details id="studies-body" open={!!studyCondition} className="amr-fold mt-6 rounded-card border border-rule bg-raised">
+          <summary className="amr-fold-summary">
+            <span className="amr-fold-chevron" aria-hidden="true" />
+            <span className="amr-fold-show">
+              Show {n(studies.total)} {studies.total === 1 ? "study" : "studies"}
+              {studyCondition ? " for this condition" : ""}
+            </span>
+            <span className="amr-fold-hide">Hide the list of studies</span>
+          </summary>
+          <div className="border-t border-rule-soft px-4 py-4 md:px-5">
         <StudyList
           data={studies}
           path="/dashboard"
@@ -240,7 +251,8 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
             </>
           }
         />
-        </div>
+          </div>
+        </details>
       </section>
 
       <p className="m-0 mt-12 max-w-[80ch] border-t border-rule pt-4 text-[12px] leading-relaxed text-muted">

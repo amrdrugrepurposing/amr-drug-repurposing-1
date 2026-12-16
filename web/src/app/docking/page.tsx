@@ -13,7 +13,7 @@ import { firstValue, numberParam, type RawSearchParams } from "@/lib/url";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Molecular docking",
+  title: "Molecular docking · AMR Drug Repurposing",
   description:
     "AutoDock Vina docking of every approved medicine in the library against the selected pathogen protein targets: live progress and results.",
 };

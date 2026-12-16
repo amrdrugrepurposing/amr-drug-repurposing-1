@@ -34,6 +34,8 @@ import { firstValue, numberParam, type RawSearchParams } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Investigate medicines · AMR Drug Repurposing" };
+
 /**
  * `/investigate?medicine=…` resolves typed text to a medicine.
  * `/investigate?condition=…` is the condition investigation.

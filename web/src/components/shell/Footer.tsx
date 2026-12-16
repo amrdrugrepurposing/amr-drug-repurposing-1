@@ -58,7 +58,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="amr-foot-link inline-flex min-h-9 items-center gap-2 rounded-full px-3 font-display text-[13px] font-semibold text-ink-2 no-underline"
+                    className="amr-foot-link inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-display text-[13px] font-semibold text-ink-2 no-underline"
                   >
                     {item.label}
                     <span aria-hidden="true" className="amr-foot-arrow text-accent">→</span>
@@ -88,7 +88,7 @@ export function Footer() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
-            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2 sm:gap-3">
+            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-0.5 pl-1.5 pr-1 sm:gap-3">
               <span
                 aria-hidden="true"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink font-display text-[12px] font-semibold tracking-[0.02em] text-paper"
@@ -105,7 +105,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${AUTHOR.name} on GitHub`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path
@@ -113,24 +113,24 @@ export function Footer() {
                     d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.08.58.54.93 1.42.66 1.77.5.05-.39.21-.66.38-.81-1.6-.18-3.27-.8-3.27-3.55 0-.78.28-1.42.74-1.92-.07-.18-.32-.91.07-1.9 0 0 .6-.19 1.98.73.57-.16 1.18-.24 1.79-.24.61 0 1.22.08 1.79.24 1.38-.93 1.98-.73 1.98-.73.39.99.14 1.72.07 1.9.46.5.74 1.13.74 1.92 0 2.76-1.67 3.37-3.27 3.55.21.18.39.54.39 1.09 0 .79-.01 1.42-.01 1.61 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
                   />
                 </svg>
-                GitHub
+                <span className="max-[359px]:sr-only">GitHub</span>
               </a>
               <a
                 href={AUTHOR.portfolio}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${AUTHOR.name}'s portfolio`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
                   <path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13" fill="none" stroke="currentColor" strokeWidth="1.3" />
                 </svg>
-                Portfolio
+                <span className="max-[359px]:sr-only">Portfolio</span>
               </a>
             </div>
 
-            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-1.5 pl-1.5 pr-2 sm:gap-3">
+            <div className="flex items-center gap-2 rounded-full border border-rule bg-paper py-0.5 pl-1.5 pr-1 sm:gap-3">
               <span
                 aria-hidden="true"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink font-display text-[12px] font-semibold tracking-[0.02em] text-paper"
@@ -147,7 +147,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${CONTRIBUTOR.name} on LinkedIn`}
-                className="amr-credit-link inline-flex h-8 items-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
+                className="amr-credit-link inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 sm:px-2.5 font-mono text-[11px] text-ink-2 no-underline"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path
@@ -155,7 +155,7 @@ export function Footer() {
                     d="M3.6 5.4H.5V15h3.1V5.4ZM2.05 4.1a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM15.5 9.5c0-2.9-1.55-4.25-3.62-4.25a3.13 3.13 0 0 0-2.82 1.55V5.4H5.95V15h3.11v-4.75c0-1.25.24-2.46 1.79-2.46 1.53 0 1.55 1.43 1.55 2.54V15h3.1V9.5Z"
                   />
                 </svg>
-                LinkedIn
+                <span className="max-[359px]:sr-only">LinkedIn</span>
               </a>
             </div>
           </div>
