@@ -465,9 +465,6 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
           />
 
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-rule-soft pt-4 text-[13px]">
-            <a href={`/api/export/repurposing-candidates?pathogen=${pathogenKey}`} download>
-              Download all {n(total)} candidates for {label} (CSV)
-            </a>
             <Link href={`/investigate?condition=${encodeURIComponent(conditionForPathogen(pathogenKey))}`}>
               Documented evidence for {conditionName} →
             </Link>

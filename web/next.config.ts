@@ -84,8 +84,7 @@ const nextConfig: NextConfig = {
             A same-origin baseline policy (Task 003E). It does real work: no
             plugin objects, no <base> hijack, forms post only here, nothing
             frames the site, and the browser may fetch, load fonts and images
-            from this origin alone (data: for the CSS masks, blob: for the CSV
-            download). It does NOT stop an injected inline script: script-src
+            from this origin alone (data: for the CSS masks). It does NOT stop an injected inline script: script-src
             keeps 'unsafe-inline' because Next.js serves inline bootstrap
             scripts, and only a per-request nonce (every page dynamic, Proxy on
             every request) can remove it. That remains open work, recorded in
@@ -98,7 +97,7 @@ const nextConfig: NextConfig = {
               // React's development build uses eval for its error overlays; production does not.
               `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob:",
+              "img-src 'self' data:",
               "font-src 'self'",
               "connect-src 'self'",
               "object-src 'none'",

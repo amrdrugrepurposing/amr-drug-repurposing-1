@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { StudyList, STUDY_NOTE } from "@/components/investigate";
-import { DownloadButton } from "@/components/shell/DownloadButton";
 import { CandidateFlow } from "@/components/story/CandidateFlow";
 import { OrganismCell } from "@/components/story/diagrams";
 import { Page } from "@/components/primitives";
@@ -19,9 +18,9 @@ export const metadata = { title: "Research dashboard · AMR Drug Repurposing" };
 
 /**
  * The dashboard: the search, the library and the repurposing candidates within
- * it, the four pathogens, the downloads and the registered studies. Every figure
+ * it, the four pathogens and the registered studies. Every figure
  * is read from the database on this request, from the same definition the lists
- * and the CSV files use.
+ * and the CSV exports use.
  */
 export default async function Dashboard(props: { searchParams: Promise<RawSearchParams> }) {
   const params = await props.searchParams;
@@ -73,7 +72,7 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         />
       </section>
 
-      <section aria-labelledby="funnel-h" className="mt-4 rounded-card border border-rule bg-raised p-4 md:p-5">
+      <section aria-labelledby="funnel-h" className="mt-4 rounded-card border border-rule bg-raised p-4 md:p-6">
         <h2 id="funnel-h" className="m-0 text-[13px] font-medium text-ink-2">
           How the repurposing candidates are counted
         </h2>
@@ -87,27 +86,16 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
             threshold={DISCOVERY_THRESHOLD_TEXT}
           />
         </div>
-        <p className="m-0 mt-3 text-[12px] leading-relaxed text-muted">
-          Existing antimicrobials are identified from WHO ATC codes and FDA pharmacologic
-          classes. Medicines needing review (neither source says whether they are
-          antimicrobials) stay in the approved-medicine download, marked
-          &ldquo;unclassified&rdquo;. They are not assumed to be non-antimicrobials, so they are
-          not counted as candidates.
-        </p>
-      </section>
-
-      <section aria-labelledby="downloads-h" className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-3">
-        <h2 id="downloads-h" className="sr-only">
-          Downloads
-        </h2>
-        <DownloadButton href="/api/export/approved-medicines">
-          Download approved medicines (CSV)
-          <span className="ml-2 font-mono text-[11px] font-normal opacity-70">{n(summary.medicines)} rows</span>
-        </DownloadButton>
-        <DownloadButton href="/api/export/repurposing-candidates">
-          Download repurposing candidates (CSV)
-          <span className="ml-2 font-mono text-[11px] font-normal opacity-70">{n(summary.candidates)} rows</span>
-        </DownloadButton>
+        {/* The rule closes the count, set on the funnel's own two columns. */}
+        <div className="mt-6 grid gap-x-6 gap-y-1.5 border-t border-rule pt-4 md:mt-7 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:pt-5">
+          <p className="m-0 font-display text-[13.5px] font-semibold text-ink">How a medicine is set aside</p>
+          <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-ink-2">
+            Existing antimicrobials are identified from WHO ATC codes and FDA pharmacologic
+            classes. Medicines needing review (neither source says whether they are
+            antimicrobials) stay in the approved-medicine library, marked as needing review. They
+            are not assumed to be non-antimicrobials, so they are not counted as candidates.
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="pathogens" className="mt-12">

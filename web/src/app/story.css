@@ -762,16 +762,6 @@
   outline: none;
 }
 
-/* Downloads may wrap on narrow screens rather than run off them. */
-@media (max-width: 639.98px) {
-  .amr-download {
-    white-space: normal;
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
-    border-radius: 22px;
-  }
-}
-
 /* ===== Registered studies ============================================ */
 
 .amr-timeline-bar {
