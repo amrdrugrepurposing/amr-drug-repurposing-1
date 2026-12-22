@@ -6,7 +6,7 @@ import { ClinicalEvidence } from "@/components/evidence/ClinicalEvidence";
 import { DossierNav, DossierSection } from "@/components/evidence/DossierSection";
 import { EvidenceSummary } from "@/components/evidence/EvidenceSummary";
 import { ExperimentalEvidence } from "@/components/evidence/ExperimentalEvidence";
-import { MedicalBackground } from "@/components/evidence/MedicalBackground";
+import { ApprovedUse, MedicalRecord } from "@/components/evidence/MedicalBackground";
 import { MedicineIntelligenceHeader } from "@/components/evidence/MedicineIntelligenceHeader";
 import { PredictionInterpretation } from "@/components/evidence/PredictionInterpretation";
 import { PredictionSummary } from "@/components/evidence/PredictionSummary";
@@ -179,7 +179,13 @@ export default async function MedicinePage(props: {
   const name = medicineName(medicine.genericName);
   const brandNames = [...new Set(brands.map((b) => b.brandName).filter((b): b is string => !!b).map(medicineName))];
   const use = usesMap?.get(moleculeId);
-  const reading = readMedicalBackground(use ?? null);
+  const reading = usesFailed
+    ? {
+        ...readMedicalBackground(null),
+        roleLabel: "Classification could not be loaded",
+        summary: "The classification records could not be read right now. This is a loading problem, not a finding.",
+      }
+    : readMedicalBackground(use ?? null);
   const labTotal = measured ? PATHOGEN_KEYS.reduce((a, k) => a + (measured[k]?.records ?? 0), 0) : null;
   const product = (medicine.dosageForm ?? medicine.route ?? "")
     .split(";")
@@ -275,9 +281,13 @@ export default async function MedicinePage(props: {
           { label: "Lab records", value: measuredFailed || labTotal === null ? "—" : n(labTotal) },
           { label: "Organisms scored", value: `${predicted.length} of 4` },
         ]}
+        approvedUse={<ApprovedUse use={use} name={name} failed={usesFailed} />}
       />
+      <div className="mt-8">
+        <MedicalRecord use={use} />
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-6">
         <DossierNav items={nav} />
       </div>
 
@@ -460,14 +470,6 @@ export default async function MedicinePage(props: {
           </div>
         </ComputationalBlock>
         </div>
-
-        <DossierSection id="background" letter="E" title="Approved medical use" kind="documented" folded>
-          {usesFailed ? (
-            <QueryUnavailable>Could not load the classification records right now.</QueryUnavailable>
-          ) : (
-            <MedicalBackground use={use} name={name} />
-          )}
-        </DossierSection>
 
         <DossierSection id="experimental" letter="F" title="Laboratory measurements" kind="experimental" folded>
           <ExperimentalEvidence
