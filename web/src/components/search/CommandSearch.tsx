@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+import { EvidenceStatus } from "@/components/evidence/EvidenceMark";
 import { medicineName } from "@/lib/format";
 
 /**
@@ -13,13 +14,14 @@ import { medicineName } from "@/lib/format";
  * results in the middle, and a preview on the right that describes whatever
  * result has the pointer or the keyboard.
  *
- * It searches only what the site already serves. Medicines come from
- * `/api/search` (generic and brand names in the approved library), conditions
- * from `/api/conditions` (the four modelled pathogens plus conditions that
- * registered studies name). Pathogens, evidence pages and platform pages are a
- * fixed list of existing routes. Nothing is ranked as promising: a result is a
- * place to read, not a recommendation. The preview repeats only what the
- * result itself carries or what the destination page states.
+ * Four chapters, set by the client (Task 003F). Two of them search what the
+ * site already serves: medicines from `/api/search` (generic and brand names in
+ * the approved library), pathogens from a fixed list plus the conditions that
+ * registered studies name (`/api/conditions`). The other two, Investigational
+ * New Drug and Drug Combination, have no records behind them, so they say so
+ * and offer nothing to search. The site's own pages have no chapter: they
+ * answer a search from below the records. Nothing is ranked as promising: a
+ * result is a place to read, not a recommendation.
  *
  * Built on the native modal `<dialog>` with a transparent backdrop: the browser
  * makes the rest of the page inert, keeps focus inside and closes on Escape,
@@ -31,7 +33,7 @@ import { medicineName } from "@/lib/format";
  * `amr:search` event.
  */
 
-export type SearchCategory = "all" | "medicines" | "pathogens" | "evidence" | "platform";
+export type SearchCategory = "medicines" | "pathogens" | "ind" | "combination";
 
 const OPEN_EVENT = "amr:search";
 const RECENT_KEY = "amr.recent.v1";
@@ -39,7 +41,7 @@ const RECENT_MAX = 6;
 /** Matches the server's cap in the search routes. */
 export const MAX_TERM = 80;
 
-export function openSearch(category: SearchCategory = "all") {
+export function openSearch(category: SearchCategory = "medicines") {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: category }));
 }
 
@@ -57,8 +59,8 @@ function subscribeOpen(l: () => void) {
   };
 }
 
-type Group = "medicines" | "pathogens" | "conditions" | "evidence" | "platform" | "recent" | "examples";
-type Searched = "medicines" | "pathogens" | "conditions" | "evidence" | "platform";
+type Searched = "medicines" | "pathogens" | "conditions" | "pages";
+type Group = Searched | "recent" | "examples";
 
 interface Option {
   key: string;
@@ -77,20 +79,19 @@ interface Option {
   words?: string;
 }
 
+/** `groups` empty: a chapter the client asked for that this site holds no records for. */
 const INDEX: { key: SearchCategory; label: string; groups: Searched[] }[] = [
-  { key: "all", label: "Everything", groups: ["medicines", "pathogens", "conditions", "evidence", "platform"] },
   { key: "medicines", label: "Medicines", groups: ["medicines"] },
-  { key: "pathogens", label: "Pathogens", groups: ["pathogens"] },
-  { key: "evidence", label: "Research & Evidence", groups: ["conditions", "evidence"] },
-  { key: "platform", label: "Platform", groups: ["platform"] },
+  { key: "pathogens", label: "Pathogens", groups: ["pathogens", "conditions"] },
+  { key: "ind", label: "Investigational New Drug (IND)", groups: [] },
+  { key: "combination", label: "Drug Combination", groups: [] },
 ];
 
 const GROUP_LABEL: Record<Group, string> = {
   medicines: "Medicines",
   pathogens: "Modelled pathogens",
   conditions: "Conditions",
-  evidence: "Research & evidence",
-  platform: "Platform",
+  pages: "Pages on this site",
   recent: "Recently viewed",
   examples: "Try",
 };
@@ -105,31 +106,56 @@ const PATHOGENS: Option[] = [
   { key: "p-mtb", group: "pathogens", code: "M. tuberculosis", label: "Mycobacterium tuberculosis", note: "causes tuberculosis", href: "/investigate?pathogen=mtb", words: "tb", about: PATHOGEN_ABOUT },
 ];
 
-const PLATFORM: Option[] = [
-  { key: "n-dash", group: "platform", label: "Research dashboard", note: "Counts, coverage, registered studies", href: "/dashboard", words: "statistics overview", about: "The dataset in figures: how many medicines were screened, pathogen coverage, and the registered studies linked to them, with a filter for the studies." },
-  { key: "n-inv", group: "platform", label: "Investigate", note: "Search by condition or medicine", href: "/investigate", words: "candidates search medicine condition", about: "Start from a condition to see the medicines documented for it and the ones the model surfaces, or from a medicine to see all four of its predictions." },
-  { key: "n-meth", group: "platform", label: "Methodology", note: "Sources, models, evidence, limits", href: "/methodology", words: "method how", about: "How the screen works, in six parts: the approach, the data sources, the four models, how they were evaluated, how to read each kind of evidence, and what the site discloses." },
-  { key: "n-models", group: "platform", label: "Model information", note: "The four models and their cards", href: "/methodology#models", words: "model card random forest", about: "The four production models, one per pathogen, each with a model card recording its training data, internal validation and known limits. Internal validation is not external validation." },
-  { key: "n-future", group: "platform", label: "Future Vision", note: "Plans, marked as not built", href: "/future", words: "roadmap studio", about: "Where the project could go next. Everything on that page is a proposal labelled with its status; none of it is a current capability." },
-  { key: "n-credits", group: "platform", label: "Behind the Research", note: "Credits and acknowledgements", href: "/credits", words: "credits team people acknowledgements about founders snowbros sources software open source", about: "The people behind the project, the public scientific resources and open-source software it uses, and how it came together. Naming a source implies no endorsement." },
-  { key: "n-home", group: "platform", label: "Overview", note: "What this project is", href: "/", words: "home start", about: "The project on one page: the question it asks, how the screen works, and its limits." },
+const PAGES: Option[] = [
+  { key: "n-dash", group: "pages", label: "Research dashboard", note: "Counts, coverage, registered studies", href: "/dashboard", words: "statistics overview", about: "The dataset in figures: how many medicines were screened, pathogen coverage, and the registered studies linked to them, with a filter for the studies." },
+  { key: "n-inv", group: "pages", label: "Investigate", note: "Search by condition or medicine", href: "/investigate", words: "candidates search medicine condition", about: "Start from a condition to see the medicines documented for it and the ones the model surfaces, or from a medicine to see all four of its predictions." },
+  { key: "n-meth", group: "pages", label: "Methodology", note: "Sources, models, evidence, limits", href: "/methodology", words: "method how", about: "How the screen works, in six parts: the approach, the data sources, the four models, how they were evaluated, how to read each kind of evidence, and what the site discloses." },
+  { key: "n-models", group: "pages", label: "Model information", note: "The four models and their cards", href: "/methodology#models", words: "model card random forest", about: "The four production models, one per pathogen, each with a model card recording its training data, internal validation and known limits. Internal validation is not external validation." },
+  { key: "n-credits", group: "pages", label: "Behind the Research", note: "Credits and acknowledgements", href: "/credits", words: "credits team people acknowledgements about founders snowbros sources software open source", about: "The people behind the project, the public scientific resources and open-source software it uses, and how it came together. Naming a source implies no endorsement." },
+  { key: "n-home", group: "pages", label: "Overview", note: "What this project is", href: "/", words: "home start", about: "The project on one page: the question it asks, how the screen works, and its limits." },
+  { key: "e-kinds", group: "pages", label: "Reading each kind of evidence", note: "Methodology", href: "/methodology#evidence", words: "evidence types prediction docking clinical laboratory", about: "Predictions, laboratory measurements, docking results and registered studies answer different questions. This section explains each one and why they are never merged into one score." },
+  { key: "e-eval", group: "pages", label: "Model evaluation and limits", note: "Methodology", href: "/methodology#evaluation", words: "limits calibration validation auc", about: "How the models were validated, what the metrics do and do not mean, and the limits that apply to every prediction." },
+  { key: "e-src", group: "pages", label: "Data sources and provenance", note: "Methodology", href: "/methodology#sources", words: "chembl fda orange book clinicaltrials pdb", about: "Where every record comes from: ChEMBL, the FDA Orange Book, ClinicalTrials.gov and the Protein Data Bank." },
+  { key: "e-studies", group: "pages", label: "Registered studies", note: "Dashboard", href: "/dashboard#studies", words: "trials clinicaltrials.gov registry", about: "Studies registered on ClinicalTrials.gov that name an approved medicine in the library. A registered study is not a successful study." },
 ];
+const pagesByKey = (...keys: string[]) => PAGES.filter((p) => keys.includes(p.key));
 
-const EVIDENCE_PAGES: Option[] = [
-  { key: "e-kinds", group: "evidence", label: "Reading each kind of evidence", note: "Methodology", href: "/methodology#evidence", words: "evidence types prediction docking clinical laboratory", about: "Predictions, laboratory measurements, docking results and registered studies answer different questions. This section explains each one and why they are never merged into one score." },
-  { key: "e-eval", group: "evidence", label: "Model evaluation and limits", note: "Methodology", href: "/methodology#evaluation", words: "limits calibration validation auc", about: "How the models were validated, what the metrics do and do not mean, and the limits that apply to every prediction." },
-  { key: "e-src", group: "evidence", label: "Data sources and provenance", note: "Methodology", href: "/methodology#sources", words: "chembl fda orange book clinicaltrials pdb", about: "Where every record comes from: ChEMBL, the FDA Orange Book, ClinicalTrials.gov and the Protein Data Bank." },
-  { key: "e-studies", group: "evidence", label: "Registered studies", note: "Dashboard", href: "/dashboard#studies", words: "trials clinicaltrials.gov registry", about: "Studies registered on ClinicalTrials.gov that name an approved medicine in the library. A registered study is not a successful study." },
-];
+/**
+ * The chapters with no records. Each states what the term means, what this
+ * database does not hold, and what must not be read into it. No compound,
+ * pairing or regulatory status is named, because none is recorded.
+ */
+const UNAVAILABLE: Partial<Record<SearchCategory, { title: string; lede: string; facts: { head: string; body: string }[]; instead: Option[] }>> = {
+  ind: {
+    title: "Investigational New Drug (IND)",
+    lede: "This research area is not currently available. No IND records are held on this site.",
+    facts: [
+      { head: "The term", body: "An IND is an application to the US Food and Drug Administration to study an investigational drug in people." },
+      { head: "Not recorded here", body: "The database holds no IND applications, numbers or statuses, for any medicine or from any sponsor." },
+      { head: "Not implied", body: "A medicine screened by a model is not an investigational new drug on that account, and nothing here is a regulatory submission or authorisation." },
+    ],
+    instead: pagesByKey("e-studies", "e-kinds"),
+  },
+  combination: {
+    title: "Drug Combination",
+    lede: "This research area is not currently available. No combination has been studied by this project.",
+    facts: [
+      { head: "One at a time", body: "Every prediction and docking score on this site describes a single medicine against a single organism." },
+      { head: "Not recorded here", body: "The database holds no pairings and no synergy, efficacy or safety findings for medicines used together." },
+      { head: "Not implied", body: "Two medicines that each have a high model score are not a suggested combination." },
+    ],
+    instead: pagesByKey("n-inv", "n-meth"),
+  },
+};
 
 const EXAMPLES: Option[] = [
-  { key: "x-cipro", group: "examples", label: "Ciprofloxacin", note: "a medicine", fill: { term: "Ciprofloxacin", category: "all" } },
-  { key: "x-levo", group: "examples", label: "Levoketoconazole", note: "a medicine", fill: { term: "Levoketoconazole", category: "all" } },
-  { key: "x-tb", group: "examples", label: "Tuberculosis", note: "a condition", fill: { term: "Tuberculosis", category: "evidence" } },
+  { key: "x-cipro", group: "examples", label: "Ciprofloxacin", note: "a medicine", fill: { term: "Ciprofloxacin", category: "medicines" } },
+  { key: "x-levo", group: "examples", label: "Levoketoconazole", note: "a medicine", fill: { term: "Levoketoconazole", category: "medicines" } },
+  { key: "x-tb", group: "examples", label: "Tuberculosis", note: "a condition", fill: { term: "Tuberculosis", category: "pathogens" } },
 ];
 
-/** The dossier's sections after its identity header (A), named as its own navigation names them. */
-const DOSSIER_SECTIONS = ["Summary", "Predictions", "Understanding", "Medical", "Laboratory", "Docking", "Studies", "Limits"];
+/** The dossier's sections, A to F, as its own navigation names them. */
+const DOSSIER_SECTIONS = ["Approved use", "Predictions", "Docking", "Meaning", "Studies", "Evidence summary"];
 
 /* ------------------------------------------------------------------ */
 /* Recently viewed: this browser only, never sent anywhere.            */
@@ -200,10 +226,12 @@ export function CommandSearch() {
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const seq = useRef(0);
+  /** True once the reader chose a chapter: the search then never moves them. */
+  const picked = useRef(false);
   const listId = useId();
   const optId = (key: string) => `${listId}-${key}`;
 
-  const [category, setCategory] = useState<SearchCategory>("all");
+  const [category, setCategory] = useState<SearchCategory>("medicines");
   const [term, setTerm] = useState("");
   const [medicines, setMedicines] = useState<Option[]>([]);
   const [conditions, setConditions] = useState<Option[]>([]);
@@ -212,13 +240,14 @@ export function CommandSearch() {
   const [active, setActive] = useState(-1);
   const [recent, setRecent] = useState<Recent[]>([]);
 
-  const open = useCallback((cat: SearchCategory = "all") => {
+  const open = useCallback((cat: SearchCategory = "medicines") => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
     // Anchor the panel to the bottom edge of the header, wherever the page is scrolled.
     const header = document.querySelector(".amr-header");
     dialog.style.setProperty("--rx-top", `${Math.max(0, Math.round(header?.getBoundingClientRect().bottom ?? 0))}px`);
+    picked.current = false;
     setCategory(cat);
     setRecent(readRecent());
     setActive(-1);
@@ -239,7 +268,7 @@ export function CommandSearch() {
         else open();
       }
     };
-    const onOpen = (e: Event) => open((e as CustomEvent<SearchCategory>).detail ?? "all");
+    const onOpen = (e: Event) => open((e as CustomEvent<SearchCategory>).detail ?? "medicines");
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => {
@@ -295,6 +324,12 @@ export function CommandSearch() {
             }))
           : [],
       );
+      // A search that names an organism or condition, and no medicine, opens its own chapter.
+      if (!picked.current && meds.status === "fulfilled") {
+        const organism =
+          PATHOGENS.some((o) => matches(o, needle.toLowerCase())) || (conds.status === "fulfilled" && conds.value.length > 0);
+        setCategory(!meds.value.length && organism ? "pathogens" : "medicines");
+      }
       setStatus(meds.status === "rejected" && conds.status === "rejected" ? "error" : "ready");
       setActive(-1);
     }, 160);
@@ -315,39 +350,30 @@ export function CommandSearch() {
       medicines: settled ? medicines : [],
       pathogens: PATHOGENS.filter((o) => matches(o, lower)),
       conditions: settled ? conditions : [],
-      evidence: EVIDENCE_PAGES.filter((o) => matches(o, lower)),
-      platform: PLATFORM.filter((o) => matches(o, lower)),
+      pages: PAGES.filter((o) => matches(o, lower)),
     };
   }, [needle, status, medicines, conditions]);
 
+  const unavailable = UNAVAILABLE[category];
+
   const groups = useMemo(() => {
     const out: { group: Group; options: Option[] }[] = [];
+    if (unavailable) return [{ group: "pages" as Group, options: unavailable.instead }];
     if (searching) {
-      for (const g of INDEX.find((c) => c.key === category)!.groups) {
+      for (const g of [...INDEX.find((c) => c.key === category)!.groups, "pages" as const]) {
         if (found[g].length) out.push({ group: g, options: found[g] });
       }
       return out;
     }
-    const recentOptions: Option[] = recent.map((r, i) => ({ key: `r${i}`, group: "recent", label: r.label, note: r.note, href: r.href }));
-    if (category === "all") {
-      out.push({ group: "pathogens", options: PATHOGENS });
-      if (recentOptions.length) out.push({ group: "recent", options: recentOptions.slice(0, 4) });
-      out.push({ group: "platform", options: PLATFORM.slice(0, 5) });
-      out.push({ group: "examples", options: EXAMPLES });
-    } else if (category === "medicines") {
-      const dossiers = recentOptions.filter((o) => o.href?.startsWith("/investigate/"));
-      if (dossiers.length) out.push({ group: "recent", options: dossiers });
-      out.push({ group: "examples", options: EXAMPLES.filter((x) => x.note === "a medicine") });
-    } else if (category === "pathogens") {
-      out.push({ group: "pathogens", options: PATHOGENS });
-    } else if (category === "evidence") {
-      out.push({ group: "evidence", options: EVIDENCE_PAGES });
-      out.push({ group: "examples", options: EXAMPLES.filter((x) => x.note === "a condition") });
-    } else {
-      out.push({ group: "platform", options: PLATFORM });
-    }
+    // Medicines recall dossiers, Pathogens recall searches by organism or condition.
+    const recentOptions: Option[] = recent
+      .filter((r) => r.href.startsWith(category === "medicines" ? "/investigate/" : "/investigate?"))
+      .map((r, i) => ({ key: `r${i}`, group: "recent", label: r.label, note: r.note, href: r.href }));
+    if (category === "pathogens") out.push({ group: "pathogens", options: PATHOGENS });
+    if (recentOptions.length) out.push({ group: "recent", options: recentOptions });
+    out.push({ group: "examples", options: EXAMPLES.filter((x) => x.fill?.category === category) });
     return out;
-  }, [searching, category, recent, found]);
+  }, [unavailable, searching, category, recent, found]);
 
   const counts = useMemo(
     () => Object.fromEntries(INDEX.map((c) => [c.key, c.groups.reduce((n, g) => n + found[g].length, 0)])) as Record<SearchCategory, number>,
@@ -356,12 +382,20 @@ export function CommandSearch() {
 
   const flat = useMemo(() => groups.flatMap((g) => g.options), [groups]);
   const current = active >= 0 ? flat[Math.min(active, flat.length - 1)] : undefined;
-  const viewAll =
-    searching && (category === "all" || category === "medicines")
+  const viewAll = !searching || unavailable
+    ? null
+    : category === "medicines"
       ? { href: `/investigate?medicine=${encodeURIComponent(needle)}`, label: `Every medicine matching “${needle}”` }
-      : searching && category === "evidence"
-        ? { href: `/investigate?condition=${encodeURIComponent(needle)}`, label: `Investigate the condition “${needle}”` }
-        : null;
+      : { href: `/investigate?condition=${encodeURIComponent(needle)}`, label: `Investigate the condition “${needle}”` };
+  // The other searchable chapter, offered when this one has nothing.
+  const other = INDEX.find((c) => c.groups.length > 0 && c.key !== category && counts[c.key] > 0);
+
+  const choose = (key: SearchCategory) => {
+    picked.current = true;
+    setCategory(key);
+    setActive(-1);
+    inputRef.current?.focus();
+  };
 
   const navigate = (href: string) => {
     close();
@@ -372,6 +406,7 @@ export function CommandSearch() {
     if (!o) return;
     if (o.fill) {
       if (o.fill.term !== needle) setStatus("loading");
+      picked.current = true;
       setCategory(o.fill.category);
       setTerm(o.fill.term);
       setActive(-1);
@@ -408,13 +443,15 @@ export function CommandSearch() {
   }, [current?.key]);
 
   const total = flat.length;
-  const announce = !searching
-    ? ""
-    : loading
-      ? "Searching"
-      : status === "error"
-        ? "Medicines and conditions could not be searched right now"
-        : `${total} ${total === 1 ? "result" : "results"}`;
+  const announce = unavailable
+    ? unavailable.lede
+    : !searching
+      ? ""
+      : loading
+        ? "Searching"
+        : status === "error"
+          ? "Medicines and conditions could not be searched right now"
+          : `${total} ${total === 1 ? "result" : "results"}`;
 
   let index = -1;
   const optionProps = (o: Option) => {
@@ -481,7 +518,7 @@ export function CommandSearch() {
         </div>
       );
     } else {
-      // Conditions, evidence pages and platform pages: a two-column reference list.
+      // Conditions and the site's own pages: a two-column reference list.
       body = (
         <div className="amr-rx-links">
           {options.map((o) => (
@@ -495,7 +532,7 @@ export function CommandSearch() {
     }
     return (
       <div key={group} role="group" aria-labelledby={headingId} className={`amr-rx-group amr-rx-group-${group}`}>
-        <p id={headingId} className="amr-rx-heading">{GROUP_LABEL[group]}</p>
+        <p id={headingId} className="amr-rx-heading">{unavailable ? "Available today" : GROUP_LABEL[group]}</p>
         {body}
       </div>
     );
@@ -506,7 +543,7 @@ export function CommandSearch() {
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Research explorer: search medicines, pathogens and evidence"
+      aria-label="Research explorer: search medicines and pathogens"
       className="amr-rx"
       onClose={() => {
         setExplorerOpen(false);
@@ -533,16 +570,16 @@ export function CommandSearch() {
                   <button
                     type="button"
                     aria-pressed={category === c.key}
-                    onClick={() => {
-                      setCategory(c.key);
-                      setActive(-1);
-                      inputRef.current?.focus();
-                    }}
+                    onClick={() => choose(c.key)}
                     className="amr-rx-chapter"
                   >
                     <span className="amr-rx-chapter-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                     <span className="amr-rx-chapter-label">{c.label}</span>
-                    {searching && !loading ? (
+                    {!c.groups.length ? (
+                      <span className="amr-rx-chapter-none">
+                        <span className="sr-only">, not currently available</span>
+                      </span>
+                    ) : searching && !loading ? (
                       <span className="amr-rx-chapter-count">
                         {counts[c.key]}
                         <span className="sr-only"> {counts[c.key] === 1 ? "result" : "results"}</span>
@@ -553,7 +590,7 @@ export function CommandSearch() {
               ))}
             </ol>
           </div>
-          {recent.length && !searching ? (
+          {!searching && groups.some((g) => g.group === "recent") ? (
             <button
               type="button"
               className="amr-rx-forget"
@@ -576,7 +613,7 @@ export function CommandSearch() {
         {/* Search and discovery. */}
         <div className="amr-rx-main">
           <p className="amr-rx-kicker" aria-hidden="true">
-            {searching ? (loading ? "Searching the records" : "Results") : "Explore the research"}
+            {unavailable || !searching ? "Explore the research" : loading ? "Searching the records" : "Results"}
           </p>
           <div className="amr-rx-inputrow">
             <svg aria-hidden="true" viewBox="0 0 16 16" width="20" height="20" className="amr-rx-lens">
@@ -591,7 +628,7 @@ export function CommandSearch() {
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={current ? optId(current.key) : undefined}
-              aria-label="Search medicines, pathogens and evidence"
+              aria-label="Search medicines, pathogens and conditions"
               placeholder="Medicine, pathogen or condition"
               autoComplete="off"
               spellCheck={false}
@@ -601,6 +638,11 @@ export function CommandSearch() {
                 const next = e.target.value.trim();
                 setTerm(e.target.value);
                 setActive(-1);
+                // Typing is a search, and a chapter without records has nothing to search.
+                if (unavailable) {
+                  picked.current = false;
+                  setCategory("medicines");
+                }
                 // Remote results for the previous term are never shown under the new one.
                 if (next.length < 2) setStatus("idle");
                 else if (next !== needle) setStatus("loading");
@@ -626,31 +668,51 @@ export function CommandSearch() {
 
           <p role="status" className="sr-only">{announce}</p>
 
-          <div className="amr-rx-results" key={searching ? "results" : `discovery-${category}`}>
+          <div className="amr-rx-results" key={searching && !unavailable ? "results" : `discovery-${category}`}>
+            {unavailable ? <Unavailable category={category} area={unavailable} /> : null}
+
             <div id={listId} role="listbox" aria-label="Results" className="amr-rx-list">
               {groups.map(renderGroup)}
             </div>
 
-            {loading && !total ? <p className="amr-rx-state">Searching medicines, conditions and pages…</p> : null}
-            {loading && total ? <p className="amr-rx-state amr-rx-state-quiet">Still searching medicines and registered studies…</p> : null}
-            {searching && status === "error" ? (
+            {unavailable && searching ? (
+              <p className="amr-rx-state amr-rx-state-quiet">
+                “{needle}” was not searched in this area, because it holds no records.
+              </p>
+            ) : null}
+            {!unavailable && loading && !total ? <p className="amr-rx-state">Searching medicines, conditions and pages…</p> : null}
+            {!unavailable && loading && total ? <p className="amr-rx-state amr-rx-state-quiet">Still searching medicines and registered studies…</p> : null}
+            {!unavailable && searching && status === "error" ? (
               <p className="amr-rx-state">
                 The database could not be reached, so medicines and conditions were not searched. This is not a
                 statement that nothing matches. Try again in a moment.
               </p>
             ) : null}
-            {searching && status === "ready" && !total ? (
+            {!unavailable && searching && status === "ready" && counts[category] === 0 ? (
               <p className="amr-rx-state">
-                Nothing in this site’s records matches “{needle}”
-                {category === "all" ? "" : ` under ${INDEX[at].label}`}. That is a statement about these records,
-                not about any medicine.
+                Nothing in this site’s records matches “{needle}” under {INDEX[at].label}. That is a statement about
+                these records, not about any medicine.
+                {other ? (
+                  <>
+                    {" "}
+                    <button type="button" className="amr-rx-inline-btn" onClick={() => choose(other.key)}>
+                      See {counts[other.key]} under {other.label}
+                    </button>
+                  </>
+                ) : null}
               </p>
             ) : null}
             {category === "medicines" && !searching ? (
-              <p className="amr-rx-state amr-rx-state-quiet">Type two or more letters of a generic or brand name.</p>
+              <>
+                <p className="amr-rx-state amr-rx-state-quiet">Type two or more letters of a generic or brand name.</p>
+                <div className="amr-rx-group">
+                  <p className="amr-rx-heading">What each medicine’s dossier holds</p>
+                  <DossierContents />
+                </div>
+              </>
             ) : null}
 
-            {viewAll && !loading && total ? (
+            {viewAll && !loading && counts[category] > 0 ? (
               <a
                 href={viewAll.href}
                 className="amr-rx-viewall"
@@ -667,7 +729,7 @@ export function CommandSearch() {
 
         {/* Contextual preview. */}
         <aside aria-label="Preview" className="amr-rx-preview">
-          <Preview option={current} onOpen={go} />
+          <Preview option={current} category={category} onOpen={go} />
         </aside>
 
         <button type="button" className="amr-rx-close" onClick={close} aria-label="Close search">
@@ -681,17 +743,98 @@ export function CommandSearch() {
   );
 }
 
+/** The dossier's lettered sections, so a reader knows what a medicine opens onto. */
+function DossierContents() {
+  return (
+    <ol className="amr-rx-sections">
+      {DOSSIER_SECTIONS.map((s, i) => (
+        <li key={s}>
+          <span className="amr-rx-mono">{String.fromCharCode(65 + i)}</span>
+          {s}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A chapter with no records: said plainly, with what the term does and does not mean here. */
+function Unavailable({ category, area }: { category: SearchCategory; area: NonNullable<(typeof UNAVAILABLE)[SearchCategory]> }) {
+  return (
+    <section aria-labelledby="rx-area-h" className="amr-rx-area">
+      <div className="amr-rx-area-head">
+        <AreaFigure category={category} />
+        <div>
+          <EvidenceStatus kind="unavailable" label="Not currently available" />
+          <h2 id="rx-area-h" className="amr-rx-area-title">{area.title}</h2>
+          <p className="amr-rx-area-lede">{area.lede}</p>
+        </div>
+      </div>
+      <dl className="amr-rx-area-facts">
+        {area.facts.map((x) => (
+          <div key={x.head}>
+            <dt>{x.head}</dt>
+            <dd>{x.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * An outline waiting to be filled: an unwritten dossier page, or two empty
+ * capsules. Dashed means "not here", as on the dossier's undocked targets.
+ */
+function AreaFigure({ category }: { category: SearchCategory }) {
+  const dashed = { fill: "none", stroke: "var(--color-rule-strong)", strokeWidth: 1.5, strokeDasharray: "4 4" };
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 96" width="120" height="96" className="amr-rx-area-figure">
+      {category === "ind" ? (
+        <>
+          <path d="M34 8h38l16 16v64H34Z" {...dashed} />
+          <path d="M72 8v16h16" {...dashed} />
+          <path d="M44 40h34M44 52h34M44 64h20" stroke="var(--color-rule)" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="78" cy="74" r="7" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" />
+        </>
+      ) : (
+        <>
+          <rect x="8" y="34" width="66" height="28" rx="14" {...dashed} transform="rotate(-24 41 48)" />
+          <rect x="46" y="34" width="66" height="28" rx="14" {...dashed} transform="rotate(24 79 48)" />
+          <circle cx="60" cy="48" r="4" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** The preview before anything is chosen, one per chapter. */
+const INTRO: Record<SearchCategory, { lede: string; text: string }> = {
+  medicines: {
+    lede: "Results are places to read, not recommendations.",
+    text: "Medicines come from the approved-medicine library, by generic or brand name. Point at a result, or use the arrow keys, to see what it holds.",
+  },
+  pathogens: {
+    lede: "Four bacteria have a model. Other conditions have documents only.",
+    text: "Conditions come from registered studies. One without a model shows its documented evidence and never a score.",
+  },
+  ind: {
+    lede: "Registered studies are the nearest records this site holds.",
+    text: "They come from ClinicalTrials.gov and name approved medicines. A registration is not an IND, and it does not say a study succeeded.",
+  },
+  combination: {
+    lede: "Approved combination products are listed by ingredient.",
+    text: "Where one approved product holds several medicines, each ingredient has its own dossier. That is how the library is organised, not a finding about using them together.",
+  },
+};
+
 /** Describes the chosen result using only what it carries or what its page states. */
-function Preview({ option, onOpen }: { option: Option | undefined; onOpen: (o: Option) => void }) {
+function Preview({ option, category, onOpen }: { option: Option | undefined; category: SearchCategory; onOpen: (o: Option) => void }) {
   if (!option) {
     return (
-      <div className="amr-rx-preview-body" key="intro">
+      <div className="amr-rx-preview-body" key={`intro-${category}`}>
         <p className="amr-rx-kicker">How to read this</p>
-        <p className="amr-rx-preview-lede">Results are places to read, not recommendations.</p>
-        <p className="amr-rx-preview-text">
-          Medicines come from the approved-medicine library, conditions from registered studies, and the rest from
-          the pages that explain the method. Point at a result, or use the arrow keys, to see what it holds.
-        </p>
+        <p className="amr-rx-preview-lede">{INTRO[category].lede}</p>
+        <p className="amr-rx-preview-text">{INTRO[category].text}</p>
       </div>
     );
   }
@@ -733,14 +876,7 @@ function Preview({ option, onOpen }: { option: Option | undefined; onOpen: (o: O
           ) : null}
         </dl>
         <p className="amr-rx-preview-text">The dossier keeps each kind of evidence in its own section:</p>
-        <ol className="amr-rx-sections">
-          {DOSSIER_SECTIONS.map((s, i) => (
-            <li key={s}>
-              <span className="amr-rx-mono">{String.fromCharCode(66 + i)}</span>
-              {s}
-            </li>
-          ))}
-        </ol>
+        <DossierContents />
       </>
     );
     act = action("Open the dossier");
@@ -779,7 +915,7 @@ function Preview({ option, onOpen }: { option: Option | undefined; onOpen: (o: O
     act = action("Open again");
   } else {
     body = <p className="amr-rx-preview-text">{option.about}</p>;
-    act = action(option.group === "evidence" ? "Read this section" : "Go to the page");
+    act = action(option.href?.includes("#") ? "Read this section" : "Go to the page");
   }
 
   return (
@@ -796,7 +932,7 @@ function Preview({ option, onOpen }: { option: Option | undefined; onOpen: (o: O
  * The button that opens the explorer. `size="hero"` is the large trigger on
  * the overview and dashboard; the default sits in the header.
  */
-export function SearchTrigger({ size = "compact", category = "all" }: { size?: "compact" | "hero"; category?: SearchCategory }) {
+export function SearchTrigger({ size = "compact" }: { size?: "compact" | "hero" }) {
   // The shortcut label depends on the platform, which the server cannot know.
   // The server snapshot says "Ctrl K"; React swaps in the client's answer after
   // hydration, so there is no mismatch.
@@ -809,7 +945,7 @@ export function SearchTrigger({ size = "compact", category = "all" }: { size?: "
   return (
     <button
       type="button"
-      onClick={() => openSearch(category)}
+      onClick={() => openSearch()}
       aria-haspopup="dialog"
       aria-expanded={expanded}
       aria-keyshortcuts="Control+K Meta+K"
@@ -819,7 +955,7 @@ export function SearchTrigger({ size = "compact", category = "all" }: { size?: "
         <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
-      <span className="min-w-0 flex-1 truncate text-left">Explore medicines, pathogens and evidence</span>
+      <span className="min-w-0 flex-1 truncate text-left">Search medicines and pathogens</span>
       <kbd aria-hidden="true" className="amr-rx-kbd">{mac ? "⌘ K" : "Ctrl K"}</kbd>
     </button>
   );

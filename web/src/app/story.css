@@ -1225,7 +1225,7 @@ select.amr-input {
 .amr-rx-panel {
   position: relative;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-columns: 256px minmax(0, 1fr) minmax(272px, 340px);
   max-height: calc(100dvh - var(--rx-top, 0px) - 20px);
   border: 1px solid var(--color-rule);
   border-top: 0;
@@ -1272,32 +1272,36 @@ select.amr-input {
 .amr-rx-chapters li + li {
   box-shadow: inset 0 1px 0 var(--color-rule-soft);
 }
+/* Every chapter is one fixed height, tall enough for a two-line name, so the
+   marker can travel by whole steps. */
 .amr-rx-marker {
   position: absolute;
-  top: 10px;
+  top: 16px;
   left: 0;
   width: 2px;
-  height: 24px;
+  height: 28px;
   border-radius: 2px;
   background: var(--color-accent);
-  transform: translateY(calc(var(--at, 0) * 44px));
+  transform: translateY(calc(var(--at, 0) * 60px));
   transition: transform 280ms var(--amr-ease-out);
 }
 .amr-rx-chapter {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 4px;
   width: 100%;
-  height: 44px;
+  height: 60px;
   padding: 0 0 0 14px;
   border: 0;
   background: transparent;
   color: var(--color-ink-2);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
+  line-height: 1.22;
   text-align: left;
-  white-space: nowrap;
+  text-wrap: balance;
   cursor: pointer;
   transition: color 160ms ease;
 }
@@ -1312,6 +1316,16 @@ select.amr-input {
   font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+/* A chapter without records carries the empty ring where a count would be. */
+.amr-rx-chapter-none {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--color-rule-strong);
+  border-radius: 999px;
+}
+.amr-rx-chapter[aria-pressed="true"] .amr-rx-chapter-none {
+  border-color: var(--color-accent);
 }
 .amr-rx-chapter[aria-pressed="true"] {
   color: var(--color-ink);
@@ -1613,6 +1627,70 @@ select.amr-input {
   color: var(--color-muted);
   font-size: 13px;
 }
+.amr-rx-inline-btn {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* A chapter this site holds no records for: the statement, then a ledger. */
+.amr-rx-area {
+  margin-top: 24px;
+}
+.amr-rx-area-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+}
+.amr-rx-area-title {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.amr-rx-area-lede {
+  max-width: 46ch;
+  margin: 8px 0 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.amr-rx-area-facts {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--color-rule);
+}
+.amr-rx-area-facts div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.amr-rx-area-facts dt {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.amr-rx-area-facts dd {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
 .amr-rx-viewall {
   display: inline-flex;
   align-items: center;
@@ -1698,6 +1776,15 @@ select.amr-input {
   list-style: none;
   color: var(--color-ink-2);
   font-size: 13px;
+}
+.amr-rx-main .amr-rx-sections {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 20px;
+  font-size: 14px;
+}
+.amr-rx-main .amr-rx-sections li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-rule-soft);
 }
 .amr-rx-sections li {
   display: flex;
@@ -1789,36 +1876,57 @@ select.amr-input {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .amr-rx-index {
-    padding: 12px 72px 0 8px;
+    padding: 0 16px;
     border: 0;
-    border-bottom: 1px solid var(--color-rule-soft);
+    border-bottom: 1px solid var(--color-rule);
   }
-  .amr-rx-index > .amr-rx-kicker,
+  /* The label shares its row with the close button. */
+  .amr-rx-index > .amr-rx-kicker {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+  }
   .amr-rx-marker,
   .amr-rx-forget {
     display: none;
   }
+  /* Two by two, so all four chapters are in view and the long name can wrap. */
   .amr-rx-chapters {
     margin: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .amr-rx-chapters ol {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
   }
-  .amr-rx-chapters li + li {
-    box-shadow: none;
+  .amr-rx-chapters li {
+    box-shadow: inset 0 1px 0 var(--color-rule-soft);
   }
   .amr-rx-chapter {
-    display: inline-flex;
-    gap: 6px;
-    width: auto;
-    padding: 0 10px;
-    white-space: nowrap;
-    font-size: 14px;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    height: 52px;
+    padding: 0;
+    font-size: 13.5px;
   }
   .amr-rx-chapter[aria-pressed="true"] {
     box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+  .amr-rx-area-head {
+    gap: 16px;
+  }
+  .amr-rx-area-figure {
+    width: 72px;
+    height: auto;
+    align-self: start;
+  }
+  .amr-rx-area-title {
+    font-size: 22px;
+  }
+  .amr-rx-area-facts div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .amr-rx-main .amr-rx-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .amr-rx-main {
     flex: 1;
