@@ -230,3 +230,42 @@ Visual evidence: `docs/reports/visual/task-003f/after/` (8 pages at 1366 and 390
 - 12 unindexed foreign keys, none on a page path.
 - `/api/lab-records` has no caller in the interface since change 05.
 - `models/experimental/` artifacts are kept but unused.
+
+---
+
+## 10. Addendum, 2026-12-23 — after the merge
+
+**Investigate page.** The pathogen opening drew the organism cell past the panel's top edge, where
+the panel's own overflow sliced the ring flat and left the ochre marker floating loose. The cell is
+now whole, inside the panel beside the title and clear of the funnel bar, sized by the window
+(`min(24vw, 32svh, 280px)`); on a phone it sits quietly behind the breadcrumb at half opacity.
+
+**Browse the candidates.** Its two filters were native `<select>` elements, so choosing a range
+opened an operating-system menu. They now use `FilterSelect`, the select this site already draws
+for the dossier's evidence filters: ink trigger, paper panel, ochre marker on the chosen row, the
+same keyboard behaviour, and the same query string on submit. The five selects on the gated
+`/docking` operator page were left alone — it is internal and feature-gated.
+
+Verified: tsc and eslint clean; explorer 15, data-integrity 116, SEO 4, all passing; 96 layout
+checks across 8 pages × 12 widths with no overflow. Commit `31914c3`, pushed to master.
+
+**Migration 0007 — applied.** Run against production on 2026-12-23 at the owner's instruction,
+step 1 only:
+
+- role `amr_site` created — `login`, no superuser, no createdb, no createrole, **no bypassrls**,
+  and `default_transaction_read_only = on`;
+- 36 `SELECT` grants across `amr` and `docking`, plus default privileges for future tables;
+- 30 `amr_site_read` row-level-security policies, one per table, select-only;
+- `security_invoker = on` confirmed on all six `amr.v_*` views.
+
+No password was set, so **nobody can connect as `amr_site` yet** and the site still uses its
+present credential. No row of data changed. Checked before applying: no docking worker running
+(0 active backends), so the brief table locks were free. Checked after: 116 data-integrity tests
+pass and `/`, `/dashboard`, `/investigate?pathogen=mrsa` and `/api/health` all answer 200 in
+production.
+
+Remaining, and the owner's to do: set the password in the Supabase SQL editor
+(`alter role amr_site with password '…'`), put the new connection string in Vercel as
+`DATABASE_URL` on a **preview** deployment, check it there, then promote to production. Keep the
+present credential for the pipeline, the update worker and the local docking operator actions,
+which do write.

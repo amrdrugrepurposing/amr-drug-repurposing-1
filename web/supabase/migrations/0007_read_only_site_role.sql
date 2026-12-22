@@ -1,6 +1,9 @@
 -- 0007 — a read-only role for the website.
 --
--- STATUS: PROPOSED. Not applied and not run anywhere yet. It changes no row of data.
+-- STATUS: APPLIED to production on 2026-12-23, steps 1 only. It changed no row of data.
+-- Step 2 (the password) and step 3 (DATABASE_URL on a preview, then production)
+-- are the owner's: until a password is set, nobody can connect as amr_site and
+-- the site keeps using its present credential. Do not re-run this file.
 --
 -- Why: the site connects as `postgres`, which can write every table, create
 -- roles and bypass row-level security. Every statement the site sends is a
