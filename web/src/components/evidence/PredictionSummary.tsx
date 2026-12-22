@@ -143,7 +143,8 @@ export function PredictionSummary({ cards }: { cards: PredictionCardData[] }) {
           <div>
             <dt className="font-display font-semibold text-ink">Independent validation</dt>
             <dd className="m-0 mt-1 text-ink-2">
-              None. <Link href="/methodology#evaluation">How these models were evaluated</Link>
+              None: the models were checked only on a held-out split of the same literature data.{" "}
+              <Link href="/methodology#evaluation">How these models were evaluated</Link>
             </dd>
           </div>
         </dl>

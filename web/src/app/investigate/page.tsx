@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -34,7 +35,22 @@ import { firstValue, numberParam, type RawSearchParams } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Investigate medicines · AMR Drug Repurposing" };
+/** The four pathogen views are pages in their own right; free-text searches are not for indexing. */
+export async function generateMetadata(props: { searchParams: Promise<RawSearchParams> }): Promise<Metadata> {
+  const pathogen = firstValue(await props.searchParams, "pathogen");
+  if (!isPathogenKey(pathogen)) {
+    return { title: "Investigate medicines · AMR Drug Repurposing", robots: { index: false, follow: true } };
+  }
+  const name = (await getPathogens().catch(() => [])).find((p) => p.key === pathogen)?.label ?? pathogen;
+  const url = `/investigate?pathogen=${pathogen}`;
+  return {
+    title: `${name}: approved medicines screened · AMR Drug Repurposing`,
+    description: `Approved medicines ranked by AI-predicted activity against ${name}, with the studies and laboratory records on file. Predictions, not proof of treatment.`,
+    alternates: { canonical: url },
+    // Replaces the layout's card whole: a shared link must keep its query.
+    openGraph: { type: "website", siteName: "AMR Drug Repurposing", locale: "en_US", url, images: "/opengraph-image.png" },
+  };
+}
 
 /**
  * `/investigate?medicine=…` resolves typed text to a medicine.
@@ -63,10 +79,10 @@ async function MedicineResolution({ text }: { text: string }) {
   if (result.kind === "unscreened") {
     return (
       <Page>
-        <h1 className="m-0 font-display text-[clamp(30px,4.4vw,52px)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
+        <h1 className="amr-display-2 m-0 text-ink">
           {medicineName(result.name)}
         </h1>
-        <div className="mt-6 max-w-[70ch] rounded-card border border-rule bg-raised p-4 md:p-6">
+        <div className="mt-6 max-w-[70ch] amr-panel">
           <p className="m-0 flex items-center gap-2.5 font-display text-[16px] font-semibold text-ink">
             <EvidenceIcon kind="unchecked" />
             No AI prediction for this medicine
@@ -87,7 +103,7 @@ async function MedicineResolution({ text }: { text: string }) {
 
   return (
     <Page>
-      <h1 className="m-0 font-display text-[clamp(26px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+      <h1 className="amr-display-2 m-0 break-words text-ink">
         &ldquo;{text}&rdquo;
       </h1>
       {result.hits.length === 0 ? (
@@ -153,65 +169,58 @@ async function ConditionView({ condition, params }: { condition: string; params:
 
   return (
     <Page>
-      <div className="flex items-center gap-5">
-        {pathogen ? <OrganismCell pathogen={pathogen.key} size={72} /> : null}
-        <div className="min-w-0">
-          <h1 className="m-0 font-display text-[clamp(30px,4.4vw,52px)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
-            {condition}
-          </h1>
-          {pathogen ? (
-            <p className="m-0 mt-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-rule bg-raised py-1 pl-3 pr-3.5 text-[13px] text-ink-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Supported pathogen</span>
-              <strong className="font-display font-semibold text-ink">{pathogen.label}</strong>
-              <span className="italic text-muted">{pathogen.fullName}</span>
-            </p>
-          ) : null}
-        </div>
-      </div>
-
+      <Opening
+        title={condition}
+        pathogenKey={pathogen?.key}
+        sub={
+          pathogen ? (
+            <>
+              Supported pathogen: <strong className="font-semibold not-italic text-ink">{pathogen.label}</strong>,{" "}
+              <em>{pathogen.fullName}</em>
+            </>
+          ) : null
+        }
+      >
       {pathogen ? (
-        <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2">
-          <a href="#documented" className="amr-jump inline-flex min-h-10 items-center gap-2 rounded-full border border-rule bg-raised px-3.5 text-[13px] text-ink-2 no-underline">
-            <EvidenceIcon kind="clinical" size={10} />
-            <span className="font-mono tabular-nums text-ink">{n(byStudies.length)}</span> with registered studies
-          </a>
-          <a href="#documented" className="amr-jump inline-flex min-h-10 items-center gap-2 rounded-full border border-rule bg-raised px-3.5 text-[13px] text-ink-2 no-underline">
-            <EvidenceIcon kind="experimental" size={10} />
-            <span className="font-mono tabular-nums text-ink">{n(byLab.length)}</span> with laboratory records
-          </a>
+        <nav aria-label="On this page" className="mt-12 grid gap-x-8 gap-y-8 min-[420px]:grid-cols-2 lg:mt-32 lg:grid-cols-4">
+          <Figure href="#documented" kind="clinical" value={n(byStudies.length)}>
+            with registered studies
+          </Figure>
+          <Figure href="#documented" kind="experimental" value={n(byLab.length)}>
+            with laboratory records
+          </Figure>
           {allCandidates ? (
-            <Link href={`/investigate?pathogen=${pathogenKey}`} className="amr-jump inline-flex min-h-10 items-center gap-2 rounded-full border border-rule bg-raised px-3.5 text-[13px] text-ink-2 no-underline">
-              <EvidenceIcon kind="computational" size={10} />
-              <span className="font-mono tabular-nums text-ink">{n(allCandidates.total)}</span> repurposing candidates, AI-predicted {DISCOVERY_THRESHOLD_TEXT}
-            </Link>
+            <Figure href={`/investigate?pathogen=${pathogenKey}`} kind="computational" value={n(allCandidates.total)}>
+              repurposing candidates, AI-predicted {DISCOVERY_THRESHOLD_TEXT}
+            </Figure>
           ) : null}
           {candidates ? (
-            <a href="#candidates" className="amr-jump inline-flex min-h-10 items-center gap-2 rounded-full border border-computational bg-raised px-3.5 text-[13px] text-ink-2 no-underline">
-              <EvidenceIcon kind="computational" size={10} />
-              <span className="font-mono tabular-nums text-computational">{n(candidates.total)}</span> additional, not already listed above
-            </a>
+            <Figure href="#candidates" kind="computational" value={n(candidates.total)}>
+              additional, not already listed above
+            </Figure>
           ) : null}
         </nav>
       ) : (
-        <div role="note" className="mt-5 max-w-[72ch] rounded-card border border-rule bg-raised p-4">
-          <p className="m-0 flex items-start gap-2.5 text-[14px] leading-relaxed text-ink">
-            <span className="mt-1.5">
+        <div role="note" className="mt-10 max-w-[60ch] border-t border-rule pt-5">
+          <p className="m-0 flex items-start gap-3 text-[17px] leading-relaxed text-ink">
+            <span className="mt-2">
               <EvidenceIcon kind="unchecked" />
             </span>
             {NO_MODEL_NOTICE}
           </p>
-          <p className="m-0 mt-1.5 pl-6 text-[13px] leading-relaxed text-ink-2">
+          <p className="m-0 mt-1.5 pl-7 text-[15px] leading-relaxed text-ink-2">
             What follows is documented evidence only.
           </p>
         </div>
       )}
+      </Opening>
 
-      <div className="mt-10 grid gap-6">
+      <div className="mt-16 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-20 md:mt-20 md:gap-28">
         <DocumentedBlock
           id="documented"
           title={pathogen ? "Medicines already documented" : "Medicines with registered studies"}
         >
-          <p className="m-0 mb-3 text-[13px] leading-relaxed text-ink-2">
+          <p className="m-0 mb-4 max-w-[76ch] text-[15px] leading-relaxed text-ink-2">
             Registered studies whose listed conditions mention{" "}
             {terms.map((t, i) => (
               <span key={t}>
@@ -231,8 +240,8 @@ async function ConditionView({ condition, params }: { condition: string; params:
           />
 
           {pathogen ? (
-            <div className="mt-6">
-              <p className="m-0 mb-3 text-[13px] leading-relaxed text-ink-2">
+            <div className="mt-14">
+              <p className="m-0 mb-4 max-w-[76ch] text-[15px] leading-relaxed text-ink-2">
                 <span className="mr-1.5 inline-block align-[-1px]">
                   <EvidenceIcon kind="experimental" size={11} />
                 </span>
@@ -252,7 +261,7 @@ async function ConditionView({ condition, params }: { condition: string; params:
 
         {pathogen && candidates ? (
           <ComputationalBlock id="candidates" title="Other medicines to investigate">
-            <p className="m-0 mb-4 max-w-[76ch] text-[13px] leading-relaxed text-ink-2">
+            <p className="m-0 mb-4 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
               Approved medicines with AI-predicted activity {DISCOVERY_THRESHOLD_TEXT} against{" "}
               {pathogenLabel} that are not already antimicrobials, have no registered
               study for this condition and have no laboratory record against it. Each shows what
@@ -260,7 +269,7 @@ async function ConditionView({ condition, params }: { condition: string; params:
               investigation and are not presented as established treatments for this condition.
             </p>
             {allCandidates ? (
-              <p className="amr-candidate-reconcile m-0 mb-4 max-w-[76ch] text-[13px] leading-relaxed text-ink-2">
+              <p className="amr-candidate-reconcile m-0 mb-4 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
                 {pathogenLabel} has{" "}
                 <span className="font-mono tabular-nums text-ink">{n(allCandidates.total)}</span> repurposing
                 candidates in all.{" "}
@@ -295,7 +304,7 @@ async function ConditionView({ condition, params }: { condition: string; params:
         ) : null}
       </div>
 
-      <section id="studies" className="mt-12 scroll-mt-24">
+      <section id="studies" className="mt-20 scroll-mt-24 md:mt-28">
         <SectionHead title="Registered studies" note={STUDY_NOTE} />
         {studies.total > 0 ? (
           <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -303,7 +312,9 @@ async function ConditionView({ condition, params }: { condition: string; params:
           </div>
         ) : null}
         <div id="condition-studies">
-          <StudyTimeline data={timeline} total={studies.total} />
+          <div className="mb-6 flex">
+            <StudyTimeline data={timeline} total={studies.total} />
+          </div>
           <StudyList
             data={studies}
             path={path}
@@ -315,7 +326,7 @@ async function ConditionView({ condition, params }: { condition: string; params:
         </div>
       </section>
 
-      <div className="mt-12">
+      <div className="mt-20 md:mt-28">
         <DoesNotEstablish />
       </div>
     </Page>
@@ -376,50 +387,64 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
 
   return (
     <Page>
-      <p className="m-0 text-[13px] text-muted">
-        <Link href="/dashboard">Dashboard</Link> <span aria-hidden="true">/</span> {label}
-      </p>
-      <div className="mt-3 flex items-center gap-5">
-        <OrganismCell pathogen={pathogenKey} size={72} />
-        <div className="min-w-0">
-          <h1 className="m-0 font-display text-[clamp(30px,4.4vw,52px)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">
-            Repurposing candidates for {label}
-          </h1>
-          {pathogen ? <p className="m-0 mt-2 text-[15px] italic text-muted">{pathogen.fullName}</p> : null}
-        </div>
-      </div>
+      <Opening
+        crumb={
+          <>
+            <Link href="/dashboard">Dashboard</Link> <span aria-hidden="true">/</span> {label}
+          </>
+        }
+        title={`Repurposing candidates for ${label}`}
+        pathogenKey={pathogenKey}
+        sub={pathogen ? <em>{pathogen.fullName}</em> : null}
+      >
+        <p className="m-0 mt-6 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
+          Approved medicines with AI-predicted activity {DISCOVERY_THRESHOLD_TEXT} against {label}, leaving
+          out medicines that are already antimicrobials. Each is shown with what it is already used
+          for. They are surfaced computationally for further investigation, not as treatments.
+        </p>
 
-      <p className="m-0 mt-5 max-w-[70ch] text-[15px] leading-relaxed text-ink-2">
-        Approved medicines with AI-predicted activity {DISCOVERY_THRESHOLD_TEXT} against {label}, leaving
-        out medicines that are already antimicrobials. Each is shown with what it is already used
-        for. They are surfaced computationally for further investigation, not as treatments.
-      </p>
+        {counts ? (
+          <div className="mt-[clamp(24px,5svh,64px)]">
+            {/* Everything at or above the filter, split to scale. */}
+            <div aria-hidden="true" className="flex h-[clamp(44px,5vw,68px)] gap-1 overflow-hidden rounded-full">
+              {[
+                [counts.candidates, "bg-computational"],
+                [counts.needsReview, "amr-flow-review"],
+                [counts.existingAntibacterials, "bg-accent"],
+              ].map(([v, c], i) => (
+                <span
+                  key={c}
+                  className={`amr-prov-seg block h-full ${c}`}
+                  style={{ flexGrow: Number(v), flexBasis: 0, ["--i" as string]: i }}
+                />
+              ))}
+            </div>
+            <dl className="m-0 mt-7 grid gap-x-8 gap-y-6 min-[420px]:grid-cols-2 lg:grid-cols-4">
+              <Count label="Repurposing candidates" value={n(counts.candidates)} swatch="bg-computational" accent />
+              <Count label="Needing review" value={n(counts.needsReview)} swatch="amr-flow-review" />
+              <Count label="Existing antimicrobials set aside" value={n(counts.existingAntibacterials)} swatch="bg-accent" />
+              <Count label={`In all, AI-predicted activity ${DISCOVERY_THRESHOLD_TEXT}`} value={n(counts.withActivity)} />
+            </dl>
+          </div>
+        ) : null}
+      </Opening>
 
-      {counts ? (
-        <dl className="amr-bento m-0 mt-8 grid list-none gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
-          <Count label={`AI-predicted activity ${DISCOVERY_THRESHOLD_TEXT}`} value={n(counts.withActivity)} />
-          <Count label="Existing antimicrobials set aside" value={n(counts.existingAntibacterials)} />
-          <Count label="Needing review" value={n(counts.needsReview)} />
-          <Count label="Repurposing candidates" value={n(counts.candidates)} accent />
-        </dl>
-      ) : null}
-
-      <div className="mt-10">
-        <ComputationalBlock id="list" title={`Repurposing candidates for ${label}`}>
+      <div className="mt-16 md:mt-20">
+        <ComputationalBlock id="list" title="Browse the candidates">
           <form
             action={`${path}#list`}
             method="get"
-            className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_auto] lg:items-end"
+            className="amr-finder mb-8"
           >
             <input type="hidden" name="pathogen" value={pathogenKey} />
             <Field label="Medicine name">
-              <input name="q" defaultValue={name} placeholder="Any medicine" className="amr-input min-h-11 w-full min-w-0 rounded-full border border-rule-strong bg-pure px-4 text-[13px] text-ink" />
+              <input name="q" defaultValue={name} placeholder="Any medicine" className="amr-finder-input" />
             </Field>
             <Field label="Existing use">
-              <input name="use" defaultValue={use} placeholder="e.g. depression" className="amr-input min-h-11 w-full min-w-0 rounded-full border border-rule-strong bg-pure px-4 text-[13px] text-ink" />
+              <input name="use" defaultValue={use} placeholder="e.g. depression" className="amr-finder-input" />
             </Field>
             <Field label="AI-predicted activity">
-              <select name="range" defaultValue={range.value} className="amr-input min-h-11 w-full min-w-0 rounded-full border border-rule-strong bg-pure px-4 text-[13px] text-ink">
+              <select name="range" defaultValue={range.value} className="amr-finder-input">
                 {RANGES.map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
@@ -428,7 +453,7 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
               </select>
             </Field>
             <Field label="Evidence">
-              <select name="evidence" defaultValue={evidence ?? ""} className="amr-input min-h-11 w-full min-w-0 rounded-full border border-rule-strong bg-pure px-4 text-[13px] text-ink">
+              <select name="evidence" defaultValue={evidence ?? ""} className="amr-finder-input">
                 {EVIDENCE.map((e) => (
                   <option key={e.value} value={e.value}>
                     {e.label}
@@ -437,7 +462,7 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
               </select>
             </Field>
             <div className="flex gap-2">
-              <button type="submit" className="amr-btn-quiet">
+              <button type="submit" className="amr-btn">
                 Apply
               </button>
               {filtered ? (
@@ -448,7 +473,7 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
             </div>
           </form>
 
-          <p className="m-0 mb-4 text-[13px] text-ink-2">
+          <p className="amr-display-4 m-0 mb-2 text-ink">
             {filtered
               ? `${n(list.total)} of ${n(total)} repurposing candidates match these filters.`
               : `All ${n(total)} repurposing candidates for ${label}.`}
@@ -465,9 +490,6 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
           />
 
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-rule-soft pt-4 text-[13px]">
-            <a href={`/api/export/repurposing-candidates?pathogen=${pathogenKey}`} download>
-              Download all {n(total)} candidates for {label} (CSV)
-            </a>
             <Link href={`/investigate?condition=${encodeURIComponent(conditionForPathogen(pathogenKey))}`}>
               Documented evidence for {conditionName} →
             </Link>
@@ -475,7 +497,7 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
         </ComputationalBlock>
       </div>
 
-      <div className="mt-12">
+      <div className="mt-20 md:mt-28">
         <DoesNotEstablish />
       </div>
     </Page>
@@ -484,23 +506,79 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-[12px] font-medium text-ink-2">{label}</span>
+    <label className="amr-finder-field">
+      <span className="font-display text-[13px] font-semibold text-ink">{label}</span>
       {children}
     </label>
   );
 }
 
-function Count({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+/**
+ * The page's opening: what is being investigated, with the species it
+ * concerns drawn at the scale of a specimen under a lens.
+ */
+function Opening({
+  crumb,
+  title,
+  sub,
+  pathogenKey,
+  children,
+}: {
+  crumb?: React.ReactNode;
+  title: string;
+  sub?: React.ReactNode;
+  pathogenKey?: PathogenKey;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-2 bg-raised p-5">
-      <dt className="font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">{label}</dt>
-      <dd
-        className="m-0 mt-auto font-display text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums"
-        style={{ color: accent ? "var(--color-computational)" : "var(--color-ink)" }}
-      >
+    <header className="amr-opening">
+      <div className="relative">
+        {pathogenKey ? (
+          <span className="amr-opening-cell" aria-hidden="true">
+            <OrganismCell pathogen={pathogenKey} size={480} />
+          </span>
+        ) : null}
+        <div className="relative">
+          {crumb ? <p className="m-0 mb-[clamp(12px,3svh,32px)] text-[15px] text-ink-2">{crumb}</p> : null}
+          <h1 className="amr-display-2 m-0 max-w-[19ch] text-balance break-words text-ink">{title}</h1>
+          {sub ? <p className="m-0 mt-4 text-[17px] text-ink-2">{sub}</p> : null}
+          {children}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Figure({
+  href,
+  kind,
+  value,
+  children,
+}: {
+  href: string;
+  kind: "clinical" | "experimental" | "computational";
+  value: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className="amr-figure">
+      <span className="amr-display-3 flex items-center gap-3 tabular-nums" style={{ color: `var(--color-${kind})` }}>
         {value}
-      </dd>
+        <EvidenceIcon kind={kind} size={14} />
+      </span>
+      <span className="mt-2 block max-w-[26ch] text-[15px] leading-snug text-ink-2">{children}</span>
+    </Link>
+  );
+}
+
+function Count({ label, value, swatch, accent = false }: { label: string; value: string; swatch?: string; accent?: boolean }) {
+  return (
+    <div className="flex flex-col">
+      <dt className="order-2 mt-2 flex items-start gap-2 text-[15px] leading-snug text-ink-2">
+        {swatch ? <span aria-hidden="true" className={`mt-1.5 h-2 w-4 shrink-0 rounded-full ${swatch}`} /> : null}
+        {label}
+      </dt>
+      <dd className={`amr-display-3 m-0 tabular-nums ${accent ? "text-computational" : "text-ink"}`}>{value}</dd>
     </div>
   );
 }
@@ -520,7 +598,7 @@ function MedicineLinks({
       <LinkGrid items={first} />
       {rest.length ? (
         <details className="mt-2">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-[12px] text-ink">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-display text-[15px] font-semibold text-ink">
             Show all {items.length.toLocaleString("en-GB")}
           </summary>
           <LinkGrid items={rest} />
@@ -535,15 +613,15 @@ const SHOWN = 18;
 
 function LinkGrid({ items }: { items: { moleculeId: string; name: string; detail: string }[] }) {
   return (
-    <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="m-0 grid list-none gap-x-10 p-0 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.moleculeId} className="border-b border-rule-soft">
           <Link
             href={`/investigate/${encodeURIComponent(item.moleculeId)}`}
-            className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-3 py-2 no-underline hover-row"
+            className="flex min-h-14 flex-col justify-center gap-0.5 py-3 no-underline hover-row"
           >
-            <span className="font-display text-[14px] font-semibold text-ink">{medicineName(item.name)}</span>
-            <span className="font-mono text-[11px] text-muted">{item.detail}</span>
+            <span className="font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">{medicineName(item.name)}</span>
+            <span className="text-[13px] text-muted">{item.detail}</span>
           </Link>
         </li>
       ))}

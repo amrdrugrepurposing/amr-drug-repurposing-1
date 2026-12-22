@@ -11,7 +11,6 @@ const BASE_NAV = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/methodology", label: "Methodology" },
-  { href: "/future", label: "Future Vision" },
   { href: "/credits", label: "Credits" },
 ];
 /** Local-only: shown where the docking operations pages exist (see lib/dockingOps). */
@@ -22,10 +21,15 @@ const DOCKING_NAV = { href: "/docking", label: "Docking" };
  * dialog for the whole site is mounted here, so every page shares it and
  * Ctrl K / Cmd K works everywhere.
  *
- * Built from the site's one action shape, the capsule: the brand sits in a
- * capsule chip with the mark, and the navigation is a capsule switch whose ink
- * pill slides to the page you are on. A hairline along the lower edge fills as
- * the page is read.
+ * The header is the site's own button at full size: an ink capsule afloat over
+ * the page, with an ochre disc at its end that opens the search. A small
+ * two-part capsule stands beneath the page you are on, and glides to the one
+ * you point at.
+ *
+ * One row at every width, by design rather than by luck. From lg the pages
+ * sit on the page's centre line between equal columns, with the brand and the
+ * search holding the edges. Below lg the search folds to its lens; below md the
+ * pages fold into the menu.
  */
 export function Header({ showDocking = false }: { showDocking?: boolean }) {
   const NAV = showDocking ? [...BASE_NAV, DOCKING_NAV] : BASE_NAV;
@@ -35,41 +39,30 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
   );
 
   return (
-    <header
-      style={{ viewTransitionName: "site-header" }}
-      className="amr-header sticky top-0 z-40 border-b border-rule bg-[rgba(246,244,239,0.94)] backdrop-blur-[8px]"
-    >
-      <span aria-hidden="true" className="amr-progress" />
-      <div className="mx-auto flex max-w-shell flex-wrap items-center gap-x-3 gap-y-2 md:gap-x-5 px-4 py-2.5 md:px-8 lg:px-12">
-        <Link href="/" aria-label="AMR Drug Repurposing, Smart Screening: overview" className="amr-brand flex items-center gap-3 rounded-full no-underline">
-          <Mark size={36} className="rounded-full" />
-          <span className="flex flex-col leading-none sm:pr-3">
-            <span className="font-display text-[14px] font-semibold tracking-[-0.01em] text-ink sm:text-[15px]">
-              AMR Drug Repurposing
-            </span>
-            <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              Smart Screening
-              <span aria-hidden="true" className="hidden h-px w-3 bg-rule-strong sm:block" />
-              <span className="hidden normal-case tracking-normal sm:inline">research prototype</span>
-            </span>
+    <header style={{ viewTransitionName: "site-header" }} className="amr-header sticky top-0 z-40">
+      <div style={{ ["--n" as string]: NAV.length }} className="amr-header-bar flex items-center justify-between gap-2 md:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <Link href="/" aria-label="AMR Drug Repurposing, Smart Screening: overview" className="amr-brand flex min-h-11 min-w-0 items-center gap-3 justify-self-start no-underline">
+          <Mark size={34} className="shrink-0" />
+          <span className="whitespace-nowrap font-display text-[16px] font-semibold tracking-[-0.02em] text-[#fffef9] max-[374px]:whitespace-normal max-[374px]:text-[14px] max-[374px]:leading-[1.15] md:max-[899px]:hidden">
+            AMR Drug Repurposing
           </span>
         </Link>
 
-        {/* Below md the capsule switch cannot hold every page legibly; the menu
-            button opens them as a bento sheet instead. */}
-        <MobileMenu items={NAV} at={at} />
-
         <nav
           aria-label="Main"
-          className="amr-navpill relative hidden rounded-full md:grid"
+          className="amr-navpill relative hidden md:grid"
           style={{
             gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))`,
             ["--at" as string]: Math.max(at, 0),
-            ["--n" as string]: NAV.length,
           }}
           data-none={at < 0 ? "" : undefined}
         >
-          <span aria-hidden="true" className="amr-navpill-ink" />
+          <span aria-hidden="true" className="amr-navpill-ink">
+            <svg viewBox="0 0 24 8" width="24" height="8">
+              <path d="M11 0H4a4 4 0 0 0 0 8h7Z" fill="#fffef9" />
+              <path d="M13 0h7a4 4 0 0 1 0 8h-7Z" fill="#e07f2e" />
+            </svg>
+          </span>
           {NAV.map((item) => {
             const on = NAV[at]?.href === item.href;
             return (
@@ -77,7 +70,7 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
                 key={item.href}
                 href={item.href}
                 aria-current={on ? "page" : undefined}
-                className="amr-navlink relative z-[1] inline-flex min-h-10 items-center justify-center rounded-full px-1 text-center font-display text-[11px] font-semibold leading-tight no-underline sm:px-4 sm:text-[13px]"
+                className="amr-navlink inline-flex min-h-11 items-center justify-center px-3 font-display text-[15px] font-medium tracking-[-0.01em] no-underline lg:px-4"
               >
                 {item.label}
               </Link>
@@ -85,9 +78,13 @@ export function Header({ showDocking = false }: { showDocking?: boolean }) {
           })}
         </nav>
 
-        <div className="min-w-0 flex-1 basis-[260px] lg:ml-auto lg:max-w-[420px]">
+        <div className="amr-header-search ml-auto min-w-0 md:ml-0 lg:w-full lg:max-w-[176px] xl:max-w-[212px] lg:justify-self-end">
           <SearchTrigger />
         </div>
+
+        {/* Below md the row cannot hold every page legibly; the menu button
+            opens them as a bento sheet instead. */}
+        <MobileMenu items={NAV} at={at} />
         <CommandSearch />
       </div>
     </header>

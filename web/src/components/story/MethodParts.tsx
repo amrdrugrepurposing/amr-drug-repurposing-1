@@ -17,17 +17,23 @@ export function Source({
   glyph: number;
 }) {
   return (
-    <li className="amr-source flex flex-col gap-2 bg-raised p-5">
-      <div className="amr-glyph-slot mb-1 flex h-14 items-center rounded-control bg-paper px-3">
-        <StageGlyph stage={glyph} />
+    <li className="amr-index grid items-center gap-x-10 gap-y-4 border-b border-rule py-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex items-center gap-5">
+        <span className="amr-glyph-slot hidden w-20 shrink-0 sm:block">
+          <StageGlyph stage={glyph} />
+        </span>
+        <h3 className="amr-index-name amr-display-3 m-0 text-balance text-ink">{name}</h3>
       </div>
-      <span className="flex items-center gap-2 font-display text-[16px] font-semibold text-ink">
-        <EvidenceIcon kind={kind} size={11} />
-        {name}
-      </span>
-      <span className="text-[13px] leading-snug text-ink-2">{role}</span>
-      <span className="mt-auto pt-2 font-display text-[24px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{figure}</span>
-      <span className="text-[12px] leading-snug text-muted">{unit}</span>
+      <p className="m-0 flex max-w-[40ch] items-start gap-2.5 text-[15px] leading-relaxed text-ink-2">
+        <span className="mt-1.5">
+          <EvidenceIcon kind={kind} size={11} />
+        </span>
+        {role}
+      </p>
+      <p className="m-0">
+        <span className="amr-display-4 block tabular-nums text-ink">{figure}</span>
+        <span className="mt-1 block text-[14px] leading-snug text-muted">{unit}</span>
+      </p>
     </li>
   );
 }
@@ -77,16 +83,16 @@ export function Journey({
   accent?: boolean;
 }) {
   return (
-    <li className="amr-journey-step relative flex flex-col gap-3 bg-raised p-5" style={{ ["--i" as string]: i }}>
+    <li className="amr-journey-step relative flex flex-col gap-3 border-t border-ink pt-5" style={{ ["--i" as string]: i }}>
       <div className="amr-glyph-slot flex h-12 items-center">
         <StageGlyph stage={glyph} />
       </div>
-      <span className={`font-display text-[clamp(26px,2.8vw,36px)] font-semibold tabular-nums leading-none tracking-[-0.03em] ${accent ? "text-computational" : "text-ink"}`}>
+      <span className={`amr-display-2 tabular-nums ${accent ? "text-computational" : "text-ink"}`}>
         {value}
       </span>
-      <span className="text-[13px] leading-snug text-ink-2">{text}</span>
+      <span className="max-w-[26ch] text-[15px] leading-snug text-ink-2">{text}</span>
       {i < 3 ? (
-        <span aria-hidden="true" className="amr-journey-arrow absolute right-4 top-5 hidden font-mono text-[16px] text-accent lg:block">
+        <span aria-hidden="true" className="amr-journey-arrow absolute right-0 top-8 hidden font-mono text-[16px] text-accent lg:block">
           →
         </span>
       ) : null}
@@ -108,19 +114,21 @@ export function Reading({
   how: string;
 }) {
   return (
-    <div className="flex flex-col rounded-card border border-rule bg-raised p-5 md:p-6">
-      <p className="m-0 flex items-center gap-2 font-display text-[17px] font-semibold text-ink">
-        <EvidenceIcon kind={kind} />
-        {term}
+    <div className="grid gap-x-10 gap-y-5 border-b border-rule py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div>
+        <h3 className="amr-display-4 m-0 flex items-baseline gap-2.5 text-ink">
+          <EvidenceIcon kind={kind} />
+          <span>{term}</span>
+        </h3>
+        <p className="m-0 mt-3 max-w-[42ch] text-[14px] leading-relaxed text-muted">{how}</p>
+      </div>
+      <p className="m-0 text-[16px] leading-relaxed text-ink">
+        <span className="mb-1 block font-display text-[15px] font-semibold">Means</span>
+        {means}
       </p>
-      <p className="m-0 mt-3 text-[14px] leading-relaxed text-ink">
-        <span className="font-semibold">Means:</span> {means}
-      </p>
-      <p className="m-0 mt-2 text-[14px] leading-relaxed text-ink">
-        <span className="font-semibold">Does not mean:</span> {not}
-      </p>
-      <p className="m-0 mt-auto border-t border-rule-soft pt-3 text-[13px] leading-relaxed text-ink-2 [margin-top:0.9rem]">
-        {how}
+      <p className="m-0 text-[16px] leading-relaxed text-ink">
+        <span className="mb-1 block font-display text-[15px] font-semibold text-accent">Does not mean</span>
+        {not}
       </p>
     </div>
   );
@@ -138,12 +146,12 @@ export function State({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-raised p-5">
-      <dt className="flex items-center gap-2 font-display text-[16px] font-semibold text-ink">
+    <div className="border-t border-ink pt-4">
+      <dt className="flex items-center gap-2.5 font-display text-[19px] font-semibold tracking-[-0.01em] text-ink">
         {kind ? <EvidenceIcon kind={kind} /> : <span className="font-display text-[18px] leading-none">{glyph}</span>}
         {term}
       </dt>
-      <dd className="m-0 mt-2 text-[14px] leading-relaxed text-ink-2">{children}</dd>
+      <dd className="m-0 mt-2 text-[15px] leading-relaxed text-ink-2">{children}</dd>
     </div>
   );
 }

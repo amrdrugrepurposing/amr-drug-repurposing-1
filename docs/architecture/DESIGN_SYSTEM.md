@@ -112,7 +112,14 @@ card.
 
 ## 5. Spacing and layout
 
-Chapter gaps on the overview are 80px, 96px from `md`.
+The overview, methodology and credits share one scale (Task 003F, `story.css`,
+"One scale for the four editorial pages"): `.amr-display-1` to `-4` for type
+(tracking tightens from -0.02em to -0.042em and leading closes from 1.15 to
+0.95 as size grows), `.amr-lede` for the paragraph beside a heading,
+`.amr-head` for that pair, `.amr-head-gap` (40 to 64px) under it and
+`.amr-gap` (96 to 160px) between chapters. The dashboard is a working page: it
+uses the same type but a 12-column panel grid (`.amr-board`, `.amr-panel`,
+16px gap, 28px radius) with the figures in the first screen.
 
 Spacing follows a rhythm rather than a grid of arbitrary values: `4, 8, 12, 16,
 20, 24, 32, 40, 56, 72`. Section gaps grow with the importance of the break —
@@ -136,9 +143,8 @@ footer credit links below 360px).
 One pattern, with intentional variants:
 
 - Standard content: `rounded-card border border-rule bg-raised p-5`.
-- Feature surface (the overview's two hero cards): `rounded-feature`, with
-  `.amr-hero-card`'s inset highlight and long shadow. These are the only
-  lifted surfaces on the site.
+- Dashboard panel (`.amr-panel`): raised, no border line, one soft shadow; one
+  panel per screen may be ink (`.amr-panel-ink`).
 - Evidence card: the standard card plus an `EvidenceStatus` mark naming the
   kind of statement it holds.
 - Computational block (`ComputationalBlock`): a dashed indigo rule across the
@@ -161,9 +167,9 @@ they thicken their ochre underline instead.
 
 `ChapterMarker` (`components/evidence/PageSection.tsx`) heads every numbered
 chapter on the long pages: the overview (three chapters), the methodology page
-(six) and the vision page (eight). It reads "02 / 08 — Ecosystem": the number
+(six) and the credits page (seven). It reads "02 / 07 — The disciplines": the number
 in ochre, the count, a 28px rule and the chapter's name, in the mono label
-style. On the methodology and vision pages it repeats the number the chapter
+style. On the methodology page it repeats the number the chapter
 rail shows, so a reader who scrolled into a chapter knows where they are. Added
 in Task 003E; it replaces the earlier rule that `PageSection` carried no
 numbers. The dossier keeps its own "Section B" lettering, which names a fixed
@@ -186,10 +192,11 @@ pulled back by a negative margin, so its hover fill is never a square slab.
 
 `components/story/InkCard.tsx`. Paper type on ink (`bg-ink`), radius
 `feature`, a faint dot field that fades in from the right, and the page's
-own drawing beside the title: `Sieve` (methodology), `Orbit` (future
-vision), the convergence drawing (credits). The accent on ink is a lighter
-ochre, `--ink-ochre: #e3a35f` (8.9:1 on ink), used for one phrase of the
-headline and nothing else. The credits page closes with a second ink card;
+own drawing beside the title: `Sieve` (methodology, capsules passing three
+filters) and the capsule stack (credits). The accent on ink is a lighter
+ochre, `--ink-ochre: #e3a35f` (8.9:1 on ink). `.amr-on-ink` re-answers the
+colour tokens for any component set on ink, so a component is never restyled
+by hand for a dark ground. The credits page closes with a second ink card;
 its links are `.amr-ink-pill`. Drawings carry an `aria-label` that calls them
 an illustration, and their lettering grows on phones (`.amr-ink-label`).
 
@@ -203,11 +210,26 @@ with a number, the name and one line; the current page has an ochre border and
 dot. The sheet wipes down and the tiles rise in (reduced motion: neither).
 Below 380px the button shows its icon only, its name kept for screen readers.
 
-### Credits roll
+### The capsule motif
 
-`/credits` sets people as film credits: a mono role in ochre above a large
-centred name, groups separated by a short rule with an ochre dot. No
-photographs, monograms or cards. The order is the owner's: co-founders, then
+One shape carries the site, always split where it means something: a medicine
+(overview field), a first and a later use (repurposing examples), a part of a
+whole (dataset, candidates panel), a stage (method), a species switch, a
+person's initials (credits). A turned capsule is a repurposing candidate or
+the accent; it is never decoration alone.
+
+### Library field
+
+`LibraryField` opens the overview: a canvas with one capsule per approved
+medicine, edge to edge, in contours around the words by the state the
+candidate rule gives it. It names a medicine under the pointer, opens its
+dossier on click, and the legend beneath filters it. The canvas is hidden from
+assistive technology; the legend holds the counts as text.
+
+### Credits
+
+`/credits` sets each person's name at display size beside a capsule holding
+their initials. No photographs. The order is the owner's: co-founders, then
 the technical lead, then contributors.
 
 ### Not-yet-available records
@@ -227,9 +249,9 @@ hidden input so the form stays a plain GET, and submits on choice.
 ### Research Explorer
 
 The site's one search (`CommandSearch`). It opens from beneath the header as
-part of the page — no centred modal, no dimmed backdrop — with a numbered
-research index, the search and its results, and a preview of the focused
-result. Below 1024px the preview is dropped; below 640px it becomes a sheet.
+part of the page — no centred modal, no dimmed backdrop — with four numbered
+chapters (Medicines, Pathogens, Investigational New Drug, Drug Combination), the search and its results, and a preview of the focused
+result. Below 1180px the preview is dropped; below 640px it becomes a sheet.
 
 ## 7. Motion
 
@@ -244,21 +266,18 @@ Every animation is inside `@media (prefers-reduced-motion: no-preference)`. The
 site is complete without any of them.
 
 **Exception: the editorial pages (Task 003E, at the owner's request).** The
-ink title cards on `/methodology`, `/future` and `/credits`, the chapters of
+ink title cards on `/methodology` and `/credits`, the chapters of
 those pages and the credits roll may use entrances of 420–1000ms. Each still
 runs once, eases out, travels at most 16px and holds nothing a reader needs:
 the content is in the server HTML, and `Reveal` holds back only a block it
-knows is off screen. The one perpetual motion on the site is the Future
-Vision orbit: three bodies turning on 70–160s loops, decorative and labelled
-as an illustration. None of it runs under reduced motion. Working pages
+knows is off screen. No motion on the site is perpetual.
+None of it runs under reduced motion. Working pages
 (dashboard, investigation, dossier, model cards) keep the 320ms ceiling.
 
-**Hover jiggle (overview).** Pointing at the capsule shelf, the molecule or
-a hero card's capsules sets them swinging: a damped rotation of at most 9°
-that settles within a second, rippling along the row. It animates the
-separate `rotate` property on an inner element, so it composes with each
-piece's tilt and never replays the entrance; fine pointers only. Nothing on
-the overview moves vertically on load.
+**Library field (overview).** Capsules take their state in one wave outward
+from the words (about 1.7s, once). Those near the pointer lean away and settle
+back from their current angle, so the motion can be interrupted at any point.
+Under reduced motion the field is drawn complete and does not respond.
 
 `<circle>` strokes are not drawn with `pathLength` dash animation: Chrome did
 not paint them (found on the credits signature). Rings scale and fade instead.

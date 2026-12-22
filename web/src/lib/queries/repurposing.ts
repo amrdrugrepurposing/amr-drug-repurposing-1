@@ -22,6 +22,7 @@ import "server-only";
 
 import { query, queryOne, toNum } from "@/lib/db/client";
 import { ONE_PER_MEDICINE } from "@/lib/queries/investigate";
+import { medicineName } from "@/lib/format";
 import { DISCOVERY_THRESHOLD } from "@/lib/science";
 import { PATHOGEN_KEYS, type PathogenKey } from "@/lib/types";
 import type { ExistingUse, UseStatus } from "@/lib/existing-use";
@@ -195,6 +196,31 @@ export interface RepurposingSummary {
     needsReview: number;
     candidates: number;
   }[];
+}
+
+/** How the library falls out of the candidate rule; the four parts sum to it. */
+export type LibraryFieldStatus = "candidate" | "antimicrobial" | "review" | "below";
+export type LibraryFieldEntry = [moleculeId: string, name: string, status: LibraryFieldStatus];
+
+/**
+ * Every library medicine once, with where the candidate rule puts it. The same
+ * filter and floor as `getRepurposingSummary`, so the parts match its counts.
+ */
+export async function getLibraryField(): Promise<LibraryFieldEntry[]> {
+  const cand = candidateFilter();
+  const rows = await query<Record<string, unknown>>(
+    `select one.molecule_id, d.generic_name,
+            case when ${cand.sql} then 'candidate'
+                 when one.molecule_id not in (select p.molecule_id from predictions p ${ACTIVE}
+                                               where p.probability >= ?) then 'below'
+                 when one.molecule_id in (select molecule_id from medicine_use_status
+                                           where is_antibacterial = 'true') then 'antimicrobial'
+                 else 'review' end as status
+       from ${ONE_PER_MEDICINE} one join drugs d on d.drug_id = one.drug_id
+      order by d.generic_name, one.molecule_id`,
+    [...cand.params, DISCOVERY_THRESHOLD],
+  );
+  return rows.map((r) => [String(r.molecule_id), medicineName(String(r.generic_name)), r.status as LibraryFieldStatus]);
 }
 
 export async function getRepurposingSummary(): Promise<RepurposingSummary> {

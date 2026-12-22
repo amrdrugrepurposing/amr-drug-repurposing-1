@@ -13,7 +13,6 @@ const NOTES: Record<string, string> = {
   "/": "What this project is, in one page",
   "/dashboard": "Counts, coverage and registered studies",
   "/methodology": "Sources, models, evidence and limits",
-  "/future": "Plans, each marked as not built",
   "/credits": "The people, sources and software",
   "/docking": "Local docking operations",
 };
@@ -50,9 +49,9 @@ export function MobileMenu({ items, at }: { items: Item[]; at: number }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="amr-menu"
-        className="amr-menu-btn ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-rule-strong bg-raised px-3 font-display text-[13px] font-semibold text-ink min-[380px]:pl-4 md:hidden"
+        className="amr-menu-btn inline-flex shrink-0 min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-3 font-display text-[13px] font-semibold text-[#fffef9] min-[440px]:pl-4 md:hidden"
       >
-        <span className="max-[379px]:sr-only">Menu</span>
+        <span className="max-[439px]:sr-only">Menu</span>
         <span aria-hidden="true" className="amr-menu-icon" data-open={open ? "" : undefined}>
           <span />
           <span />
@@ -93,8 +92,10 @@ export function MobileMenu({ items, at }: { items: Item[]; at: number }) {
               {items.map((item, i) => {
                 const on = i === at;
                 const first = i === 0;
+                // An even count leaves the last tile alone on its row: it takes the whole row.
+                const wide = first || (i === items.length - 1 && items.length % 2 === 0);
                 return (
-                  <li key={item.href} className={`amr-menu-tile ${first ? "col-span-2" : ""}`} style={{ ["--i" as string]: i }}>
+                  <li key={item.href} className={`amr-menu-tile ${wide ? "col-span-2" : ""}`} style={{ ["--i" as string]: i }}>
                     <Link
                       href={item.href}
                       aria-current={on ? "page" : undefined}

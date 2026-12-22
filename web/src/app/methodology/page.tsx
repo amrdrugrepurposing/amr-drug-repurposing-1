@@ -61,7 +61,7 @@ export default async function Methodology() {
   return (
     <Page>
       <InkCard kicker="Methodology" figure={<Sieve />}>
-        <h1 className="m-0 mt-6 max-w-[14ch] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-semibold leading-[0.98] tracking-[-0.04em]">
+        <h1 className="amr-display-1 m-0 mt-6 max-w-[12ch] text-balance !text-[clamp(2.5rem,6vw,5.75rem)]">
           Methodology and <span className="amr-ink-ochre">model transparency.</span>
         </h1>
         <p className="m-0 mt-7 max-w-[52ch] text-[16px] leading-relaxed text-paper/75">
@@ -71,7 +71,7 @@ export default async function Methodology() {
         </p>
       </InkCard>
 
-      <ol className="amr-journey m-0 mt-8 grid list-none grid-cols-2 gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 lg:grid-cols-4">
+      <ol className="amr-journey m-0 mt-10 grid list-none grid-cols-2 gap-x-8 gap-y-10 p-0 md:mt-14 lg:grid-cols-4">
         <Journey i={0} value={n(labelled)} text="labelled laboratory records to learn from" glyph={1} />
         <Journey i={1} value="4" text="models, one per pathogen species" glyph={2} />
         <Journey i={2} value={n(figures.libraryPredictions)} text={`predictions for ${n(summary.medicines)} approved medicines`} glyph={3} />
@@ -80,24 +80,26 @@ export default async function Methodology() {
 
       <GlassNav items={nav} />
 
-      <div className="mt-16 grid gap-24">
+      <div className="mt-20 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[clamp(96px,11vw,160px)]">
         {/* 1 ------------------------------------------------------------- */}
         <PageSection
           id="approach" nav={nav}
           title="Research approach"
           lead="A computational screen of medicines that are already approved, against four bacterial species. It produces leads for a laboratory, and says so on every page."
         >
-          <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
-            <Card tone="documented" head="It does">
-              <li>Score approved medicines for four bacteria.</li>
-              <li>Gather the public record, labelled by kind.</li>
-              <li>Show model provenance and limits beside each score.</li>
-            </Card>
-            <Card tone="unavailable" head="It does not" dashed>
-              <li>Show a medicine treats or cures infection.</li>
-              <li>Cover resistant strains or give dosing advice.</li>
-              <li>Show a score is a probability a patient responds.</li>
-            </Card>
+          <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
+            {APPROACH.map((a) => (
+              <div key={a.head}>
+                <h3 className={`amr-claim amr-display-3 m-0 ${a.does ? "amr-claim-does" : "amr-claim-not"}`}>{a.head}</h3>
+                <ul className="m-0 mt-6 list-none p-0">
+                  {a.items.map((t) => (
+                    <li key={t} className="border-b border-rule py-4 text-[17px] leading-snug text-ink">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </PageSection>
 
@@ -107,7 +109,7 @@ export default async function Methodology() {
           title="Data sources and provenance"
           lead="Every figure on the site traces to one of these sources. The counts are read live from the database, not written into the page."
         >
-          <ul className="m-0 grid list-none gap-px overflow-hidden rounded-card border border-rule bg-rule p-0 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="m-0 list-none border-t border-ink p-0">
             <Source
               name="ChEMBL"
               glyph={1}
@@ -157,7 +159,7 @@ export default async function Methodology() {
               kind="computational"
             />
           </ul>
-          <p className="m-0 mt-5 max-w-[66ch] text-[14px] leading-relaxed text-muted">
+          <p className="m-0 mt-6 max-w-[66ch] text-[15px] leading-relaxed text-muted">
             The {n(figures.validMolecules)} molecular structures and the {n(summary.medicines)} approved
             medicines are different populations. They are never added together.
           </p>
@@ -356,26 +358,26 @@ export default async function Methodology() {
             probability of clinical benefit.
           </p>
 
-          <div className="mt-8">
-            <p className="m-0 mb-3 font-display text-[15px] font-semibold text-ink">
+          <div className="mt-16">
+            <h3 className="amr-display-4 m-0 mb-6 text-ink">
               Four questions a score cannot answer alone
-            </p>
-            <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            </h3>
+            <ul className="m-0 grid list-none gap-x-8 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
               {CONCEPTS.map((c) => (
-                <li key={c.head} className="amr-card border border-rule bg-raised p-4">
+                <li key={c.head} className="border-t border-ink pt-4">
                   <EvidenceStatus kind={c.kind} label={c.state} />
-                  <p className="m-0 mt-2 font-display text-[15px] font-semibold text-ink">{c.head}</p>
-                  <p className="m-0 mt-1 text-[12.5px] leading-snug text-ink-2">{c.body}</p>
+                  <p className="m-0 mt-4 font-display text-[19px] font-semibold tracking-[-0.01em] text-ink">{c.head}</p>
+                  <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-ink-2">{c.body}</p>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-8">
-            <p className="m-0 mb-3 font-display text-[15px] font-semibold text-ink">Known limits</p>
-            <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-16">
+            <h3 className="amr-display-4 m-0 mb-6 text-ink">Known limits</h3>
+            <ul className="m-0 grid list-none gap-x-16 border-t border-ink p-0 md:grid-cols-2">
               {LIMITS.map((l) => (
-                <li key={l} className="amr-card border border-rule bg-sunken p-4 text-[13px] leading-snug text-ink-2">
+                <li key={l} className="border-b border-rule py-4 text-[15px] leading-relaxed text-ink-2">
                   {l}
                 </li>
               ))}
@@ -397,7 +399,7 @@ export default async function Methodology() {
           title="Understanding scientific evidence"
           lead="The site keeps eight kinds of evidence apart and never merges them into a single verdict. This is how to read each one."
         >
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="border-t border-ink">
             <Reading
               kind="computational"
               term="AI-predicted activity, e.g. 81%"
@@ -428,7 +430,7 @@ export default async function Methodology() {
             />
           </div>
 
-          <dl className="m-0 mt-6 grid gap-px overflow-hidden rounded-card border border-rule bg-rule md:grid-cols-3">
+          <dl className="m-0 mt-16 grid gap-x-10 gap-y-8 md:grid-cols-3">
             <State kind="none" term="No evidence found">
               The source was searched and nothing matched. It is not the same as &ldquo;does not work&rdquo;.
             </State>
@@ -441,16 +443,16 @@ export default async function Methodology() {
             </State>
           </dl>
 
-          <div className="mt-10">
-            <p className="m-0 mb-3 font-display text-[15px] font-semibold text-ink">The eight kinds</p>
+          <div className="mt-16">
+            <h3 className="amr-display-4 m-0 mb-6 text-ink">The eight kinds</h3>
             <EvidenceLegend kinds={EVIDENCE_CLASSES} />
           </div>
 
-          <div className="mt-10">
-            <p className="m-0 mb-3 font-display text-[15px] font-semibold text-ink">
+          <div className="mt-16">
+            <h3 className="amr-display-4 m-0 mb-6 text-ink">
               Docking: a structural hypothesis, nothing measured
-            </p>
-            <div className="grid gap-3 sm:grid-cols-3">
+            </h3>
+            <div className="grid gap-4 md:grid-cols-3">
               <Card tone="structural" head="Method">
                 <li>AutoDock Vina 1.2.5, CPU.</li>
                 <li>One solved protein per organism, taken from the PDB.</li>
@@ -463,7 +465,7 @@ export default async function Methodology() {
                 <li>{DOCKING_SCREENING_TARGET_KCAL_MOL.toFixed(1)} kcal/mol is this project&rsquo;s own mark, not a universal cutoff.</li>
               </Card>
               <Card tone="future" head="Later" dashed>
-                <li>Other engines need independent review. <Link href="/future#compute">Future Vision</Link></li>
+                <li>Other engines need independent review before any result could be shown here.</li>
               </Card>
             </div>
           </div>
@@ -522,7 +524,7 @@ export default async function Methodology() {
         </PageSection>
       </div>
 
-      <div className="mt-20 flex flex-wrap gap-3">
+      <div className="amr-gap flex flex-wrap gap-3">
         <Link href="/dashboard" className="amr-btn">
           Open the dashboard <span data-arrow aria-hidden="true">→</span>
         </Link>
@@ -548,10 +550,10 @@ function Disclosure({ summary, children }: { summary: string; children: React.Re
 
 function Card({ tone, head, dashed, children }: { tone: EvidenceClass; head: string; dashed?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`amr-card border bg-raised p-4 ${dashed ? "border-dashed border-rule-strong" : "border-rule"}`}>
+    <div className={`amr-card border bg-raised p-6 ${dashed ? "border-dashed border-rule-strong" : "border-rule"}`}>
       <EvidenceMark kind={tone} />
-      <p className="m-0 mt-2 font-display text-[15px] font-semibold text-ink">{head}</p>
-      <ul className="m-0 mt-1.5 grid list-disc gap-1 pl-4 text-[12.5px] leading-snug text-ink-2">{children}</ul>
+      <p className="m-0 mt-3 font-display text-[17px] font-semibold text-ink">{head}</p>
+      <ul className="m-0 mt-2 grid list-disc gap-1.5 pl-4 text-[15px] leading-relaxed text-ink-2">{children}</ul>
     </div>
   );
 }
@@ -570,6 +572,27 @@ const CONCEPTS: { head: string; body: string; state: string; kind: EvidenceClass
   { head: "Calibration", body: "Does 0.7 mean 70% active? Not corrected: scores are model scores.", state: "Poor to moderate", kind: "unavailable" },
   { head: "Uncertainty", body: "How unsure is it about one molecule? Not stored.", state: "Unavailable", kind: "unavailable" },
   { head: "Effectiveness", body: "Does it work in a patient? Outside what this site can say.", state: "Out of scope", kind: "unavailable" },
+];
+
+const APPROACH = [
+  {
+    head: "It does",
+    does: true,
+    items: [
+      "Score approved medicines for four bacteria.",
+      "Gather the public record, labelled by kind.",
+      "Show model provenance and limits beside each score.",
+    ],
+  },
+  {
+    head: "It does not",
+    does: false,
+    items: [
+      "Show a medicine treats or cures infection.",
+      "Cover resistant strains or give dosing advice.",
+      "Show a score is a probability a patient responds.",
+    ],
+  },
 ];
 
 const LIMITS = [

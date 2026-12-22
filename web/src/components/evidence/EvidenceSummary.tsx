@@ -9,14 +9,20 @@ const STATE: Record<SummaryState, string> = {
   "could-not-load": "Could not load",
 };
 
-/** Section I. One row per kind of evidence; the state is written out, not coloured. */
-export function EvidenceSummary({ rows }: { rows: SummaryRow[] }) {
+/**
+ * Section F. One row per kind of evidence; the state is written out, not
+ * coloured. Laboratory records are counted here and read at their source: the
+ * dossier has no section of its own for them (Task 003F), so that row carries
+ * the old `#experimental` anchor and links to the medicine in ChEMBL.
+ */
+export function EvidenceSummary({ rows, chemblHref }: { rows: SummaryRow[]; chemblHref: string | null }) {
   return (
     <ul className="m-0 grid list-none gap-0 border-y border-rule p-0">
       {rows.map((r) => (
         <li
           key={r.title}
-          className="grid items-baseline gap-x-5 gap-y-0.5 border-b border-rule-soft py-2 last:border-b-0 lg:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto]"
+          id={r.kind === "experimental" ? "experimental" : undefined}
+          className="grid scroll-mt-28 items-baseline gap-x-5 gap-y-0.5 border-b border-rule-soft py-2 last:border-b-0 lg:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto]"
         >
           {/* The mark carries the evidence class by shape; the class is still
               written out, so nothing rests on colour. Six boxed cards cost a
@@ -38,7 +44,11 @@ export function EvidenceSummary({ rows }: { rows: SummaryRow[] }) {
           <p className="m-0 text-[12px] leading-snug text-ink-2">{r.text}</p>
           <p className="m-0 flex items-baseline gap-4 whitespace-nowrap text-[12px] lg:justify-end">
             <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{STATE[r.state]}</span>
-            <a href={`#${r.anchor}`}>Go to section</a>
+            {r.anchor ? (
+              <a href={`#${r.anchor}`}>Go to section</a>
+            ) : chemblHref ? (
+              <a href={chemblHref} target="_blank" rel="noreferrer">Open in ChEMBL ↗</a>
+            ) : null}
           </p>
         </li>
       ))}

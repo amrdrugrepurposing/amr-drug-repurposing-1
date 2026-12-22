@@ -6,6 +6,4 @@
 const CHEMBL = "https://www.ebi.ac.uk/chembl/explore";
 
 export const chemblCompound = (id: string) => `${CHEMBL}/compound/${encodeURIComponent(id)}`;
-export const chemblAssay = (id: string) => `${CHEMBL}/assay/${encodeURIComponent(id)}`;
-export const chemblDocument = (id: string) => `${CHEMBL}/document/${encodeURIComponent(id)}`;
 export const pdbStructure = (id: string) => `https://www.rcsb.org/structure/${encodeURIComponent(id)}`;

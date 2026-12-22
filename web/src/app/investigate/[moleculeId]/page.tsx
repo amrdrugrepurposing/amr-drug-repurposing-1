@@ -5,12 +5,10 @@ import { CandidateList, ComputationalBlock } from "@/components/investigate";
 import { ClinicalEvidence } from "@/components/evidence/ClinicalEvidence";
 import { DossierNav, DossierSection } from "@/components/evidence/DossierSection";
 import { EvidenceSummary } from "@/components/evidence/EvidenceSummary";
-import { ExperimentalEvidence } from "@/components/evidence/ExperimentalEvidence";
-import { MedicalBackground } from "@/components/evidence/MedicalBackground";
+import { ApprovedUse, MedicalRecord } from "@/components/evidence/MedicalBackground";
 import { MedicineIntelligenceHeader } from "@/components/evidence/MedicineIntelligenceHeader";
 import { PredictionInterpretation } from "@/components/evidence/PredictionInterpretation";
 import { PredictionSummary } from "@/components/evidence/PredictionSummary";
-import { ResearchLimitations } from "@/components/evidence/ResearchLimitations";
 import { DockingExplainer, DockingProvenance, DockingRuler } from "@/components/evidence/StructuralEvidence";
 import { Page } from "@/components/primitives";
 import { RememberVisit } from "@/components/search/CommandSearch";
@@ -45,6 +43,7 @@ import {
 } from "@/lib/science";
 import { isPathogenKey, PATHOGEN_KEYS, type PathogenKey } from "@/lib/types";
 import { chemblCompound, pdbStructure } from "@/lib/links";
+import { jsonLd, SITE_URL } from "@/lib/site";
 import { firstValue, numberParam, withParams, type RawSearchParams } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +51,7 @@ export const dynamic = "force-dynamic";
 const STUDY_STATUS = ["open", "finished", "stopped"] as const;
 
 /**
- * One medicine as a research dossier, sections A to I. Every medicine opens
+ * One medicine as a research dossier, sections A to F. Every medicine opens
  * at a URL that names it, so a result survives a refresh or a share. Each
  * section holds one kind of evidence (see `lib/evidence.ts`) and the sections
  * are never merged into a single score.
@@ -61,7 +60,12 @@ const STUDY_STATUS = ["open", "finished", "stopped"] as const;
 export async function generateMetadata(props: { params: Promise<{ moleculeId: string }> }) {
   const { moleculeId } = await props.params;
   const medicine = await getMedicineByMoleculeId(decodeURIComponent(moleculeId)).catch(() => null);
-  return { title: medicine ? `${medicineName(medicine.genericName)} · AMR Drug Repurposing` : "Medicine not found · AMR Drug Repurposing" };
+  if (!medicine) return { title: "Medicine not found · AMR Drug Repurposing" };
+  const name = medicineName(medicine.genericName);
+  return {
+    title: `${name} · AMR Drug Repurposing`,
+    description: `${name}: recorded medical use, AI-predicted activity against four drug-resistant bacteria, and registered studies. A research record, not medical advice.`,
+  };
 }
 
 export default async function MedicinePage(props: {
@@ -179,7 +183,13 @@ export default async function MedicinePage(props: {
   const name = medicineName(medicine.genericName);
   const brandNames = [...new Set(brands.map((b) => b.brandName).filter((b): b is string => !!b).map(medicineName))];
   const use = usesMap?.get(moleculeId);
-  const reading = readMedicalBackground(use ?? null);
+  const reading = usesFailed
+    ? {
+        ...readMedicalBackground(null),
+        roleLabel: "Classification could not be loaded",
+        summary: "The classification records could not be read right now. This is a loading problem, not a finding.",
+      }
+    : readMedicalBackground(use ?? null);
   const labTotal = measured ? PATHOGEN_KEYS.reduce((a, k) => a + (measured[k]?.records ?? 0), 0) : null;
   const product = (medicine.dosageForm ?? medicine.route ?? "")
     .split(";")
@@ -243,23 +253,33 @@ export default async function MedicinePage(props: {
   });
   const latest = predictions.map((p) => p.predictedAt).sort().at(-1);
 
-  // The letters follow the page, top to bottom: A is the identity header, and
-  // the evidence summary closes the dossier because it summarises what came
-  // before it. A letter names a position, so it is never left out of order.
+  // The letters follow the page, top to bottom: A is the header (identity,
+  // approved use, structure), and the evidence summary closes the dossier
+  // because it summarises what came before it.
   const nav = [
+    { id: "identity", letter: "A", label: "Medicine" },
     { id: "predictions", letter: "B", label: "Predictions" },
     { id: "structural", letter: "C", label: "Docking" },
     { id: "understanding", letter: "D", label: "Meaning" },
-    { id: "background", letter: "E", label: "Approved use" },
-    { id: "experimental", letter: "F", label: "Laboratory" },
-    { id: "clinical", letter: "G", label: "Studies" },
-    { id: "limitations", letter: "H", label: "Cannot show" },
-    { id: "summary", letter: "I", label: "Evidence summary" },
+    { id: "clinical", letter: "E", label: "Studies" },
+    { id: "summary", letter: "F", label: "Evidence summary" },
   ];
 
   return (
     <Page>
       <RememberVisit label={name} href={`/investigate/${encodeURIComponent(moleculeId)}`} note="Medicine dossier" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Overview", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name },
+            ],
+          }),
+        }}
+      />
       <MedicineIntelligenceHeader
         moleculeId={moleculeId}
         name={name}
@@ -275,9 +295,13 @@ export default async function MedicinePage(props: {
           { label: "Lab records", value: measuredFailed || labTotal === null ? "—" : n(labTotal) },
           { label: "Organisms scored", value: `${predicted.length} of 4` },
         ]}
+        approvedUse={<ApprovedUse use={use} name={name} failed={usesFailed} />}
       />
+      <div className="mt-8">
+        <MedicalRecord use={use} />
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-6">
         <DossierNav items={nav} />
       </div>
 
@@ -461,26 +485,13 @@ export default async function MedicinePage(props: {
         </ComputationalBlock>
         </div>
 
-        <DossierSection id="background" letter="E" title="Approved medical use" kind="documented" folded>
-          {usesFailed ? (
-            <QueryUnavailable>Could not load the classification records right now.</QueryUnavailable>
-          ) : (
-            <MedicalBackground use={use} name={name} />
-          )}
-        </DossierSection>
-
-        <DossierSection id="experimental" letter="F" title="Laboratory measurements" kind="experimental" folded>
-          <ExperimentalEvidence
-            moleculeId={moleculeId}
-            measured={measuredFailed ? undefined : measured}
-            pathogenLabels={Object.fromEntries(pathogens.map((p) => [p.key, p.label]))}
-            failed={measuredFailed}
-            chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null}
-            name={name}
-          />
-        </DossierSection>
-
-        <DossierSection id="clinical" letter="G" title="Registered studies" kind="registered" lead="A registry record shows a study was registered. It does not show what the study found.">
+        <DossierSection
+          id="clinical"
+          letter="E"
+          title="Registered studies"
+          kind="registered"
+          lead="A registry record shows a study was registered. It does not show what the study found: no published results are stored here, so Completed never means the study succeeded."
+        >
           <ClinicalEvidence
             path={path}
             params={params}
@@ -494,14 +505,16 @@ export default async function MedicinePage(props: {
           />
         </DossierSection>
 
-        <DossierSection id="limitations" letter="H" title="What this cannot show" kind="unavailable" kindLabel="What is unavailable" folded>
-          <ResearchLimitations />
-        </DossierSection>
-
-        {/* Section I last: the ledger reads as a conclusion once every kind of
+        {/* Section F last: the ledger reads as a conclusion once every kind of
             evidence above it has been seen. */}
-        <DossierSection id="summary" letter="I" title="Evidence summary" lead="Separate kinds of evidence, never added into one score." folded>
-          <EvidenceSummary rows={summary} />
+        <DossierSection
+          id="summary"
+          letter="F"
+          title="Evidence summary"
+          lead="Separate kinds of evidence, never added into one score. A missing record means not found or not captured here, never no effect."
+          folded
+        >
+          <EvidenceSummary rows={summary} chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null} />
         </DossierSection>
       </div>
 

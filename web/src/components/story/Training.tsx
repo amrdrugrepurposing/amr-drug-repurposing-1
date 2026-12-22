@@ -25,7 +25,7 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
   return (
     <div className="flex flex-col gap-4">
       {/* 1 · The ruler ------------------------------------------------------ */}
-      <Reveal className="amr-train rounded-card border border-rule bg-raised p-5 md:p-7">
+      <Reveal className="amr-train amr-panel">
         <StepHead n="1" title="Each laboratory measurement becomes a label">
           A record says how much of a molecule it took to stop the pathogen growing. Less is more
           potent.
@@ -37,7 +37,7 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
             <span />
             <span className="text-right">less potent</span>
           </div>
-          <div className="relative mt-2 grid grid-cols-[2fr_1fr_2fr] gap-px overflow-hidden rounded-control border border-rule bg-rule">
+          <div className="relative mt-2 grid grid-cols-[2fr_1fr_2fr] gap-1 overflow-hidden rounded-[36px] md:rounded-full">
             <Zone
               tone="active"
               title="Active"
@@ -69,7 +69,7 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 2 · Per pathogen -------------------------------------------------- */}
-        <Reveal className="amr-train rounded-card border border-rule bg-raised p-5 md:p-7">
+        <Reveal className="amr-train amr-panel">
           <StepHead n="2" title="One model per pathogen, each with its own records">
             The bar is every labelled record for that species. The ochre line beneath is the share
             measured on a named resistant strain.
@@ -88,15 +88,15 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
                       {n(p.actives)} active · {n(p.inactives)} inactive
                     </span>
                   </div>
-                  <div className="mt-2 flex h-3" style={{ width: `${(total / maxTotal) * 100}%` }}>
+                  <div className="mt-2 flex h-4 overflow-hidden rounded-full border border-experimental" style={{ width: `${(total / maxTotal) * 100}%` }}>
                     <span className="amr-train-bar block h-full bg-experimental" style={{ width: `${(p.actives / total) * 100}%` }} />
                     <span
-                      className="amr-train-bar block h-full border border-experimental bg-raised"
+                      className="amr-train-bar block h-full bg-raised"
                       style={{ width: `${(p.inactives / total) * 100}%` }}
                     />
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className="block h-[3px] bg-accent" style={{ width: `${Math.max(share, 0.6)}%`, opacity: share ? 1 : 0.35 }} />
+                    <span className="block h-1 rounded-full bg-accent" style={{ width: `${Math.max(share, 0.6)}%`, opacity: share ? 1 : 0.35 }} />
                     <span className="font-mono text-[11px] tabular-nums text-accent">
                       {share.toFixed(1)}% resistant strain
                     </span>
@@ -112,7 +112,7 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
         </Reveal>
 
         {/* 3 · The learning step --------------------------------------------- */}
-        <Reveal className="amr-train amr-learn rounded-card border border-rule bg-raised p-5 md:p-7">
+        <Reveal className="amr-train amr-learn amr-panel">
           <StepHead n="3" title="It learns a pattern, then estimates for medicines it has not seen">
             Labelled structures go in as fingerprints. The model learns which structural features go
             with activity, then scores each approved medicine.
@@ -130,17 +130,17 @@ export function Training({ data, threshold }: { data: TrainingFigures; threshold
 
       {/* For / not for ------------------------------------------------------ */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-card border border-rule bg-raised p-5 md:p-6">
-          <p className="m-0 font-display text-[16px] font-semibold text-ink">What the models are for</p>
-          <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-[14px] leading-snug text-ink-2">
+        <div className="amr-panel">
+          <p className="m-0 font-display text-[21px] font-semibold tracking-[-0.015em] text-ink">What the models are for</p>
+          <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0 text-[15px] leading-snug text-ink-2">
             <li className="flex gap-2.5"><Tick />Sorting the approved-medicine library into a short list worth testing in the laboratory.</li>
             <li className="flex gap-2.5"><Tick />Comparing medicines against one of the four species the models cover.</li>
             <li className="flex gap-2.5"><Tick />Pointing at structures that resemble molecules already measured as active.</li>
           </ul>
         </div>
-        <div className="rounded-card border border-rule bg-raised p-5 md:p-6">
-          <p className="m-0 font-display text-[16px] font-semibold text-ink">What they cannot tell you</p>
-          <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-[14px] leading-snug text-ink-2">
+        <div className="amr-panel">
+          <p className="m-0 font-display text-[21px] font-semibold tracking-[-0.015em] text-ink">What they cannot tell you</p>
+          <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0 text-[15px] leading-snug text-ink-2">
             <li className="flex gap-2.5"><Cross />Whether a medicine treats an infection in a patient.</li>
             <li className="flex gap-2.5"><Cross />Whether it works against the resistant strain specifically.</li>
             <li className="flex gap-2.5"><Cross />What dose would be needed, or whether that dose is safe.</li>
@@ -160,8 +160,8 @@ function StepHead({ n, title, children }: { n: string; title: string; children: 
         {n}
       </span>
       <div>
-        <h3 className="m-0 font-display text-[18px] font-semibold leading-snug text-ink">{title}</h3>
-        <p className="m-0 mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-ink-2">{children}</p>
+        <h3 className="m-0 font-display text-[21px] font-semibold leading-snug tracking-[-0.015em] text-ink">{title}</h3>
+        <p className="m-0 mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{children}</p>
       </div>
     </div>
   );
@@ -183,9 +183,9 @@ function Zone({
       ? "bg-[color-mix(in_oklab,var(--color-experimental)_14%,var(--color-raised))]"
       : tone === "ambiguous"
         ? "amr-hatch"
-        : "bg-raised";
+        : "bg-sunken";
   return (
-    <div className={`amr-zone flex flex-col gap-1.5 px-3 py-4 md:px-5 ${bg}`} data-tone={tone}>
+    <div className={`amr-zone flex min-h-[128px] flex-col justify-center gap-1.5 px-4 py-4 md:px-8 md:first:pl-12 ${bg}`} data-tone={tone}>
       <span className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
         {tone === "active" ? <span className="h-2.5 w-2.5 bg-experimental" /> : null}
         {tone === "inactive" ? <span className="h-2.5 w-2.5 border border-experimental" /> : null}
@@ -298,7 +298,7 @@ function LearningDiagram({ threshold }: { threshold: string }) {
           <path d="M404 84 L412 98 H396 Z" fill="none" stroke="var(--color-computational)" strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M404 98 V110" stroke="var(--color-computational)" strokeWidth="1.2" />
         </g>
-        <text className="amr-learn-label" x="436" y="146" textAnchor="end" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">AI-predicted activity</text>
+        <text className="amr-learn-label" x="436" y="160" textAnchor="end" fontFamily="var(--font-mono)" fontSize="12" fill="var(--color-muted)">AI-predicted activity</text>
       </g>
     </svg>
     {/* Below 480px the drawing is too small for its lettering, so it keeps the

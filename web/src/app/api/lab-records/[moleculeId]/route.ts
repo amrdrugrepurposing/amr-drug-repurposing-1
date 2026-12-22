@@ -5,9 +5,9 @@ import { getLabRecords } from "@/lib/queries/investigate";
 /**
  * One medicine's laboratory records, with their ChEMBL sources.
  *
- * Fetched when a reader opens the records panel rather than shipped inside
- * every medicine page: a page carries its markup twice (HTML and React
- * payload), and 150 rows of it is most of a page nobody asked to expand.
+ * No page calls this since the dossier's laboratory section was removed
+ * (Task 003F). It is kept, with its test, as the public read path to the
+ * records behind the counts the dossier still shows.
  */
 export async function GET(
   _request: Request,

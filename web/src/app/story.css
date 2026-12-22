@@ -45,151 +45,137 @@
 }
 
 /* Narrow screens: a vertical spine, glyph on the left, text beside it. */
+/* The method as a strip of capsules standing in the dark: five filled, each
+   topped in the colour of its evidence, and the sixth pocket left empty. */
+.amr-room {
+  padding: 40px 12px 12px;
+  border-radius: 28px;
+  background: var(--color-ink);
+}
+.amr-room-head {
+  padding-inline: 12px;
+}
+.amr-node-figure {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.amr-nodes {
+  --dome: 150px;
+  gap: 12px;
+}
 .amr-node {
   position: relative;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 18px;
-  padding-bottom: 32px;
+  z-index: calc(6 - var(--i));
+  padding: 8px 8px 28px;
+  border-radius: 120px 120px 28px 28px;
+  background: var(--color-raised);
+}
+.amr-node-text {
+  padding: 20px 16px 0;
 }
 .amr-node .amr-glyph {
-  height: 72px;
-  padding: 6px 10px;
+  width: 100%;
+  height: var(--dome);
+  padding: 20px 16px 8px;
+  border: 0;
+  border-radius: 112px 112px 12px 12px;
+  background: color-mix(in oklab, var(--tone) 13%, var(--color-raised));
 }
+.amr-node-lab {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 12%, transparent);
+  outline: 1.5px dashed var(--color-muted);
+  outline-offset: -1.5px;
+}
+.amr-node-lab .amr-glyph {
+  background: transparent;
+}
+/* Each stage hands on to the next. */
 .amr-node:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: 47px;
-  top: 72px;
-  bottom: 0;
-  width: 1.5px;
-  background: var(--color-ink);
+  z-index: 1;
+  bottom: -22px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  border: 4px solid #12130f;
+  border-radius: 50%;
+  background: var(--color-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
 }
-.amr-node[data-stage="5"]::after {
-  background: repeating-linear-gradient(var(--color-ink) 0 5px, transparent 5px 9px);
-}
-.amr-track,
-.amr-track-dashed,
-.amr-tracer {
-  display: none;
-}
-
-/* Wide screens: six columns on one line. */
-@media (min-width: 1024px) {
-  /* The columns share a baseline: the figure line of every stage sits on the
-     same row, however long the stage's description runs. */
-  /* Stages are columns inside the one card, divided by a hairline rather
-     than boxed each on their own. */
-  .amr-node {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 0 18px;
+@media (min-width: 640px) {
+  .amr-nodes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 8px;
   }
-  .amr-node + .amr-node {
-    border-left: 1px solid var(--color-rule-soft);
+  .amr-node {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    align-content: start;
+    margin-bottom: 8px;
   }
   .amr-node-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    margin-top: 14px;
+    display: contents;
   }
-  .amr-node .amr-glyph {
-    height: 84px;
-    padding: 8px 14px;
+  .amr-node-text > * {
+    margin-inline: 12px;
   }
-  .amr-node::after {
-    display: none;
-  }
-  .amr-track,
-  .amr-track-dashed {
-    display: block;
-    position: absolute;
-    top: 41px;
-    height: 1.5px;
-    z-index: 0;
-  }
-  .amr-track {
-    left: calc(100% / 12);
-    width: calc(100% * 4 / 6);
-    background: var(--color-ink);
-    transform-origin: left center;
-  }
-  .amr-track-dashed {
-    left: calc(100% * 9 / 12);
-    width: calc(100% / 6);
-    background: repeating-linear-gradient(90deg, var(--color-ink) 0 6px, transparent 6px 11px);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .amr-node:hover .amr-glyph {
-    border-color: var(--color-ink);
-    background-color: var(--color-pure);
-  }
-  .amr-node-lab:hover .amr-glyph {
-    background: repeating-linear-gradient(-45deg, var(--color-pure) 0 7px, var(--color-sunken) 7px 8px);
-  }
-
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-  /* The line runs out from the first stage, then a tracer travels it and
-     each stage it reaches is outlined in ink. It stops at stage 05: the
-     project went no further. */
-  .amr-tracer {
-    display: block;
+  /* The stage's number sits in the corner of its dome. */
+  .amr-node-text > :first-child {
     position: absolute;
     z-index: 2;
-    top: 36px;
-    left: calc(100% / 12);
-    width: 11px;
-    height: 11px;
-    margin-left: -5.5px;
-    border-radius: 999px;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 4px var(--color-paper);
-    opacity: 0;
+    top: calc(var(--dome) - 18px);
+    left: 8px;
   }
-  .amr-process[data-in] .amr-tracer {
-    animation: amr-trace 2600ms linear 500ms forwards;
+  .amr-node-text > :nth-child(2) {
+    margin-top: 16px;
   }
-  @keyframes amr-trace {
-    0% {
-      left: calc(100% / 12);
-      opacity: 0;
-    }
-    8% {
-      opacity: 1;
-    }
-    100% {
-      left: calc(100% * 5 / 6);
-      opacity: 1;
-    }
+  /* Nothing in the empty pocket lines up with a result. */
+  .amr-node-lab {
+    display: block;
   }
-  .amr-track {
-    transition: transform 700ms var(--amr-ease-out);
+  .amr-node:not(:last-child)::after {
+    top: calc(var(--dome) / 2);
+    bottom: auto;
+    left: auto;
+    right: -20px;
+    rotate: -90deg;
+    --from: -36px 0;
   }
-  .amr-process[data-armed]:not([data-in]) .amr-track {
-    transform: scaleX(0);
+}
+@media (min-width: 640px) and (max-width: 1179px) {
+  .amr-node[data-stage="3"]::after {
+    display: none;
   }
-  .amr-process[data-in] .amr-node:not(.amr-node-lab) .amr-glyph {
-    animation: amr-reach 600ms ease forwards;
-    animation-delay: var(--t, 0ms);
+}
+@media (min-width: 768px) {
+  .amr-room {
+    padding: 72px 16px 16px;
   }
-  @keyframes amr-reach {
-    to {
-      border-color: var(--color-ink);
-    }
+  .amr-room-head {
+    padding-inline: 32px;
+  }
+}
+@media (min-width: 1180px) {
+  .amr-nodes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .amr-node .amr-glyph svg {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .amr-node:hover .amr-glyph svg {
+    transform: translateY(-4px) scale(1.08);
   }
 }
 
-/* Each drawing reacts as the tracer reaches its stage (--t): the records
-   arrive, the fingerprint fills, the estimate moves past the filter, the
-   molecule seats in its pocket, the registry record writes itself. The
-   laboratory step does nothing: it was not performed. Shown on every width,
-   since narrow screens have the drawings without the tracer. */
+/* One relay, left to right. A stage's drawing plays at --t; then its arrow
+   crosses to the next capsule, whose drawing starts as it lands. The
+   laboratory step does nothing: it was not performed. */
 @media (prefers-reduced-motion: no-preference) {
   .amr-process :is(.amr-g-pop, .amr-g-bit, .amr-g-slide, .amr-g-grow, .amr-dock) {
     transform-box: fill-box;
@@ -216,6 +202,17 @@
     animation: amr-g-dock 760ms var(--amr-ease-out) both;
     animation-delay: var(--t, 0ms);
   }
+  .amr-process[data-in] .amr-node:not(:last-child)::after {
+    animation: amr-hand-on 420ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--t, 0ms) + 380ms);
+  }
+  @keyframes amr-hand-on {
+    from {
+      opacity: 0;
+      scale: 0.4;
+      translate: var(--from, 0 -28px);
+    }
+  }
   @keyframes amr-g-pop {
     from {
       opacity: 0;
@@ -239,32 +236,82 @@
   }
   @keyframes amr-g-dock {
     from {
-      transform: translateY(-18px);
-      opacity: 0.4;
+      transform: translateY(16px);
+      opacity: 0;
     }
   }
 }
 
 /* ===== The four pathogens: the bench ================================= */
 
+/* One capsule holds the four species; the chosen one is filled. */
+.amr-bench-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 48px;
+}
 .amr-bench-tab {
+  min-width: 0;
+  padding: 8px 14px 8px 8px;
   border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-ink);
   cursor: pointer;
-  box-shadow: inset 0 -2px 0 transparent;
   transition:
-    background-color 180ms ease,
-    box-shadow 220ms var(--amr-ease-out);
+    background-color 220ms ease,
+    color 220ms ease;
+}
+.amr-bench-dish {
+  display: flex;
+  flex: none;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--color-raised);
 }
 .amr-bench-tab[aria-selected="true"] {
-  background-color: var(--color-pure);
-  box-shadow: inset 0 -2px 0 var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }
-.amr-bench-tab:active {
-  background-color: var(--color-sunken);
+.amr-bench-tab:not([aria-selected="true"]):active {
+  background-color: var(--color-rule);
+}
+.amr-bench-panel {
+  display: grid;
+  gap: 32px;
+  margin-top: 32px;
+}
+/* The drawing takes the larger side; its reading sits beside it. */
+@media (min-width: 1024px) {
+  .amr-bench {
+    display: grid;
+    gap: clamp(10px, 2.2svh, 36px);
+  }
+  .amr-bench-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: 999px;
+  }
+  .amr-bench-panel {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(40px, 4.4vw, 72px);
+    align-items: center;
+    margin-top: 0;
+  }
+}
+@media (max-width: 479px) {
+  .amr-bench-dish {
+    display: none;
+  }
+  .amr-bench-tab {
+    padding: 10px 16px;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .amr-bench-tab:not([aria-selected="true"]):hover {
-    background-color: var(--color-pure);
+    background-color: var(--color-sunken);
   }
 }
 .amr-bench-tab .amr-cell .amr-mark {
@@ -335,61 +382,866 @@
   transform: rotate(45deg);
 }
 
-/* ===== The opening figures ========================================== */
+/* ===== One scale for the four editorial pages ======================= */
 
-/* The two hero cards sit slightly above the page: a hairline of light on the
-   top edge and a long, soft shadow, the only lifted surfaces on the overview. */
-.amr-hero-card {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(18, 19, 15, 0.04),
-    0 24px 48px -32px rgba(18, 19, 15, 0.22);
+/* Overview, dashboard, methodology and credits share this. Tracking tightens
+   and leading closes as type grows; one gap between chapters, one between a
+   heading and what it heads. Spacing steps are multiples of 8px. */
+.amr-display-1,
+.amr-display-2,
+.amr-display-3,
+.amr-display-4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.amr-display-1 {
+  font-size: clamp(2.875rem, 7.8vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.042em;
+}
+.amr-display-2 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.036em;
+}
+.amr-display-3 {
+  font-size: clamp(1.75rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+}
+.amr-display-4 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.amr-lede {
+  max-width: 52ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.amr-gap {
+  margin-top: clamp(96px, 11vw, 160px);
+}
+.amr-head {
+  display: grid;
+  gap: 24px 64px;
+}
+.amr-head-gap {
+  margin-top: clamp(40px, 4.4vw, 64px);
+}
+@media (min-width: 1024px) {
+  .amr-head {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
 }
 
-/* The capsules fill in on first paint, one after another along the row. */
-.amr-unit {
+/* On a computer each part of the overview is one frame: as tall as the window
+   beneath the header, with type and space measured against the window's height
+   so a part is seen whole. Shorter windows fall back to ordinary scrolling. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .amr-frames {
+    /* The header's real height at these widths. */
+    --header-h: 68px;
+  }
+  .amr-frames .amr-display-1 {
+    font-size: min(7.8vw, 14svh, 7.5rem);
+  }
+  .amr-frames .amr-display-2 {
+    font-size: min(4.6vw, 8.4svh, 4.5rem);
+  }
+  .amr-frames .amr-display-3 {
+    font-size: min(3.2vw, 5.4svh, 3rem);
+  }
+  .amr-frames > section:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - var(--header-h));
+    margin-top: 0;
+    padding-block: clamp(16px, 3svh, 48px);
+    scroll-margin-top: var(--header-h);
+  }
+  .amr-frames .amr-head {
+    align-items: center;
+  }
+  .amr-frames #microbes .amr-lede {
+    max-width: none;
+  }
+  .amr-frames #microbes > .amr-head-gap {
+    margin-top: clamp(10px, 2svh, 40px);
+  }
+  /* The longest title keeps to one line, with its note beneath. */
+  .amr-frames #microbes .amr-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(4px, 1.2svh, 14px);
+  }
+  .amr-frames #microbes .amr-display-2 {
+    font-size: min(3.55vw, 8.4svh, 3.75rem);
+  }
+  .amr-frames .amr-deeper {
+    padding-block: clamp(8px, 1.4svh, 18px);
+  }
+  .amr-frames .amr-head-gap {
+    margin-top: clamp(16px, 3.6svh, 48px);
+  }
+  .amr-frames .amr-example {
+    padding-block: clamp(10px, 2svh, 24px);
+  }
+  .amr-frames .amr-half {
+    min-height: clamp(76px, 13svh, 144px);
+    padding-block: 8px;
+  }
+  .amr-frames .amr-bench-svg {
+    height: clamp(270px, calc(100svh - 428px), 620px);
+  }
+}
+@media (min-width: 1180px) and (min-height: 600px) {
+  .amr-frames .amr-nodes {
+    --dome: clamp(72px, 14svh, 190px);
+  }
+  .amr-frames .amr-node {
+    padding-bottom: clamp(10px, 2svh, 28px);
+  }
+  .amr-frames .amr-node-text > :nth-child(2) {
+    margin-top: clamp(8px, 1.6svh, 18px);
+  }
+  .amr-frames .amr-node-figure {
+    margin-top: clamp(8px, 1.6svh, 16px);
+    padding-top: clamp(8px, 1.6svh, 14px);
+  }
+  .amr-frames .amr-room {
+    padding-block: clamp(20px, 4svh, 56px) 16px;
+  }
+}
+
+/* A small laptop window: closer setting, nothing left out but the link's gloss. */
+@media (min-width: 1180px) and (min-height: 600px) and (max-height: 759px) {
+  .amr-frames .amr-node-text > p:not(:first-child) {
+    font-size: 14px;
+    line-height: 1.32;
+  }
+  .amr-frames .amr-node-figure {
+    font-size: 13px !important;
+  }
+  .amr-frames .amr-room {
+    padding-block: 16px 12px;
+  }
+  .amr-frames .amr-deeper span > span + span {
+    display: none;
+  }
+  .amr-frames .amr-bench-tab {
+    min-height: 0;
+    padding-block: 2px;
+  }
+  .amr-frames .amr-bench-tab span span:last-child {
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .amr-frames .amr-bench-panel :is(p, .amr-note) {
+    line-height: 1.3;
+  }
+  .amr-frames .amr-note {
+    padding-block: 3px;
+    font-size: 14px;
+  }
+  .amr-frames #microbes > :last-child > p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+
+/* A frame settles into place when scrolling stops near it. */
+@media (min-width: 1180px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html:has(.amr-frames) {
+    scroll-snap-type: y proximity;
+  }
+  .amr-frames > section:not(:first-child) {
+    scroll-snap-align: start;
+  }
+}
+
+/* The dashboard's panels: one grid, one gap, one radius. */
+.amr-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.amr-panel {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--color-raised);
+  box-shadow: 0 0 0 1px var(--color-rule-soft), 0 24px 48px -36px rgba(18, 19, 15, 0.35);
+}
+.amr-panel-ink {
+  background: var(--color-ink);
+  box-shadow: none;
+}
+@media (min-width: 640px) {
+  .amr-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .amr-board-wide {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1180px) {
+  .amr-board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .amr-board > * {
+    grid-column: span 3;
+  }
+  .amr-board > .amr-board-main {
+    grid-column: span 8;
+  }
+  .amr-board > .amr-board-side {
+    grid-column: span 4;
+  }
+  .amr-board > .amr-board-full {
+    grid-column: 1 / -1;
+  }
+  .amr-panel {
+    padding: 32px;
+  }
+}
+/* A pathogen's panel: its cell in a dish, the ring its share of the library. */
+.amr-dish {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
   transition:
-    stroke 200ms ease,
-    opacity 200ms ease,
-    transform 240ms var(--amr-ease-out);
-  transform-box: fill-box;
-  transform-origin: center;
+    box-shadow 220ms ease,
+    transform 120ms ease-out;
+}
+.amr-dish:active {
+  transform: scale(0.985);
+}
+.amr-dish-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-dish:hover {
+    box-shadow: 0 0 0 1.5px var(--color-ink), 0 28px 48px -32px rgba(18, 19, 15, 0.45);
+  }
+  .amr-dish:hover .amr-dish-arrow {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .amr-units .amr-unit {
-    animation: amr-unit-in 480ms var(--amr-ease-out) both;
-    animation-delay: calc((var(--r, 0) + var(--c, 0)) * 18ms + 150ms);
+  .amr-dish-ring circle:not(:first-child) {
+    animation: amr-dish-draw 900ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 120ms + 150ms);
   }
-  @keyframes amr-unit-in {
+  @keyframes amr-dish-draw {
     from {
-      opacity: 0;
-      transform: scale(0.4);
+      stroke-dasharray: 0 100;
     }
   }
 }
 
-/* Pointing at a figure lights the units it counts. */
-@media (hover: hover) and (pointer: fine) {
-  .amr-pop:has(.amr-key-library:hover) .amr-units-pill .amr-unit:not(.is-marked) rect {
-    fill: var(--color-sunken);
+/* Three disciplines, one capsule. */
+.amr-dose-part {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(96px, 13vw, 184px);
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+}
+.amr-dose > li:nth-child(1) .amr-dose-part {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.amr-dose > li:nth-child(2) .amr-dose-part {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-paper);
+}
+.amr-dose > li:nth-child(3) .amr-dose-part {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+@media (min-width: 768px) {
+  .amr-dose > li:nth-child(1) .amr-dose-part {
+    border-radius: 999px 0 0 999px;
   }
-  .amr-pop:has(.amr-key-candidates:hover) .amr-units-pill .amr-unit:not(.is-marked) {
-    opacity: 0.25;
+  .amr-dose > li:nth-child(2) .amr-dose-part {
+    border-color: var(--color-ink) transparent;
+    border-width: 2px 0;
+    border-radius: 0;
   }
-  .amr-pop:has(.amr-key-candidates:hover) .amr-unit.is-marked {
-    transform: translateY(-2px);
+  .amr-dose > li:nth-child(3) .amr-dose-part {
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+  }
+}
+/* What the project does is a filled capsule; what it does not, an empty one. */
+.amr-claim {
+  display: flex;
+  align-items: center;
+  min-height: clamp(80px, 9vw, 120px);
+  padding: 0 clamp(28px, 4vw, 56px);
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+}
+.amr-claim-does {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.amr-claim-not {
+  border-style: dashed;
+  color: var(--color-ink);
+}
+.amr-cast {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+@media (min-width: 768px) {
+  .amr-cast {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* The molecular-dataset provenance: the split draws itself from the left,
-   one source after another, and the legend settles in beside it. Pointing at
-   a legend row isolates its share of the bar. */
+/* ===== The overview's opening: the library field ==================== */
+
+/* The capsules are laid out in script around whatever carries data-clear; the
+   stage only decides how much room there is. On a phone the words come first
+   and the field fills the space held open beneath them. */
+.amr-field-stage {
+  position: relative;
+  isolation: isolate;
+  padding: 28px 16px 440px;
+}
+.amr-field-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.amr-field-canvas[data-pointing] {
+  cursor: pointer;
+}
+/* The words let the pointer through to the field, except where they act. */
+.amr-field-words {
+  position: relative;
+  pointer-events: none;
+}
+.amr-field-words a,
+.amr-field-words p {
+  pointer-events: auto;
+}
+@media (min-width: 768px) {
+  .amr-field-stage {
+    display: flex;
+    align-items: flex-start;
+    min-height: clamp(400px, calc(100svh - var(--header-h) - 142px), 1200px);
+    padding: 40px 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .amr-field-stage {
+    align-items: center;
+    padding: 40px 48px;
+  }
+}
+.amr-field-tip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 232px;
+  padding: 9px 13px 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  text-align: center;
+  text-decoration: none;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 16px));
+}
+.amr-field-tip[data-below] {
+  transform: translate(-50%, 16px);
+}
+.amr-field-tip[data-pinned] {
+  pointer-events: auto;
+}
+.amr-field-legend {
+  display: grid;
+  gap: 14px;
+  margin: 0 16px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--color-ink);
+}
+@media (min-width: 768px) {
+  .amr-field-legend {
+    margin: 0 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .amr-field-legend {
+    margin: 0 48px;
+  }
+}
+/* One capsule, two halves: how many, and what they are. */
+.amr-field-key {
+  --tone: var(--color-ink);
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  width: 100%;
+  height: 68px;
+  padding: 0;
+  border: 2px solid var(--tone);
+  border-radius: 999px;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+.amr-field-key-n,
+.amr-field-key-t {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.amr-field-key-n {
+  justify-content: center;
+  padding-left: 6px;
+  border-right: 2px solid var(--tone);
+  border-radius: 999px 0 0 999px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.amr-field-key-t {
+  padding: 0 18px 0 16px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.amr-field-key[data-group="candidate"] {
+  --tone: var(--color-computational);
+}
+.amr-field-key[data-group="antimicrobial"] {
+  --tone: var(--color-accent);
+}
+.amr-field-key:is([data-group="candidate"], [data-group="antimicrobial"]) .amr-field-key-n {
+  background: var(--tone);
+  color: #fffef9;
+}
+.amr-field-key[data-group="review"],
+.amr-field-key[data-group="review"] .amr-field-key-n {
+  border-style: dashed;
+}
+.amr-field-key[data-group="below"] {
+  --tone: var(--color-rule-strong);
+}
+.amr-field-key[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5px var(--color-ink);
+}
+/* Answers on the press, not on release. */
+.amr-field-key:active {
+  transform: scale(0.98);
+  transition-duration: 100ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-field-key:hover {
+    transform: translateY(-3px);
+  }
+  .amr-field-key:active {
+    transform: scale(0.98);
+  }
+}
+
+/* ===== What is repurposing: one capsule, two halves ================= */
+.amr-halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.amr-half {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: clamp(116px, 10vw, 144px);
+  margin: 0;
+  border: 2px solid var(--color-ink);
+  transition: translate 320ms var(--amr-ease-out);
+}
+.amr-half-old {
+  padding: 16px 16px 16px clamp(24px, 4vw, 56px);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--color-raised);
+}
+.amr-half-new {
+  padding: 16px clamp(20px, 4vw, 56px) 16px clamp(14px, 2.4vw, 32px);
+  border-color: var(--color-accent);
+  border-radius: 0 999px 999px 0;
+  background: var(--color-accent);
+  color: var(--color-raised);
+}
+/* A tall capsule on a phone keeps a corner its words can sit inside. */
+@media (max-width: 639px) {
+  .amr-half-old {
+    border-radius: 48px 0 0 48px;
+  }
+  .amr-half-new {
+    border-radius: 0 48px 48px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The second half arrives and closes the capsule. */
+  [data-armed]:not([data-in]) .amr-half-new {
+    translate: 28px 0;
+  }
+  [data-in] .amr-half-new {
+    transition: translate 640ms var(--amr-ease-out) calc(var(--i, 0) * 120ms + 120ms);
+  }
+}
+
+/* Words set on an ink ground: the same tokens, answered in paper. */
+.amr-on-ink {
+  --color-ink: #f6f4ef;
+  --color-ink-2: #cfcabd;
+  --color-muted: #a8a294;
+  --color-rule-strong: #5b584e;
+  --color-accent: #e07f2e;
+  --color-raised: transparent;
+  --color-paper: #12130f;
+  --color-sunken: #22231d;
+  --color-pure: #22231d;
+  --color-rule: #3a3930;
+  --color-rule-soft: #2b2b24;
+  --color-computational: #8a7ff8;
+  --color-experimental: #63c5ba;
+  --color-clinical: #66c9a4;
+}
+.amr-deeper {
+  padding-inline: clamp(28px, 4vw, 48px);
+  border-radius: 28px;
+}
+@media (min-width: 1024px) {
+  .amr-deeper {
+    border-radius: 999px;
+  }
+}
+/* ===== Investigate =================================================== */
+.amr-opening {
+  overflow: hidden;
+  padding: 32px 24px 40px;
+  border-radius: 28px;
+  background: var(--color-raised);
+  box-shadow: 0 0 0 1px var(--color-rule-soft), 0 24px 48px -36px rgba(18, 19, 15, 0.35);
+}
+/* The species under the lens, cropped by the panel's own edge. */
+.amr-opening-cell {
+  position: absolute;
+  top: -72px;
+  right: -92px;
+}
+.amr-opening-cell svg {
+  width: clamp(180px, 30vw, 400px);
+  height: auto;
+}
+.amr-figure {
+  display: block;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--color-rule-strong);
+  text-decoration: none;
+  transition: border-color 180ms ease, opacity 100ms ease;
+}
+.amr-figure:active {
+  opacity: 0.7;
+}
+.amr-specimen {
+  padding: 24px;
+}
+.amr-specimen-field {
+  display: grid;
+  place-items: center;
+  height: 176px;
+  border-radius: 16px;
+  background: var(--color-paper);
+}
+.amr-specimen-field img {
+  max-height: 160px;
+}
+/* 0 to 100% as a capsule, the discovery filter cut into it. */
+.amr-score {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-sunken);
+}
+.amr-score > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-computational);
+}
+.amr-score::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--floor) - 1px);
+  width: 2px;
+  background: var(--color-raised);
+}
+/* The finder: four questions in one capsule. */
+.amr-finder {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 28px;
+  background: var(--color-raised);
+}
+.amr-finder-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 8px 16px;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+.amr-finder-field:focus-within {
+  background: var(--color-sunken);
+}
+.amr-finder-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 16px;
+}
+.amr-finder-input:focus-visible {
+  outline: none;
+}
+.amr-finder-field:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@media (min-width: 768px) {
+  .amr-opening {
+    padding: 48px 48px 56px;
+  }
+  .amr-opening-cell {
+    top: -150px;
+    right: -72px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1179px) {
+  .amr-finder {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1180px) {
+  .amr-opening {
+    padding: clamp(32px, 6svh, 64px) 64px clamp(32px, 6svh, 72px);
+  }
+  .amr-opening .amr-display-2 {
+    font-size: min(5vw, 9svh, 4.5rem);
+  }
+  .amr-finder {
+    grid-template-columns: 1.1fr 1.1fr 0.9fr 1.2fr auto;
+    align-items: center;
+    padding: 8px 10px 8px 14px;
+    border-radius: 999px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-figure:hover {
+    border-color: var(--color-ink);
+  }
+  .amr-finder-field:hover {
+    background: var(--color-sunken);
+  }
+}
+
+/* ===== The molecular dataset ======================================== */
+
+/* The dataset's numeral, built from hexagons (HexNumeral). */
+.amr-hexnum {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+/* Sized by its own column, so it can never run under the text beside it. */
+.amr-hexnum-col {
+  min-width: 0;
+  container-type: inline-size;
+}
+.amr-hexnum-word {
+  display: block;
+  padding-right: 0.03em;
+  font-family: var(--font-display);
+  font-size: min(58cqi, 66svh, 640px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+.amr-hexnum-word[data-drawn] {
+  color: transparent;
+}
+.amr-hexnum canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The closing question: the search as one great capsule. */
+/* On a working page the capsule is a control, not the opening statement. */
+.amr-ask-slim .amr-ask {
+  height: clamp(84px, 13svh, 132px);
+}
+.amr-ask-slim .amr-ask-term {
+  font-size: clamp(26px, 3.4vw, 46px);
+}
+.amr-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(92px, 27%, 380px);
+  width: 100%;
+  height: clamp(112px, min(25svh, 38vw), 260px);
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  text-align: left;
+}
+button.amr-ask,
+.amr-ask-go {
+  cursor: pointer;
+}
+.amr-ask-word {
+  align-self: center;
+  min-width: 0;
+  padding-left: clamp(32px, 6vw, 96px);
+}
+.amr-ask-term {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  font-family: var(--font-display);
+  font-size: clamp(28px, min(7vw, 12svh), 112px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.amr-ask-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  border: 0;
+  border-radius: 0 999px 999px 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.amr-ask-lens {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fffef9;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.amr-ask:active .amr-ask-lens {
+  transform: scale(0.94);
+  transition-duration: 100ms;
+}
+/* The same capsule as a form: the first half is the field itself. */
+.amr-ask-form {
+  height: clamp(104px, 18svh, 168px);
+}
+.amr-ask-form:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.amr-ask-form .amr-ask-word {
+  padding-right: 16px;
+}
+.amr-ask-form .amr-ask-input {
+  min-height: 0;
+  padding: 0 40px 0.1em 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.amr-ask-form .amr-ask-input:focus {
+  box-shadow: none;
+  outline: none;
+}
+.amr-ask-form .amr-ask-input::placeholder {
+  color: var(--color-fainter);
+}
+.amr-ask:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.amr-ask:hover .amr-ask-lens,
+  .amr-ask-go:hover .amr-ask-lens {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .amr-ask-term {
+    animation: amr-ask-in 420ms var(--amr-ease-out);
+  }
+  @keyframes amr-ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.3em);
+    }
+  }
+}
+
+/* A bar split to scale draws itself from the left, one part after another. */
 .amr-prov-seg {
   transform-origin: left center;
   transition: opacity 180ms ease;
 }
 .amr-prov-row {
-  transition: opacity 180ms ease;
+  transition: opacity 360ms var(--amr-ease-out);
 }
 @media (prefers-reduced-motion: no-preference) {
   .amr-prov-seg {
@@ -403,7 +1255,7 @@
     }
   }
   .amr-prov-row {
-    animation: amr-prov-row-in 420ms var(--amr-ease-out) both;
+    animation: amr-prov-row-in 420ms var(--amr-ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 70ms + 120ms);
   }
   @keyframes amr-prov-row-in {
@@ -414,61 +1266,11 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .amr-prov:has(.amr-prov-row:hover) .amr-prov-seg,
-  .amr-prov:has(.amr-prov-row:hover) .amr-prov-row {
-    opacity: 0.3;
+  .amr-prov:has(.amr-prov-row:hover) .amr-prov-row:not(:hover) {
+    opacity: 0.45;
   }
-  .amr-prov:has(.amr-prov-row[data-part="lab"]:hover) [data-part="lab"],
-  .amr-prov:has(.amr-prov-row[data-part="library"]:hover) [data-part="library"],
-  .amr-prov:has(.amr-prov-row[data-part="other"]:hover) [data-part="other"] {
+  .amr-prov .amr-prov-row:hover {
     opacity: 1;
-  }
-}
-
-/* The hero motif: a shelf of capsules at their own small tilts, one turned
-   to a new angle in ochre. On first paint the shelf draws, the capsules settle
-   one after another, then the odd one turns with a slight overshoot. */
-.amr-motif-cap {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: rotate(var(--tilt, 0deg));
-}
-.amr-motif-cap.is-turned {
-  transform: rotate(-34deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .amr-motif-shelf {
-    stroke-dasharray: 1;
-    animation: amr-motif-draw 900ms var(--amr-ease-out) 100ms both;
-  }
-  .amr-motif-cap {
-    animation: amr-motif-settle 520ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 45ms + 200ms);
-  }
-  .amr-motif-cap.is-turned {
-    animation:
-      amr-motif-settle 520ms var(--amr-ease-out) calc(var(--i, 0) * 45ms + 200ms) both,
-      amr-motif-turn 720ms cubic-bezier(0.34, 1.4, 0.64, 1) 1050ms both;
-  }
-  /* No vertical travel: the capsules fade in where they rest, and the odd
-     one tips over on the shelf (Task 003E, at the owner's request). */
-  @keyframes amr-motif-settle {
-    from {
-      opacity: 0;
-      transform: rotate(var(--tilt, 0deg)) scale(0.92);
-    }
-    to {
-      opacity: 1;
-      transform: rotate(var(--tilt, 0deg));
-    }
-  }
-  @keyframes amr-motif-turn {
-    from {
-      transform: rotate(var(--tilt, 0deg));
-    }
-    to {
-      transform: rotate(-34deg);
-    }
   }
 }
 
@@ -494,79 +1296,13 @@
   }
 }
 
-/* ===== Dashboard: the breaking pill ================================= */
-
-.amr-pill {
-  display: block;
-  height: 14px;
-  min-width: 6px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+/* The group with no classification: an outline, never a filled count. */
+.amr-flow-review {
+  border: 1.5px dashed var(--color-ink-2);
 }
-.amr-pill-ink {
-  background: var(--color-raised);
-  border-color: var(--color-ink);
-  /* A capsule's seam, so the first bar reads as a medicine. */
-  background-image: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--color-ink) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-}
-.amr-pill-c1 {
-  background: color-mix(in oklab, var(--color-computational) 32%, var(--color-raised));
-  border-color: var(--color-computational);
-}
-.amr-pill-c2 {
-  background: color-mix(in oklab, var(--color-computational) 62%, var(--color-raised));
-  border-color: var(--color-computational);
-}
-.amr-pill-c3 {
-  background: var(--color-computational);
-  border-color: var(--color-computational);
-}
-.amr-pill-grey {
-  background: var(--color-sunken);
-  border-color: var(--color-rule-strong);
-}
-.amr-pill-ochre {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-.amr-pill-review {
-  background: transparent;
-  border: 1px dashed var(--color-ink-2);
-}
-.amr-piece {
-  width: 100%;
-  transform: translateY(3px) rotate(1.5deg);
-  transform-origin: left center;
-}
-.amr-breaks li:nth-child(n + 2) .amr-pill:not(.amr-piece) {
-  border-top-right-radius: 3px;
-  border-bottom-right-radius: 3px;
-}
-.amr-piece {
-  border-top-left-radius: 3px;
-  border-bottom-left-radius: 3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Each row's piece snaps off after the bar is drawn. */
-  .amr-breaks .amr-pill:not(.amr-piece) {
-    transform-origin: left center;
-    animation: amr-pill-run 600ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 220ms + 100ms);
-  }
-  .amr-breaks .amr-piece {
-    animation: amr-pill-snap 520ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 220ms + 520ms);
-  }
-  @keyframes amr-pill-run {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes amr-pill-snap {
-    from {
-      transform: none;
-    }
+@keyframes amr-pill-run {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -614,46 +1350,28 @@
   }
 }
 
-/* ===== Header: reading progress ================== */
+/* ===== Header ======================================================== */
 
-/* A hairline of ochre along the header's lower edge fills as the page is
-   read, and a soft shade settles under the header once the page scrolls.
-   (Its height never changes, so the page never shifts under it.) Both run on the
-   browser's scroll timeline (no scroll listeners); where scroll timelines are
-   unsupported the header simply stays as it is. */
-.amr-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
+/* The site's own button at full size: an ink capsule with an ochre disc at its
+   end, afloat. The pale rim is its bezel; it keeps the capsule whole when an
+   ink section passes beneath. */
+.amr-header {
+  padding: 8px 0 4px;
   pointer-events: none;
 }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .amr-progress {
-      animation: amr-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-    .amr-header {
-      animation: amr-header-shade linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 120px;
-    }
-  }
-}
-@keyframes amr-progress {
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes amr-header-shade {
-  to {
-    box-shadow: 0 6px 18px -14px rgba(18, 19, 15, 0.35);
-  }
+.amr-header-bar {
+  width: min(100% - 24px, 508px + var(--n, 4) * 126px);
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  background: #12130f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 249, 0.14),
+    0 0 0 4px rgba(246, 244, 239, 0.82),
+    0 0 0 5px rgba(18, 19, 15, 0.1),
+    0 22px 40px -20px rgba(18, 19, 15, 0.5);
+  pointer-events: auto;
 }
 
 /* The way into the full method: the arrow travels on hover. */
@@ -679,19 +1397,6 @@
     transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
     translate 240ms cubic-bezier(0.23, 1, 0.32, 1),
     color 160ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* ===== Hero motif: the shelf line draws itself =================== */
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes amr-motif-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
 }
 
 /* ===== The search capsule (studies filter, docking filter) ========= */
@@ -762,16 +1467,6 @@
   outline: none;
 }
 
-/* Downloads may wrap on narrow screens rather than run off them. */
-@media (max-width: 639.98px) {
-  .amr-download {
-    white-space: normal;
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
-    border-radius: 22px;
-  }
-}
-
 /* ===== Registered studies ============================================ */
 
 .amr-timeline-bar {
@@ -826,60 +1521,51 @@
   border: 1px solid var(--color-faint);
 }
 
-/* ===== Header: brand chip and navigation switch ====================== */
+/* ===== Header: brand and pages ======================================= */
 
-.amr-brand {
-  padding: 3px;
-  border: 1px solid transparent;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .amr-brand:hover {
-    border-color: var(--color-rule-strong);
-    background-color: var(--color-raised);
-  }
-}
-/* The tile is drawn round in the header, so the mark reads as a capsule end. */
+/* The tile is drawn round, so the mark reads as a capsule end. */
 .amr-brand .amr-mark-logo rect {
   rx: 128;
 }
-
-.amr-navpill {
-  padding: 3px;
-  background: var(--color-sunken);
-}
+/* The capsule beneath the current page. Its box is one page wide. */
 .amr-navpill-ink {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / var(--n, 2));
-  border-radius: 999px;
-  background: var(--color-ink);
+  bottom: -2px;
+  left: 0;
+  display: grid;
+  width: calc(100% / var(--n, 2));
+  place-items: center;
   transform: translateX(calc(var(--at, 0) * 100%));
   transition:
-    transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 200ms ease;
 }
 .amr-navpill[data-none] .amr-navpill-ink {
   opacity: 0;
 }
 .amr-navlink {
-  color: var(--color-ink-2);
-  transition: color 220ms ease;
+  color: #b9b3a5;
+  transition: color 240ms ease;
 }
 .amr-navlink[aria-current="page"] {
-  color: var(--color-paper);
+  color: #fffef9;
 }
 @media (hover: hover) and (pointer: fine) {
-  .amr-navlink:not([aria-current="page"]):hover {
-    color: var(--color-ink);
+  .amr-navlink:hover {
+    color: #fffef9;
   }
+  /* The capsule goes to the page being pointed at, and comes back. */
+  .amr-navpill:has(.amr-navlink:hover) .amr-navpill-ink {
+    opacity: 1;
+  }
+  .amr-navpill:has(.amr-navlink:nth-of-type(1):hover) .amr-navpill-ink { --at: 0; }
+  .amr-navpill:has(.amr-navlink:nth-of-type(2):hover) .amr-navpill-ink { --at: 1; }
+  .amr-navpill:has(.amr-navlink:nth-of-type(3):hover) .amr-navpill-ink { --at: 2; }
+  .amr-navpill:has(.amr-navlink:nth-of-type(4):hover) .amr-navpill-ink { --at: 3; }
+  .amr-navpill:has(.amr-navlink:nth-of-type(5):hover) .amr-navpill-ink { --at: 4; }
 }
 .amr-navlink:active {
-  transform: scale(0.97);
+  opacity: 0.6;
 }
 
 /* ===== The method page ================================================ */
@@ -901,12 +1587,6 @@
 @media (hover: hover) and (pointer: fine) {
   .amr-rail-link:not([aria-current="true"]):hover {
     color: var(--color-ink);
-  }
-  .amr-source {
-    transition: background-color 180ms ease;
-  }
-  .amr-source:hover {
-    background-color: var(--color-pure);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -932,59 +1612,239 @@
   }
 }
 
-/* Footer links: a capsule that fills on hover, its arrow stepping forward. */
-.amr-foot-link {
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
+/* ===== Not found: a capsule that opens, and is empty ================ */
+.amr-lost {
+  display: flex;
+  min-height: calc(100svh - var(--header-h));
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding-top: 20px;
+  padding-bottom: clamp(28px, 4vw, 56px);
 }
-.amr-foot-arrow {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition:
-    opacity 180ms ease,
-    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+.amr-lost-code {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.09em;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  /* What the words below leave of the window. */
+  font-size: clamp(120px, min(40vw, 100svh - 440px), 640px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+.amr-lost-code svg {
+  width: auto;
+  height: 0.8em;
+  overflow: visible;
+  rotate: 16deg;
+}
+.amr-lost-cap {
+  transform: translateY(-34px);
+}
+.amr-lost-body {
+  transform: translateY(34px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .amr-lost-cap,
+  .amr-lost-body {
+    animation: amr-lost-open 1100ms 350ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes amr-lost-open {
+    from {
+      transform: none;
+    }
+  }
+}
+
+/* ===== Footer ======================================================== */
+.amr-foot {
+  margin: clamp(48px, 7vw, 112px) 8px 8px;
+  padding: clamp(36px, 4.2vw, 64px) clamp(20px, 3.2vw, 56px) 0;
+  overflow: clip;
+  border-radius: clamp(28px, 3.4vw, 52px);
+  background: #12130f;
+  color: var(--color-ink);
+}
+@media (min-width: 768px) {
+  .amr-foot {
+    margin-inline: 16px;
+    margin-bottom: 16px;
+  }
+}
+.amr-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+@media (min-width: 768px) {
+  .amr-foot-cols {
+    gap: 40px 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .amr-foot-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    gap: clamp(36px, 3.4vw, 52px) clamp(32px, 4.6vw, 72px);
+  }
+}
+/* One grid for the whole footer, so the sentence and the people share an edge. */
+.amr-foot-say {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.2vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.amr-foot-say,
+.amr-foot-wide {
+  grid-column: span 2;
+}
+@media (min-width: 1024px) {
+  .amr-foot-say {
+    white-space: nowrap;
+  }
+  /* The people set the width of their columns; the sentence only fills it. */
+  .amr-foot-wide {
+    width: 0;
+    min-width: 100%;
+  }
+}
+/* The two people, at the size of a signature. */
+@media (max-width: 767.98px) {
+  .amr-foot-person {
+    grid-column: 1 / -1;
+  }
+}
+.amr-foot-name {
+  margin: 6px 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.amr-foot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 6px 0 18px;
+  border-radius: 999px;
+  background: #fffef9;
+  color: #12130f;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The face sits a pixel high in its line. */
+.amr-foot-pill span {
+  transform: translateY(1px);
+}
+.amr-foot-out {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.amr-foot-pill:active {
+  transform: scale(0.97);
+}
+.amr-foot-pill:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .amr-foot-pill:hover .amr-foot-out {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+.amr-foot-label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.amr-foot-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+}
+.amr-foot-list > li {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--color-ink-2);
+}
+.amr-foot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 240ms ease;
+}
+@media (pointer: coarse) {
+  .amr-foot-list > li,
+  .amr-foot-link {
+    min-height: 44px;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .amr-foot-link:hover {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
   }
-  .amr-foot-link:hover .amr-foot-arrow {
-    opacity: 1;
+}
+/* The mark, as wide as the card, rising from its lower edge. Its halves meet
+   as the footer arrives; without scroll timelines they simply stand together. */
+.amr-foot-mark {
+  display: block;
+  width: 100%;
+  max-width: 1464px;
+  /* Takes what the window has left, so the footer is seen whole. */
+  height: min(22vw, max(120px, 100svh - 640px));
+  margin: clamp(32px, 3.2vw, 48px) auto 0;
+  overflow: visible;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .amr-foot {
+      view-timeline: --foot block;
+    }
+    .amr-foot-half,
+    .amr-foot-ring {
+      animation: amr-foot-meet linear both;
+      animation-timeline: --foot;
+      animation-range: entry 20% entry 100%;
+    }
+    .amr-foot-half {
+      --from: -34px;
+    }
+    .amr-foot-ring {
+      --from: 34px;
+    }
+  }
+}
+@keyframes amr-foot-meet {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
     transform: none;
-  }
-}
-.amr-foot-link:focus-visible .amr-foot-arrow {
-  opacity: 1;
-  transform: none;
-}
-
-/* Repurposing cards: a hairline joins the first use to the later one, and
-   inks in on hover. */
-.amr-track-v::before {
-  content: "";
-  position: absolute;
-  left: 6.5px;
-  top: 16px;
-  height: calc(100% - 52px);
-  width: 1px;
-  background: var(--color-rule-strong);
-  transform-origin: top center;
-  transition: background-color 220ms ease;
-}
-.amr-repurpose {
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .amr-repurpose:hover {
-    border-color: var(--color-ink-2);
-    background-color: var(--color-pure);
-  }
-  .amr-repurpose:hover .amr-track-v::before {
-    background: var(--color-accent);
   }
 }
 
@@ -1145,13 +2005,13 @@ select.amr-input {
   gap: 10px;
   width: 100%;
   min-height: 44px;
-  padding: 0 8px 0 16px;
-  border: 1px solid var(--color-rule-strong);
+  padding: 0 4px 0 18px;
+  border: 0;
   border-radius: 999px;
-  background: var(--color-pure);
-  color: var(--color-ink-2);
+  background: rgba(255, 254, 249, 0.1);
+  color: #d9d4c7;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -1159,28 +2019,57 @@ select.amr-input {
     box-shadow 200ms ease,
     color 160ms ease;
 }
-.amr-rx-trigger-hero {
-  min-height: 56px;
-  padding: 0 10px 0 20px;
-  border-color: var(--color-ink);
-  font-size: 15px;
-  box-shadow: 0 1px 2px rgba(18, 19, 15, 0.05), 0 18px 36px -26px rgba(18, 19, 15, 0.3);
-}
 @media (hover: hover) and (pointer: fine) {
   .amr-rx-trigger:hover {
-    border-color: var(--color-ink);
-    color: var(--color-ink);
+    background: rgba(255, 254, 249, 0.18);
+    color: #fffef9;
   }
 }
 .amr-rx-trigger[aria-expanded="true"] {
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-  box-shadow: inset 0 -2px 0 var(--color-accent);
+  background: rgba(255, 254, 249, 0.18);
+  color: #fffef9;
+}
+.amr-rx-trigger .amr-rx-kbd {
+  border-color: rgba(255, 254, 249, 0.22);
+  background: transparent;
+  color: inherit;
+}
+.amr-rx-trigger-lens {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.amr-rx-trigger:active .amr-rx-trigger-lens {
+  transform: scale(0.92);
 }
 .amr-rx-trigger:focus-visible {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.18);
+}
+/* In the header below lg, only the lens: the words stay for screen readers. */
+@media (max-width: 1023.98px) {
+  .amr-header-search .amr-rx-trigger {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+  }
+  .amr-header-search .amr-rx-trigger > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .amr-header-search .amr-rx-kbd {
+    display: none;
+  }
+}
+/* A centred capsule leaves the search less room until xl: the words win. */
+@media (max-width: 1279.98px) {
+  .amr-header-search .amr-rx-kbd {
+    display: none;
+  }
 }
 .amr-rx-kbd {
   display: inline-flex;
@@ -1225,21 +2114,16 @@ select.amr-input {
 .amr-rx-panel {
   position: relative;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr) minmax(280px, 340px);
-  max-height: calc(100dvh - var(--rx-top, 0px) - 20px);
-  border: 1px solid var(--color-rule);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-feature) var(--radius-feature);
+  grid-template-columns: 280px minmax(0, 1fr) minmax(280px, 356px);
+  /* The row may shrink, so a long result scrolls inside the sheet. */
+  grid-template-rows: minmax(0, 1fr);
+  min-height: min(540px, calc(100dvh - var(--rx-top, 0px) - 28px));
+  max-height: calc(100dvh - var(--rx-top, 0px) - 28px);
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 32px;
   background: var(--color-raised);
-  box-shadow: 0 28px 56px -32px rgba(18, 19, 15, 0.34), 0 2px 6px -2px rgba(18, 19, 15, 0.06);
-}
-/* The ochre line that runs out beneath the navigation. */
-.amr-rx-line {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--color-accent);
-  transform-origin: left center;
+  box-shadow: 0 0 0 1px var(--color-rule), 0 40px 80px -32px rgba(18, 19, 15, 0.42), 0 4px 12px -4px rgba(18, 19, 15, 0.08);
 }
 .amr-rx-kicker {
   margin: 0;
@@ -1256,9 +2140,14 @@ select.amr-input {
 }
 
 /* --- Research index -------------------------------------------------- */
+/* The index stands in ink, as the method does on the overview. */
 .amr-rx-index {
-  padding: 30px 20px 24px 24px;
-  border-right: 1px solid var(--color-rule-soft);
+  padding: 28px 12px 20px;
+  border-radius: 24px;
+  background: #12130f;
+}
+.amr-rx-index > .amr-rx-kicker {
+  padding-inline: 16px;
 }
 .amr-rx-chapters {
   position: relative;
@@ -1269,35 +2158,37 @@ select.amr-input {
   padding: 0;
   list-style: none;
 }
-.amr-rx-chapters li + li {
-  box-shadow: inset 0 1px 0 var(--color-rule-soft);
-}
+/* Every chapter is one fixed height, tall enough for a two-line name, so the
+   marker can travel by whole steps. */
 .amr-rx-marker {
   position: absolute;
-  top: 10px;
+  top: 2px;
   left: 0;
-  width: 2px;
-  height: 24px;
-  border-radius: 2px;
-  background: var(--color-accent);
-  transform: translateY(calc(var(--at, 0) * 44px));
-  transition: transform 280ms var(--amr-ease-out);
+  width: 100%;
+  height: 60px;
+  border-radius: 999px;
+  background: #fffef9;
+  transform: translateY(calc(var(--at, 0) * 64px));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .amr-rx-chapter {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
+  position: relative;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 4px;
   width: 100%;
-  height: 44px;
-  padding: 0 0 0 14px;
+  height: 64px;
+  padding: 0 20px 0 18px;
   border: 0;
   background: transparent;
   color: var(--color-ink-2);
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
   text-align: left;
-  white-space: nowrap;
+  text-wrap: balance;
   cursor: pointer;
   transition: color 160ms ease;
 }
@@ -1313,12 +2204,23 @@ select.amr-input {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.amr-rx-chapter[aria-pressed="true"] {
-  color: var(--color-ink);
-  font-weight: 600;
+/* A chapter without records carries the empty ring where a count would be. */
+.amr-rx-chapter-none {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--color-rule-strong);
+  border-radius: 999px;
 }
-.amr-rx-chapter[aria-pressed="true"] .amr-rx-chapter-n {
-  color: var(--color-accent);
+.amr-rx-chapter[aria-pressed="true"] .amr-rx-chapter-none {
+  border-color: #b4530a;
+}
+.amr-rx-chapter[aria-pressed="true"],
+.amr-rx-chapter[aria-pressed="true"]:hover {
+  background: transparent;
+  color: #12130f;
+}
+.amr-rx-chapter[aria-pressed="true"] :is(.amr-rx-chapter-n, .amr-rx-chapter-count) {
+  color: #b4530a;
 }
 @media (hover: hover) and (pointer: fine) {
   .amr-rx-chapter:hover {
@@ -1352,7 +2254,7 @@ select.amr-input {
 .amr-rx-main {
   min-width: 0;
   min-height: 0;
-  padding: 30px 36px 28px;
+  padding: 28px 40px 32px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1369,19 +2271,21 @@ select.amr-input {
 }
 .amr-rx-lens {
   flex: none;
+  width: 28px;
+  height: 28px;
   color: var(--color-muted);
 }
 .amr-rx-input {
   flex: 1;
   min-width: 0;
-  min-height: 58px;
+  min-height: 84px;
   border: 0;
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-size: clamp(28px, 2.45vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.032em;
   outline: none;
 }
 .amr-rx-input::placeholder {
@@ -1402,24 +2306,15 @@ select.amr-input {
   margin-top: 6px;
 }
 .amr-rx-group {
-  margin-top: 22px;
+  margin-top: 28px;
 }
 .amr-rx-heading {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 8px;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.amr-rx-heading::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-rule-soft);
+  margin: 0 0 12px;
+  color: var(--color-ink-2);
+  font-size: 14px;
 }
 .amr-rx-hit {
   border-radius: 3px;
@@ -1427,7 +2322,7 @@ select.amr-input {
   color: inherit;
 }
 
-/* Every result shares one selected state: a warm well and an ochre edge. */
+/* Every result shares one selected state: a warm well. */
 .amr-rx-organism,
 .amr-rx-medicine,
 .amr-rx-link,
@@ -1436,41 +2331,38 @@ select.amr-input {
   color: var(--color-ink);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 220ms var(--amr-ease-out);
 }
 .amr-rx-organism[aria-selected="true"],
 .amr-rx-medicine[aria-selected="true"],
 .amr-rx-link[aria-selected="true"],
 .amr-rx-recent-item[aria-selected="true"] {
   background: var(--color-sunken);
-  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
-/* Pathogens: a four-column strip, set like a table of species. */
+/* Pathogens: four dishes, each with its own cross-section. */
 .amr-rx-organisms {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--color-rule);
-  border-bottom: 1px solid var(--color-rule);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 .amr-rx-organism {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-height: 78px;
-  padding: 12px 16px;
-  border-radius: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 16px;
+  min-width: 0;
+  padding: 16px 20px 16px 16px;
+  border-radius: 24px;
+  background: var(--color-paper);
 }
-.amr-rx-organism + .amr-rx-organism::before {
-  content: "";
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: 0;
-  width: 1px;
-  background: var(--color-rule-soft);
+.amr-rx-organism > svg {
+  width: 72px;
+  height: 72px;
+  grid-row: 1 / span 2;
+}
+.amr-rx-organism-code {
+  align-self: end;
 }
 .amr-rx-organism-code {
   font-family: var(--font-display);
@@ -1492,16 +2384,15 @@ select.amr-input {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 16px;
-  padding: 10px 12px;
-}
-.amr-rx-medicine + .amr-rx-medicine {
-  margin-top: 2px;
+  margin-inline: -16px;
+  padding: 12px 16px;
+  border-radius: 20px;
 }
 .amr-rx-medicine-name {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .amr-rx-medicine-note {
   grid-column: 1;
@@ -1572,30 +2463,33 @@ select.amr-input {
   font-size: 10.5px;
 }
 
-/* Example searches read as a sentence, not as buttons. */
+/* Example searches: capsules to press. */
 .amr-rx-try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  color: var(--color-ink-2);
-  font-family: var(--font-body);
-  font-size: 15px;
-}
-.amr-rx-try-sep {
-  margin: 0 10px;
-  color: var(--color-fainter);
 }
 .amr-rx-try-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
   color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-underline-offset: 5px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 220ms var(--amr-ease-out),
+    color 220ms var(--amr-ease-out);
 }
 .amr-rx-try-link[aria-selected="true"] {
-  text-decoration-thickness: 2px;
-  color: var(--color-accent);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .amr-rx-state {
@@ -1612,6 +2506,70 @@ select.amr-input {
   background: transparent;
   color: var(--color-muted);
   font-size: 13px;
+}
+.amr-rx-inline-btn {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* A chapter this site holds no records for: the statement, then a ledger. */
+.amr-rx-area {
+  margin-top: 32px;
+}
+.amr-rx-area-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+}
+.amr-rx-area-title {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.amr-rx-area-lede {
+  max-width: 46ch;
+  margin: 8px 0 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.amr-rx-area-facts {
+  margin: 24px 0 0;
+  border-top: 1px solid var(--color-rule);
+}
+.amr-rx-area-facts div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.amr-rx-area-facts dt {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.amr-rx-area-facts dd {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 .amr-rx-viewall {
   display: inline-flex;
@@ -1631,26 +2589,47 @@ select.amr-input {
 /* --- Contextual preview ---------------------------------------------- */
 .amr-rx-preview {
   min-width: 0;
-  padding: 30px 28px 28px;
-  border-left: 1px solid var(--color-rule-soft);
-  border-bottom-right-radius: var(--radius-feature);
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 24px;
   background: var(--color-paper);
   overflow-y: auto;
 }
+/* What was chosen, drawn: the medicine's structure, or the species' cell. */
+.amr-rx-figure {
+  display: grid;
+  place-items: center;
+  height: 176px;
+  margin: 28px 0 20px;
+}
+.amr-rx-figure > img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+.amr-rx-figure > svg {
+  width: auto;
+  height: 100%;
+}
 .amr-rx-preview-title {
-  margin: 10px 0 0;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.026em;
   line-height: 1.15;
 }
 .amr-rx-preview-lede {
-  margin: 12px 0 0;
+  margin: 0;
   color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: 19px;
-  line-height: 1.38;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .amr-rx-preview-species {
   margin: 6px 0 0;
@@ -1666,8 +2645,8 @@ select.amr-input {
   margin: 14px 0 0;
   color: var(--color-ink-2);
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
 }
 .amr-rx-facts {
   margin: 16px 0 0;
@@ -1689,19 +2668,31 @@ select.amr-input {
   margin: 0;
   font-size: 14px;
 }
+/* The dossier's contents, as one capsule in six parts. */
 .amr-rx-sections {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--color-ink-2);
-  font-size: 13px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 40px;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.2;
 }
 .amr-rx-sections li {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 80px;
+  justify-content: center;
+  padding: 12px 8px 12px 14px;
+  background: var(--color-sunken);
+}
+.amr-rx-sections li:first-child {
+  padding-left: 28px;
 }
 .amr-rx-sections .amr-rx-mono {
   color: var(--color-accent);
@@ -1724,8 +2715,9 @@ select.amr-input {
 
 .amr-rx-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  z-index: 1;
+  top: 20px;
+  right: 20px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1750,24 +2742,25 @@ select.amr-input {
 }
 
 /* Tablet: index and search; the preview waits for a wider screen. */
-@media (max-width: 1023.98px) {
+@media (max-width: 1179.98px) {
   .amr-rx-panel {
-    grid-template-columns: 216px minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
   }
   .amr-rx-preview {
     display: none;
   }
   .amr-rx-main {
-    padding: 30px 24px 24px;
+    padding: 28px 28px 24px;
   }
-  .amr-rx-organisms {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .amr-rx-main > .amr-rx-kicker {
+    min-height: 36px;
   }
-  .amr-rx-organism:nth-child(3)::before {
-    display: none;
+  .amr-rx-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 24px;
   }
-  .amr-rx-organism:nth-child(n + 3) {
-    box-shadow: inset 0 1px 0 var(--color-rule-soft);
+  .amr-rx-sections li:first-child {
+    padding-left: 14px;
   }
 }
 
@@ -1782,51 +2775,93 @@ select.amr-input {
     display: flex;
     flex-direction: column;
     height: 100%;
+    min-height: 0;
     max-height: none;
-    border: 0;
+    margin: 0;
     border-radius: 0;
+    padding: 0;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .amr-rx-index {
-    padding: 12px 72px 0 8px;
-    border: 0;
-    border-bottom: 1px solid var(--color-rule-soft);
+    padding: 0 12px 12px;
+    border-radius: 0 0 28px 28px;
   }
-  .amr-rx-index > .amr-rx-kicker,
+  /* The label shares its row with the close button. */
+  .amr-rx-index > .amr-rx-kicker {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+  }
   .amr-rx-marker,
   .amr-rx-forget {
     display: none;
   }
+  /* Two by two, so all four chapters are in view and the long name can wrap. */
   .amr-rx-chapters {
     margin: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .amr-rx-chapters ol {
-    display: flex;
-  }
-  .amr-rx-chapters li + li {
-    box-shadow: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
   }
   .amr-rx-chapter {
-    display: inline-flex;
-    gap: 6px;
-    width: auto;
-    padding: 0 10px;
-    white-space: nowrap;
-    font-size: 14px;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    height: 52px;
+    padding: 0 14px;
+    font-size: 13.5px;
   }
-  .amr-rx-chapter[aria-pressed="true"] {
-    box-shadow: inset 0 -2px 0 var(--color-accent);
+  .amr-rx-chapter[aria-pressed="true"],
+  .amr-rx-chapter[aria-pressed="true"]:hover {
+    border-radius: 999px;
+    background: #fffef9;
+  }
+  .amr-rx-area-head {
+    gap: 16px;
+  }
+  .amr-rx-area-figure {
+    width: 72px;
+    height: auto;
+    align-self: start;
+  }
+  .amr-rx-area-title {
+    font-size: 22px;
+  }
+  .amr-rx-area-facts div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .amr-rx-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .amr-rx-main {
     flex: 1;
     padding: 16px 16px 24px;
   }
   .amr-rx-input {
-    min-height: 52px;
-    font-size: 19px;
+    min-height: 60px;
+    font-size: clamp(16px, 5.1vw, 22px);
+  }
+  .amr-rx-lens {
+    width: 20px;
+    height: 20px;
+  }
+  .amr-rx-organism > svg {
+    width: 52px;
+    height: 52px;
+    grid-row: auto;
+    margin-bottom: 8px;
+  }
+  .amr-rx-organism {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .amr-rx-main > .amr-rx-kicker {
+    min-height: 0;
+  }
+  .amr-rx-medicine {
+    margin-inline: -12px;
+    padding-inline: 12px;
   }
   .amr-rx-links {
     grid-template-columns: minmax(0, 1fr);
@@ -1846,11 +2881,9 @@ select.amr-input {
 /* Motion: the line runs out, the panel unfolds, its regions settle in turn.
    Nothing waits for an animation: focus and input work from the first frame. */
 @media (prefers-reduced-motion: no-preference) {
-  .amr-rx[open] .amr-rx-line {
-    animation: amr-rx-line 240ms var(--amr-ease-out);
-  }
   .amr-rx[open] .amr-rx-panel {
-    animation: amr-rx-unfold 300ms var(--amr-ease-out);
+    transform-origin: 85% 0;
+    animation: amr-rx-unfold 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .amr-rx[open] .amr-rx-index,
   .amr-rx[open] .amr-rx-main,
@@ -1865,19 +2898,13 @@ select.amr-input {
   }
   .amr-rx-results,
   .amr-rx-preview-body {
-    animation: amr-rx-fade 180ms ease;
+    animation: amr-rx-fade 320ms var(--amr-ease-out);
   }
-  @keyframes amr-rx-line {
-    from {
-      transform: scaleX(0);
-    }
-  }
+  /* It grows out of the search button it was opened from. */
   @keyframes amr-rx-unfold {
     from {
-      clip-path: inset(0 -60px 100% -60px);
-    }
-    to {
-      clip-path: inset(0 -60px -80px -60px);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.965);
     }
   }
   @keyframes amr-rx-settle {
@@ -1889,6 +2916,7 @@ select.amr-input {
   @keyframes amr-rx-fade {
     from {
       opacity: 0;
+      transform: translateY(6px);
     }
   }
 }
@@ -2051,7 +3079,6 @@ select.amr-input {
   .amr-rx-text-btn,
   .amr-rx-forget,
   .amr-rx-viewall,
-  .amr-rx-try-link,
   .amr-rx-preview-action,
   .amr-explain > summary,
   .amr-record > summary {
@@ -2071,8 +3098,7 @@ select.amr-input {
     color: var(--color-ink);
     text-decoration-color: var(--color-accent);
   }
-  .amr-rx-viewall:hover,
-  .amr-rx-try-link:hover {
+  .amr-rx-viewall:hover {
     color: var(--color-accent);
     text-decoration-thickness: 2px;
   }
@@ -2150,15 +3176,13 @@ select.amr-input {
       box-shadow 180ms ease;
   }
   .amr-fs-button:hover,
-  .amr-rx-trigger:hover,
   .amr-rx-close:hover {
     border-color: var(--color-ink);
     background: var(--color-ink);
     color: var(--color-paper);
   }
   /* Child text and icons inherit, so the whole capsule turns over at once. */
-  .amr-fs-button:hover .amr-fs-chevron,
-  .amr-rx-trigger:hover .amr-rx-kbd {
+  .amr-fs-button:hover .amr-fs-chevron {
     border-color: color-mix(in oklab, var(--color-paper) 40%, transparent);
     background: transparent;
     color: var(--color-paper);
@@ -2169,6 +3193,7 @@ select.amr-input {
   }
   /* The index is a list of chapters, so hovering marks the line, not a slab. */
   .amr-rx-chapter:hover {
+    border-radius: 999px;
     background: var(--color-sunken);
   }
 }
@@ -2315,54 +3340,111 @@ select.amr-input {
   display: inline-block;
 }
 
-/* The journey: one vertical rule, a node per step. A finished step is a
-   filled ink node; the planned one is hollow and dashed, so the difference
-   reads without colour. */
-.amr-journey-row {
-  position: relative;
+/* Pointing at a person rolls their capsule level. */
+.amr-portrait-cap {
+  transform-origin: 200px 110px;
+  transform: rotate(var(--lean, 0deg));
+  transition: transform 520ms var(--amr-ease-out);
 }
-.amr-journey-node {
-  position: relative;
-  display: block;
-  justify-self: center;
-  width: 13px;
-  height: 13px;
-  margin-top: 4px;
-  border-radius: 999px;
-  background: var(--color-ink);
-  box-shadow: 0 0 0 4px var(--color-paper);
-  z-index: 1;
-}
-.amr-journey-row[data-status="planned"] .amr-journey-node {
-  background: var(--color-paper);
-  border: 1.5px dashed var(--color-ink-2);
-}
-/* The rule runs from each node down to the next, drawn on the row so it
-   ends exactly at the following node. Column centre: 14px on a phone, the
-   150px date column plus a 24px gap plus half the 28px node column from md. */
-.amr-journey-row:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 14px;
-  top: 17px;
-  bottom: -4px;
-  width: 1px;
-  transform: translateX(-50%);
-  background: var(--color-rule-strong);
-}
-/* Into the planned step the rule is dashed: the road ahead is not built. */
-.amr-journey-row:nth-last-child(2)::before {
-  background: repeating-linear-gradient(to bottom, var(--color-rule-strong) 0 4px, transparent 4px 8px);
-}
-@media (min-width: 768px) {
-  .amr-journey-row:not(:last-child)::before {
-    left: 188px;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .amr-person:hover .amr-portrait-cap {
+    transform: rotate(0deg);
+  }
+  .amr-index-name {
+    transition: transform 320ms var(--amr-ease-out);
+  }
+  .amr-index:hover .amr-index-name {
+    transform: translateX(12px);
   }
 }
 
-/* Phone: the convergence drawing's labels grow as the drawing shrinks. */
+/* The studio's name, set to the width of the page whatever that is. */
+.amr-wordmark {
+  container-type: inline-size;
+}
+.amr-wordmark-text {
+  font-size: 20.6cqw;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  margin-left: -0.025em;
+}
+
+/* The journey: a capsule per step on one rule. A finished step is filled; the
+   planned one is dashed and still turned, so the difference reads without
+   colour. Down the page on a phone, across it on a desktop. */
+.amr-path-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 18px;
+  padding-bottom: 34px;
+}
+.amr-path-step:last-child {
+  padding-bottom: 0;
+}
+.amr-path-node {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 44px;
+  margin-top: -6px;
+}
+.amr-path-node svg {
+  display: block;
+}
+.amr-path-node g {
+  stroke: var(--color-ink);
+}
+.amr-path-node path:first-child {
+  fill: var(--color-ink);
+}
+.amr-path-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 34px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--color-rule-strong);
+}
+.amr-path-step:nth-last-child(2)::before {
+  background: repeating-linear-gradient(var(--path-dir, to bottom), var(--color-ink-2) 0 4px, transparent 4px 9px);
+}
+.amr-path-step[data-status="planned"] .amr-path-node g {
+  stroke: var(--color-accent);
+  stroke-dasharray: 4 3;
+  transform-origin: 30px 30px;
+  transform: rotate(-34deg);
+}
+.amr-path-step[data-status="planned"] .amr-path-node path:first-child {
+  fill: none;
+}
+@media (min-width: 1100px) {
+  .amr-path {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .amr-path-step {
+    --path-dir: to right;
+    display: block;
+    padding: 0 22px 0 0;
+  }
+  .amr-path-node {
+    margin: 0 0 14px -3px;
+  }
+  .amr-path-step:not(:last-child)::before {
+    left: 44px;
+    right: 6px;
+    top: 22px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+}
+
+/* Phone: the sieve's labels grow as the drawing shrinks. */
 @media (max-width: 639px) {
-  .amr-converge-label,
   .amr-ink-label {
     font-size: 19px;
   }
@@ -2385,31 +3467,6 @@ select.amr-input {
   .amr-ink-hero > div:first-child > :nth-child(2) { animation-delay: 140ms; }
   .amr-ink-hero > div:first-child > :nth-child(3) { animation-delay: 240ms; }
 
-  /* Future vision's orbits: they open out once, then each body turns, slowly
-     and at its own pace, for as long as the page is open. */
-  .amr-orbit-ring,
-  .amr-orbit-mark {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: amr-cred-ring 800ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 110ms + 300ms);
-  }
-  .amr-orbit-mark {
-    animation: amr-cred-land 600ms var(--amr-ease-out) both 200ms;
-  }
-  .amr-orbit-body {
-    transform-box: view-box;
-    transform-origin: 200px 160px;
-    animation:
-      amr-cred-fade 500ms ease both calc(var(--i, 0) * 110ms + 700ms),
-      amr-orbit-turn var(--s, 90s) linear infinite;
-  }
-  @keyframes amr-orbit-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
   /* Methodology's sieve: the gates stand, then each wave of dots arrives
      after the last, and the lead lights at the end. */
   .amr-sieve-gate {
@@ -2426,30 +3483,22 @@ select.amr-input {
     animation: amr-cred-land 600ms var(--amr-ease-out) both 1180ms;
   }
 
-  /* The four strands draw toward the mark one after another; the mark lands
-     as the last arrives, and its rings open out once. */
-  .amr-converge path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: amr-draw 700ms var(--amr-ease-out) forwards;
-    animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+  /* The stack is built from the ground up, each capsule settling in place;
+     the question lands last. */
+  .amr-stack-cap {
+    animation: amr-cred-fade 460ms ease both;
+    animation-delay: calc(var(--i, 0) * 110ms + 260ms);
   }
-  .amr-converge-dot,
-  .amr-converge-label {
-    animation: amr-cred-fade 400ms ease both;
-    animation-delay: calc(var(--i, 0) * 90ms + 220ms);
-  }
-  .amr-converge-mark {
+  .amr-stack-top {
     transform-box: fill-box;
-    transform-origin: center;
-    animation: amr-cred-land 560ms var(--amr-ease-out) both;
-    animation-delay: 820ms;
+    transform-origin: 50% 100%;
+    animation: amr-stack-land 700ms var(--amr-ease-out) both 940ms;
   }
-  .amr-converge-ring {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: amr-cred-ring 760ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 110ms + 920ms);
+  @keyframes amr-stack-land {
+    from {
+      opacity: 0;
+      transform: rotate(-26deg);
+    }
   }
 
   /* Chapters: the marker's rule draws, the title lifts. */
@@ -2492,71 +3541,24 @@ select.amr-input {
     transform: translateY(105%);
   }
 
-  /* The braid draws its three strands into one. */
-  .amr-braid path[pathLength] {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 760ms var(--amr-ease-out);
-    transition-delay: calc(var(--i, 0) * 90ms + 160ms);
+  /* The journey fills in one step after another. */
+  .amr-path-step {
+    transition: opacity 460ms ease, transform 540ms var(--amr-ease-out);
+    transition-delay: calc(var(--i, 0) * 110ms + 160ms);
   }
-  .amr-chap[data-armed]:not([data-in]) .amr-braid path[pathLength] {
-    stroke-dashoffset: 1;
-  }
-  .amr-braid path:not([pathLength]) {
-    transform-box: fill-box;
-    transform-origin: left center;
-    transition: transform 560ms var(--amr-ease-out) 600ms;
-  }
-  .amr-chap[data-armed]:not([data-in]) .amr-braid path:not([pathLength]) {
-    transform: scaleX(0);
+  .amr-chap[data-armed]:not([data-in]) .amr-path-step {
+    opacity: 0;
+    transform: translateY(14px);
   }
 
-  /* The journey: each step's rule grows down to the next and its node
-     settles, in order. */
-  .amr-journey-row::before {
-    transform-origin: top;
-    transition: scale 440ms var(--amr-ease-out);
+  /* Closing card: the cast tips into place, then the words arrive. */
+  .amr-cast .amr-portrait {
+    transition: opacity 520ms ease;
   }
-  .amr-journey .amr-journey-node {
-    transition: transform 340ms var(--amr-ease-out), opacity 220ms ease;
+  .amr-cred-close[data-armed]:not([data-in]) .amr-portrait-cap {
+    transform: none;
   }
-  .amr-chap[data-armed]:not([data-in]) .amr-journey-row::before {
-    scale: 1 0;
-  }
-  .amr-chap[data-armed]:not([data-in]) .amr-journey-node {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  .amr-journey-row:nth-child(1) .amr-journey-node { transition-delay: 200ms; }
-  .amr-journey-row:nth-child(1)::before { transition-delay: 260ms; }
-  .amr-journey-row:nth-child(2) .amr-journey-node { transition-delay: 300ms; }
-  .amr-journey-row:nth-child(2)::before { transition-delay: 360ms; }
-  .amr-journey-row:nth-child(3) .amr-journey-node { transition-delay: 400ms; }
-  .amr-journey-row:nth-child(3)::before { transition-delay: 460ms; }
-  .amr-journey-row:nth-child(4) .amr-journey-node { transition-delay: 500ms; }
-  .amr-journey-row:nth-child(4)::before { transition-delay: 560ms; }
-  .amr-journey-row:nth-child(5) .amr-journey-node { transition-delay: 600ms; }
-  .amr-journey-row:nth-child(5)::before { transition-delay: 660ms; }
-  .amr-journey-row:nth-child(6) .amr-journey-node { transition-delay: 700ms; }
-
-  /* Closing card: the rings draw around the mark, then the words arrive. */
-  .amr-signature .amr-sig-ring {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 900ms var(--amr-ease-out), opacity 600ms ease;
-    transition-delay: calc(var(--i, 0) * 130ms);
-  }
-  .amr-cred-close[data-armed]:not([data-in]) .amr-signature .amr-sig-ring {
-    transform: scale(0.55);
-    opacity: 0;
-  }
-  .amr-signature-mark {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 600ms var(--amr-ease-out) 320ms, opacity 400ms ease 320ms;
-  }
-  .amr-cred-close[data-armed]:not([data-in]) .amr-signature-mark {
-    transform: scale(0.8) rotate(-24deg);
+  .amr-cred-close[data-armed]:not([data-in]) .amr-portrait {
     opacity: 0;
   }
   .amr-cred-close-text {
@@ -2589,12 +3591,6 @@ select.amr-input {
       transform: scale(0.7) rotate(-24deg);
     }
   }
-  @keyframes amr-cred-ring {
-    from {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-  }
 }
 
 /* A printed page shows every block, whether or not the reader scrolled to it. */
@@ -2605,49 +3601,6 @@ select.amr-input {
     transform: none !important;
     scale: none !important;
     stroke-dashoffset: 0 !important;
-  }
-}
-
-/* ===== Overview: a soothing jiggle on hover (Task 003E) ============= */
-/* Pointing at the capsule shelf, a hero card's capsules or its molecule sets
-   them wobbling: a damped swing that settles in under a second, rippling
-   along the row. It animates the separate rotate property on an inner
-   element, so it composes with each piece's tilt and never replays the
-   entrance. Fine pointers only; none of it under reduced motion. */
-.amr-motif-body,
-.amr-unit-body,
-.amr-molecule {
-  transform-box: fill-box;
-  transform-origin: 50% 80%;
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .amr-motif:hover .amr-motif-body {
-    animation: amr-jiggle 900ms cubic-bezier(0.33, 1, 0.68, 1) both;
-    animation-delay: calc(var(--i, 0) * 40ms);
-  }
-  .amr-hero-card:hover .amr-unit-body {
-    animation: amr-jiggle-sm 820ms cubic-bezier(0.33, 1, 0.68, 1) both;
-    animation-delay: calc((var(--r, 0) + var(--c, 0)) * 22ms);
-  }
-  .amr-hero-card:hover .amr-molecule {
-    animation: amr-jiggle 1000ms cubic-bezier(0.33, 1, 0.68, 1) both;
-  }
-  @keyframes amr-jiggle {
-    0% { rotate: 0deg; }
-    16% { rotate: -7deg; }
-    34% { rotate: 5deg; }
-    52% { rotate: -3deg; }
-    70% { rotate: 1.5deg; }
-    86% { rotate: -0.5deg; }
-    100% { rotate: 0deg; }
-  }
-  @keyframes amr-jiggle-sm {
-    0% { rotate: 0deg; }
-    18% { rotate: -9deg; }
-    38% { rotate: 6deg; }
-    58% { rotate: -3deg; }
-    78% { rotate: 1deg; }
-    100% { rotate: 0deg; }
   }
 }
 

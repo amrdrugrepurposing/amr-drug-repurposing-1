@@ -32,13 +32,15 @@ export function PageSection({
           lifts and the body follows (story.css, "Chapters"). */}
       <Reveal className={at ? "amr-chap" : ""}>
       {at && nav ? <ChapterMarker n={Number(at.letter)} of={nav.length} label={at.label} /> : null}
-      <h2 id={`${id}-h`} className="amr-chap-title m-0 max-w-[24ch] font-display text-[clamp(28px,3.6vw,46px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
-        {title}
-      </h2>
-      {lead ? <p className="amr-chap-title m-0 mt-4 max-w-[52ch] font-body text-[17px] leading-[1.55] text-ink-2">{lead}</p> : null}
+      <div className="amr-head">
+        <h2 id={`${id}-h`} className="amr-chap-title amr-display-2 m-0 max-w-[18ch] text-balance text-ink">
+          {title}
+        </h2>
+        {lead ? <p className="amr-chap-title amr-lede m-0 text-ink-2">{lead}</p> : null}
+      </div>
       {/* min-w-0: a wide child (a scrolling table) must shrink inside a grid,
           or the page itself grows and scrolls sideways. */}
-      <div className="amr-chap-body mt-8 min-w-0">{children}</div>
+      <div className="amr-chap-body amr-head-gap min-w-0">{children}</div>
       </Reveal>
     </section>
   );

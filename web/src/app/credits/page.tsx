@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ChapterMarker } from "@/components/evidence/PageSection";
 import { Page } from "@/components/primitives";
-import { InkCard, MarkDisc } from "@/components/story/InkCard";
+import { InkCard } from "@/components/story/InkCard";
 import { Reveal } from "@/components/story/Reveal";
 import {
   CONTRIBUTORS,
@@ -22,10 +22,6 @@ export const metadata: Metadata = {
   title: "Behind the Research · AMR Drug Repurposing",
   description:
     "The people, public scientific resources and open-source software behind AMR Drug Repurposing, and the path the project took.",
-  openGraph: {
-    title: "Behind the Research · AMR Drug Repurposing",
-    description: "Science is never built alone: the people, sources and software behind the project.",
-  },
 };
 
 const CHAPTERS = 7;
@@ -40,8 +36,8 @@ export default function Credits() {
   return (
     <Page>
       {/* --- Title card ---------------------------------------------------- */}
-      <InkCard kicker="Behind the research" figure={<Convergence />}>
-        <h1 className="m-0 mt-6 max-w-[12ch] text-balance font-display text-[clamp(42px,6.2vw,88px)] font-semibold leading-[0.96] tracking-[-0.04em]">
+      <InkCard kicker="Behind the research" figure={<Stack />}>
+        <h1 className="amr-display-1 m-0 mt-6 max-w-[12ch] text-balance">
           Science is never built <span className="amr-ink-ochre">alone.</span>
         </h1>
         <p className="m-0 mt-7 max-w-[48ch] text-pretty text-[16px] leading-relaxed text-paper/75 md:text-[17px]">
@@ -53,68 +49,75 @@ export default function Credits() {
 
       {/* --- 01 People: the credits roll ------------------------------------ */}
       <Chapter n={1} label="The people" title="The people behind AMR.">
-        <div className="text-center">
-          <RollRole>Co-founders · Research</RollRole>
-          <div className="mt-4 grid gap-8 md:mt-6 md:grid-cols-2 md:gap-6">
-            {FOUNDERS.map((p, i) => (
-              <div key={p.name} className="amr-stagger" style={{ ["--d" as string]: i }}>
-                <RollName size="xl" d={i}>
-                  {p.name}
-                </RollName>
-                {p.study ? <Study text={p.study} /> : null}
-              </div>
-            ))}
+        <RollRole>Co-founders · Research</RollRole>
+        <div className="mt-6 grid gap-x-12 gap-y-14 md:grid-cols-2">
+          {FOUNDERS.map((p, i) => (
+            <div key={p.name} className="amr-person amr-stagger" style={{ ["--d" as string]: i }}>
+              <Portrait person={p} tone="ink" lean={i === 0 ? -9 : 7} />
+              <RollName size="xl" d={i}>
+                {p.name}
+              </RollName>
+              {p.study ? <Study text={p.study} /> : null}
+            </div>
+          ))}
+        </div>
+        <p className="amr-stagger mb-0 mt-12 max-w-[46ch] text-pretty text-[clamp(18px,1.9vw,24px)] leading-relaxed text-ink" style={{ ["--d" as string]: 2 }}>
+          {FOUNDERS_WORK}
+        </p>
+
+        <div
+          className="amr-person amr-stagger mt-16 grid items-center gap-x-16 gap-y-8 border-t border-ink pt-12 md:mt-24 md:pt-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+          style={{ ["--d" as string]: 3 }}
+        >
+          <div className="lg:order-last">
+            <Portrait person={LEAD} tone="ochre" lean={-14} />
           </div>
-          <p className="amr-stagger mx-auto mt-8 max-w-[54ch] text-pretty text-[16px] leading-relaxed text-ink-2" style={{ ["--d" as string]: 2 }}>
-            {FOUNDERS_WORK}
-          </p>
-
-          <RollRule />
-
-          <div className="amr-stagger" style={{ ["--d" as string]: 3 }}>
+          <div>
             <RollRole>{LEAD.role}</RollRole>
-            <RollName size="lg" d={3}>
+            <RollName size="xl" d={3}>
               {LEAD.name}
             </RollName>
-            <p className="mx-auto mb-0 mt-6 max-w-[58ch] text-pretty text-[16px] leading-relaxed text-ink-2">{LEAD.work}</p>
+            <p className="m-0 mt-6 max-w-[56ch] text-pretty text-[17px] leading-relaxed text-ink-2">{LEAD.work}</p>
             {LEAD.study ? <Study text={LEAD.study} /> : null}
             <PersonLinks person={LEAD} />
           </div>
+        </div>
 
-          <RollRule />
-
-          {CONTRIBUTORS.map((p, i) => (
-            <div key={p.name} className="amr-stagger" style={{ ["--d" as string]: 4 + i }}>
+        {CONTRIBUTORS.map((p, i) => (
+          <div
+            key={p.name}
+            className="amr-person amr-stagger mt-16 grid items-center gap-x-10 gap-y-6 border-t border-rule pt-10 sm:grid-cols-[180px_minmax(0,1fr)]"
+            style={{ ["--d" as string]: 4 + i }}
+          >
+            <Portrait person={p} tone="ink" lean={8} small />
+            <div>
               <RollRole>{p.role}</RollRole>
               <RollName size="md" d={4 + i}>
                 {p.name}
               </RollName>
               <PersonLinks person={p} />
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </Chapter>
 
       {/* --- 02 Disciplines -------------------------------------------------- */}
       <Chapter n={2} label="The disciplines" title="Three disciplines. One shared purpose.">
-        <Braid />
-        <ol className="m-0 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-0">
+        {/* One capsule in three parts across a desktop; three on a phone. */}
+        <ol className="amr-dose m-0 grid list-none gap-x-0 gap-y-12 p-0 md:grid-cols-3">
           {DISCIPLINES.map((d, i) => (
-            <li
-              key={d.key}
-              className={`amr-stagger md:px-8 ${i === 0 ? "md:pl-0" : "md:border-l md:border-rule"} ${i === 2 ? "md:pr-0" : ""}`}
-              style={{ ["--d" as string]: i }}
-            >
-              <h3 className="m-0 font-display text-[28px] font-semibold tracking-[-0.025em] text-ink">{d.name}</h3>
-              <p className="m-0 mt-2 max-w-[32ch] text-[15px] leading-relaxed text-ink-2">{d.line}</p>
-              <ul className="m-0 mt-5 list-none p-0">
-                {d.work.map((w) => (
-                  <li key={w} className="flex gap-3 py-1.5 text-[14px] leading-snug text-ink-2">
-                    <span aria-hidden="true" className="mt-[0.6em] h-px w-3 shrink-0 bg-accent" />
-                    {w}
-                  </li>
-                ))}
-              </ul>
+            <li key={d.key} className="amr-stagger" style={{ ["--d" as string]: i }}>
+              <h3 className="amr-dose-part amr-display-3 m-0">{d.name}</h3>
+              <div className={`mt-8 ${i < 2 ? "md:pr-10" : ""}`}>
+                <p className="m-0 max-w-[30ch] text-[19px] leading-snug text-ink">{d.line}</p>
+                <ul className="m-0 mt-5 list-none p-0">
+                  {d.work.map((w) => (
+                    <li key={w} className="border-t border-rule py-3 text-[15px] leading-snug text-ink-2">
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </li>
           ))}
         </ol>
@@ -127,29 +130,25 @@ export default function Credits() {
 
       {/* --- 03 Studio ------------------------------------------------------- */}
       <Chapter n={3} label="The studio" title="Built with intention. Engineered with care.">
-        <div className="amr-stagger grid gap-8 border-y border-rule py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-end md:gap-14 md:py-14">
-          <div>
-            <p className="m-0 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Designed and engineered by</p>
-            <p className="m-0 mt-4 font-display text-[clamp(44px,7vw,96px)] font-semibold leading-[0.9] tracking-[0.02em] text-ink">
-              SNOWBROS
-            </p>
-          </div>
-          <div>
-            <p className="m-0 max-w-[52ch] text-[16px] leading-relaxed text-ink-2">
-              The independent software studio founded by the technical lead. It built the software:
-              the architecture, the research pipeline and models, batch docking, the database, the
-              interface and its art direction, and the testing behind them. The research belongs to the
-              whole team.
-            </p>
-            <a
-              href="https://snowbros.me"
-              target="_blank"
-              rel="noreferrer"
-              className="amr-cred-link mt-5 inline-flex min-h-11 items-center gap-2 font-display text-[15px] font-semibold text-ink"
-            >
-              Explore SNOWBROS <span aria-hidden="true" className="text-accent">↗</span>
-            </a>
-          </div>
+        <div className="amr-wordmark amr-stagger">
+          <p className="m-0 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Designed and engineered by</p>
+          <p className="amr-wordmark-text m-0 mt-3 font-display font-semibold text-ink">SNOWBROS</p>
+        </div>
+        <div className="amr-stagger mt-8 grid gap-x-16 gap-y-5 border-t border-ink pt-7 md:grid-cols-[minmax(0,1.6fr)_auto] md:items-end" style={{ ["--d" as string]: 1 }}>
+          <p className="m-0 max-w-[64ch] text-[17px] leading-relaxed text-ink-2">
+            The independent software studio founded by the technical lead. It built the software: the
+            architecture, the research pipeline and models, batch docking, the database, the
+            interface and its art direction, and the testing behind them. The research belongs to the
+            whole team.
+          </p>
+          <a
+            href="https://snowbros.me"
+            target="_blank"
+            rel="noreferrer"
+            className="amr-cred-link inline-flex min-h-11 items-center gap-2 font-display text-[17px] font-semibold text-ink"
+          >
+            Explore SNOWBROS <span aria-hidden="true" className="text-accent">↗</span>
+          </a>
         </div>
       </Chapter>
 
@@ -173,24 +172,24 @@ export default function Credits() {
           {RESOURCES.flatMap((g) => g.items.map((r) => ({ ...r, group: g.group }))).map((r, i) => (
             <li
               key={r.name}
-              className="amr-stagger grid gap-x-10 gap-y-2 border-b border-rule py-6 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)_auto] md:items-baseline"
+              className="amr-index amr-stagger grid gap-x-12 gap-y-3 border-b border-rule py-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_auto] md:items-end"
               style={{ ["--d" as string]: Math.min(i, 5) }}
             >
               <div>
-                <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{r.group}</p>
-                <h3 className="m-0 mt-1.5 font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">{r.name}</h3>
-                <p className="m-0 mt-0.5 text-[13px] text-muted">{r.by}</p>
+                <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{r.group}</p>
+                <h3 className="amr-index-name amr-display-3 m-0 mt-2 text-ink">{r.name}</h3>
+                <p className="m-0 mt-2 text-[14px] text-muted">{r.by}</p>
               </div>
-              <div className="md:pt-5">
-                <p className="m-0 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{r.role}</p>
-                {r.terms ? <p className="m-0 mt-2 font-mono text-[11px] leading-relaxed text-muted">{r.terms}</p> : null}
+              <div>
+                <p className="m-0 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">{r.role}</p>
+                {r.terms ? <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-muted">{r.terms}</p> : null}
               </div>
               <a
                 href={r.href}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${r.name}, official site`}
-                className="amr-cred-link inline-flex min-h-11 items-center gap-1.5 justify-self-start font-mono text-[12px] text-ink md:pt-5"
+                className="amr-cred-link inline-flex min-h-11 items-center gap-1.5 justify-self-start font-mono text-[12px] text-ink"
               >
                 Visit <span aria-hidden="true" className="text-accent">↗</span>
               </a>
@@ -205,27 +204,35 @@ export default function Credits() {
 
       {/* --- 06 Software: a spec sheet ---------------------------------------- */}
       <Chapter n={6} label="Open source" title="The software underneath.">
-        <ul className="m-0 grid list-none grid-cols-1 border-l border-t border-rule p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {STACK.flatMap((g) => g.items.map((t) => ({ ...t, group: g.group }))).map((t, i) => (
-            <li
-              key={t.name}
-              className="amr-stagger flex min-h-[132px] flex-col border-b border-r border-rule p-5 md:p-6"
-              style={{ ["--d" as string]: Math.min(i, 8) }}
+        <dl className="m-0 border-t border-ink">
+          {STACK.map((g, i) => (
+            <div
+              key={g.group}
+              className="amr-stagger grid gap-x-10 gap-y-4 border-b border-rule py-8 md:grid-cols-[180px_minmax(0,1fr)]"
+              style={{ ["--d" as string]: i }}
             >
-              <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{t.group}</p>
-              <a
-                href={t.href}
-                target="_blank"
-                rel="noreferrer"
-                className="amr-cred-link mt-2 self-start font-display text-[19px] font-semibold tracking-[-0.015em] text-ink"
-              >
-                {t.name}
-              </a>
-              <p className="m-0 mt-1 text-[14px] leading-snug text-ink-2">{t.use}</p>
-              <p className="m-0 mt-auto pt-4 font-mono text-[11px] text-muted">{t.licence}</p>
-            </li>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted md:pt-2.5">{g.group}</dt>
+              <dd className="m-0">
+                <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-8 p-0 lg:grid-cols-3">
+                  {g.items.map((t) => (
+                    <li key={t.name}>
+                      <a
+                        href={t.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="amr-cred-link font-display text-[clamp(18px,2vw,27px)] font-semibold leading-tight tracking-[-0.025em] text-ink"
+                      >
+                        {t.name}
+                      </a>
+                      <span className="mt-1.5 block text-[13px] leading-snug text-ink-2">{t.use}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-muted">{t.licence}</span>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
         <Note>
           Named with thanks to their authors and maintainers. Naming a tool or service implies no
           partnership with its maker.
@@ -234,29 +241,22 @@ export default function Credits() {
 
       {/* --- 07 Journey ------------------------------------------------------ */}
       <Chapter n={7} label="The journey" title="How it came together.">
-        <ol className="amr-journey m-0 list-none p-0">
-          {JOURNEY.map((j) => (
-            <li
-              key={j.n}
-              data-status={j.status}
-              className="amr-journey-row grid grid-cols-[28px_minmax(0,1fr)] gap-x-5 pb-9 last:pb-0 md:grid-cols-[150px_28px_minmax(0,1fr)] md:gap-x-6"
-            >
-              <p className="m-0 hidden pt-0.5 text-right font-mono text-[11px] uppercase tracking-[0.12em] text-muted md:block">{j.when}</p>
-              <span aria-hidden="true" className="amr-journey-node" />
+        <ol className="amr-path m-0 list-none p-0">
+          {JOURNEY.map((j, i) => (
+            <li key={j.n} data-status={j.status} className="amr-path-step" style={{ ["--i" as string]: i }}>
+              <span aria-hidden="true" className="amr-path-node">
+                <svg viewBox="0 0 60 60" width="44" height="44">
+                  <g strokeWidth="2.6" fill="none">
+                    <path d="M30 18h14a12 12 0 0 1 0 24H30Z" />
+                    <rect x="4" y="18" width="52" height="24" rx="12" />
+                    <path d="M30 18v24" />
+                  </g>
+                </svg>
+              </span>
               <div>
-                <p className="m-0 font-mono text-[11px] tabular-nums text-accent">
-                  {j.n}
-                  <span className="ml-3 text-muted md:hidden">{j.when}</span>
-                </p>
-                <h3 className="m-0 mt-1 font-display text-[22px] font-semibold tracking-[-0.015em] text-ink">
-                  {j.title}
-                  {j.status === "planned" ? (
-                    <span className="ml-3 inline-block translate-y-[-3px] rounded-tag border border-dashed border-rule-strong px-2 py-0.5 align-middle font-mono text-[10.5px] font-normal uppercase tracking-[0.12em] text-muted">
-                      Planned
-                    </span>
-                  ) : null}
-                </h3>
-                <p className="m-0 mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{j.text}</p>
+                <p className="m-0 font-mono text-[11px] tabular-nums text-muted">{j.when}</p>
+                <h3 className="m-0 mt-2 text-balance font-display text-[20px] font-semibold leading-tight tracking-[-0.02em] text-ink">{j.title}</h3>
+                <p className="m-0 mt-2.5 text-[14px] leading-relaxed text-ink-2">{j.text}</p>
               </div>
             </li>
           ))}
@@ -264,10 +264,15 @@ export default function Credits() {
       </Chapter>
 
       {/* --- Closing title card ------------------------------------------------ */}
-      <Reveal className="amr-cred-close amr-ink-card relative mt-24 grid items-center gap-10 overflow-hidden rounded-feature bg-ink px-6 py-14 text-paper md:mt-32 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16 md:px-12 md:py-20 lg:px-16">
-        <Signature />
-        <div className="amr-cred-close-text relative">
-          <h2 className="m-0 max-w-[20ch] text-balance font-display text-[clamp(30px,4vw,54px)] font-semibold leading-[1.02] tracking-[-0.035em]">
+      <Reveal className="amr-cred-close amr-ink-card amr-gap relative overflow-hidden rounded-feature bg-ink px-6 py-14 text-paper md:px-12 md:py-20 lg:px-16">
+        {/* The cast takes its bow: everyone named above, side by side. */}
+        <div aria-hidden="true" className="amr-cast">
+          {[...FOUNDERS, LEAD, ...CONTRIBUTORS].map((p, i) => (
+            <Portrait key={p.name} person={p} tone={p === LEAD ? "ochre" : "paper"} lean={[-7, 6, -9, 5][i % 4]} />
+          ))}
+        </div>
+        <div className="amr-cred-close-text relative mt-10 md:mt-14">
+          <h2 className="amr-display-2 m-0 max-w-[18ch] text-balance">
             Built by people. Grounded in evidence. <span className="amr-ink-ochre">Driven by questions.</span>
           </h2>
           <p className="m-0 mt-6 max-w-[54ch] text-[16px] leading-relaxed text-paper/75">
@@ -279,7 +284,7 @@ export default function Credits() {
             {[
               { href: "/", label: "Overview" },
               { href: "/methodology", label: "Methodology" },
-              { href: "/future", label: "Future Vision" },
+              { href: "/dashboard", label: "Dashboard" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="amr-ink-pill">
                 {l.label}
@@ -295,15 +300,15 @@ export default function Credits() {
 function Chapter({ n, label, title, children }: { n: number; label: string; title: string; children: React.ReactNode }) {
   const id = label.toLowerCase().replace(/[^a-z]+/g, "-");
   return (
-    <section aria-labelledby={`${id}-h`} className="mt-24 md:mt-32">
+    <section aria-labelledby={`${id}-h`} className="amr-gap">
       {/* Reveal marks the chapter when it scrolls in; the stylesheet then
           draws its marker rule, lifts its title and staggers its parts. */}
       <Reveal className="amr-chap">
         <ChapterMarker n={n} of={CHAPTERS} label={label} />
-        <h2 id={`${id}-h`} className="amr-chap-title m-0 max-w-[24ch] text-balance font-display text-[clamp(28px,3.6vw,46px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
+        <h2 id={`${id}-h`} className="amr-chap-title amr-display-2 m-0 max-w-[18ch] text-balance text-ink">
           {title}
         </h2>
-        <div className="mt-12">{children}</div>
+        <div className="amr-head-gap">{children}</div>
       </Reveal>
     </section>
   );
@@ -314,14 +319,13 @@ function RollRole({ children }: { children: React.ReactNode }) {
 }
 
 /** A name in the roll. It rises out of a mask when its chapter arrives. */
-function RollName({ children, size, d }: { children: string; size: "xl" | "lg" | "md"; d: number }) {
+function RollName({ children, size, d }: { children: string; size: "xl" | "md"; d: number }) {
   const cls = {
-    xl: "text-[clamp(40px,6vw,80px)] tracking-[-0.045em]",
-    lg: "text-[clamp(36px,5vw,64px)] tracking-[-0.04em]",
-    md: "text-[clamp(28px,3.4vw,40px)] tracking-[-0.03em]",
+    xl: "amr-display-2",
+    md: "amr-display-3",
   }[size];
   return (
-    <h3 className={`m-0 mt-3 font-display font-semibold leading-[1.05] text-ink ${cls}`}>
+    <h3 className={`m-0 mt-3 text-ink ${cls}`}>
       <span className="amr-roll-mask">
         <span style={{ ["--d" as string]: d }}>{children}</span>
       </span>
@@ -330,23 +334,42 @@ function RollName({ children, size, d }: { children: string; size: "xl" | "lg" |
 }
 
 function Study({ text }: { text: string }) {
-  return <p className="mx-auto mb-0 mt-3 max-w-[44ch] font-mono text-[11.5px] leading-relaxed text-muted">{text}</p>;
+  return <p className="mb-0 mt-3 max-w-[52ch] font-mono text-[11.5px] leading-relaxed text-muted">{text}</p>;
 }
 
-function RollRule() {
+/**
+ * A person, as the project would draw one: a capsule carrying their initials,
+ * one letter to each half. The page publishes no photographs. The name is
+ * beside it in text, so the drawing is hidden from assistive technology.
+ */
+function Portrait({ person, tone, lean, small = false }: { person: Person; tone: "ink" | "ochre" | "paper"; lean: number; small?: boolean }) {
+  const fill = tone === "ochre" ? "var(--color-accent)" : "var(--color-ink)";
+  // On an ink ground the dark half needs a paper edge to be seen at all.
+  const edge = tone === "paper" ? "var(--color-paper)" : fill;
+  const [a, b] = person.monogram;
+  const letter = { textAnchor: "middle", dominantBaseline: "central", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 84 } as const;
   return (
-    <div aria-hidden="true" className="my-14 flex items-center justify-center gap-3 md:my-16">
-      <span className="h-px w-12 bg-rule-strong" />
-      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-      <span className="h-px w-12 bg-rule-strong" />
-    </div>
+    <svg
+      viewBox="34 12 332 196"
+      aria-hidden="true"
+      className={`amr-portrait block h-auto w-full ${small ? "max-w-[180px]" : "max-w-[460px]"}`}
+      style={{ ["--lean" as string]: `${lean}deg` }}
+    >
+      <g className="amr-portrait-cap">
+        <rect x="42" y="42" width="316" height="136" rx="68" fill="var(--color-raised)" />
+        <path d="M200 42h90a68 68 0 0 1 0 136h-90Z" fill={fill} />
+        <rect x="42" y="42" width="316" height="136" rx="68" fill="none" stroke={edge} strokeWidth="3" />
+        <text x="126" y="112" fill="var(--color-ink)" {...letter}>{a}</text>
+        <text x="274" y="112" fill="var(--color-paper)" {...letter}>{b}</text>
+      </g>
+    </svg>
   );
 }
 
 function PersonLinks({ person }: { person: Person }) {
   if (!person.links?.length) return null;
   return (
-    <p className="m-0 mt-3 flex flex-wrap justify-center gap-x-6">
+    <p className="m-0 mt-3 flex flex-wrap gap-x-6">
       {person.links.map((l) => (
         <a
           key={l.href}
@@ -369,110 +392,55 @@ function Note({ children }: { children: React.ReactNode }) {
 
 function Row({ kind, name, note, d }: { kind: string; name: string; note: string; d: number }) {
   return (
-    <div className="amr-stagger grid gap-x-8 gap-y-1 border-b border-rule py-5 md:grid-cols-[200px_minmax(0,1fr)]" style={{ ["--d" as string]: d }}>
+    <div className="amr-stagger grid gap-x-8 gap-y-1 border-b border-rule py-8 md:grid-cols-[200px_minmax(0,1fr)]" style={{ ["--d" as string]: d }}>
       <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted md:pt-1.5">{kind}</dt>
       <dd className="m-0">
-        <span className="block font-display text-[19px] font-semibold tracking-[-0.01em] text-ink">{name}</span>
-        <span className="mt-1 block text-[14px] leading-relaxed text-ink-2">{note}</span>
+        <span className="amr-display-3 block text-balance text-ink">{name}</span>
+        <span className="mt-2 block text-[15px] leading-relaxed text-ink-2">{note}</span>
       </dd>
     </div>
   );
 }
 
 /**
- * Four kinds of contribution drawn as fine lines that meet in the project's
- * mark. A drawing of the idea on this page, not a diagram of any data.
+ * Capsules stacked three, two, one: what the project stands on, with its
+ * question resting on top. Take one away and the rest come down. A drawing of
+ * the idea on this page, not a diagram of any data.
  */
-function Convergence() {
-  const SOURCES = ["Research", "Engineering", "Design", "Public data"];
+function Stack() {
+  const W = 156;
+  const H = 62;
+  const rows = [
+    { y: 214, x: 6, labels: ["Public data", "Research", "Open source"] },
+    { y: 148, x: 87, labels: ["Engineering", "Design"] },
+  ];
   return (
-    <figure className="relative m-0">
-      <svg
-        viewBox="-48 0 568 320"
-        className="amr-converge block h-auto w-full"
-        role="img"
-        aria-label="Research, engineering, design and public data drawn as four lines that meet in the project's mark. An illustration, not data."
-      >
-        {[36, 54, 74].map((r, i) => (
-          <circle
-            key={r}
-            className="amr-converge-ring"
-            cx="436"
-            cy="160"
-            r={r}
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity={0.24 - i * 0.07}
-            strokeWidth="1"
-            style={{ ["--i" as string]: i }}
-          />
-        ))}
-        {SOURCES.map((label, i) => {
-          const y = 40 + i * 80;
+    <svg
+      viewBox="0 50 492 236"
+      className="amr-stack block h-auto w-full"
+      role="img"
+      aria-label="Capsules stacked in a pyramid: public data, research and open source at the base, engineering and design above them, and one question on top. An illustration, not data."
+    >
+      <path d="M0 278H492" stroke="currentColor" strokeOpacity="0.35" />
+      {rows.flatMap((r, k) =>
+        r.labels.map((label, i) => {
+          const x = r.x + i * (W + 6);
           return (
-            <g key={label} style={{ ["--i" as string]: i }}>
-              <path
-                d={`M118 ${y} C250 ${y} 300 160 400 160`}
-                pathLength={1}
-                fill="none"
-                stroke={i === 0 ? "var(--ink-ochre)" : "currentColor"}
-                strokeOpacity={i === 0 ? 1 : 0.45}
-                strokeWidth="1.25"
-              />
-              <circle className="amr-converge-dot" cx="108" cy={y} r="4" fill="var(--color-ink)" stroke="currentColor" strokeWidth="1.25" />
-              <text className="amr-converge-label" x="94" y={y + 5} textAnchor="end" fontFamily="var(--font-mono)" fontSize="13" fill="currentColor" fillOpacity="0.7" letterSpacing="0.5">
+            <g key={label} className="amr-stack-cap" style={{ ["--i" as string]: k * 3 + i }}>
+              <rect x={x} y={r.y} width={W} height={H} rx={H / 2} fill="var(--color-ink)" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.8" />
+              <text className="amr-stack-label" x={x + W / 2} y={r.y + H / 2 + 1} textAnchor="middle" dominantBaseline="central" fontFamily="var(--font-display)" fontWeight="600" fontSize="19" fill="currentColor">
                 {label}
               </text>
             </g>
           );
-        })}
-        <MarkDisc className="amr-converge-mark" x={406} y={130} size={60} clip="amr-converge-clip" />
-      </svg>
-    </figure>
-  );
-}
-
-/** Three strands that run apart, then as one ochre line: the disciplines meeting. */
-function Braid() {
-  return (
-    <svg viewBox="0 0 1200 48" preserveAspectRatio="none" className="amr-braid mb-12 block h-12 w-full" aria-hidden="true">
-      {[8, 24, 40].map((y, i) => (
-        <path
-          key={y}
-          d={`M0 ${y} H520 C640 ${y} 680 24 800 24`}
-          pathLength={1}
-          fill="none"
-          stroke="var(--color-ink)"
-          strokeOpacity="0.4"
-          strokeWidth="1.25"
-          vectorEffect="non-scaling-stroke"
-          style={{ ["--i" as string]: i }}
-        />
-      ))}
-      <path d="M800 24 H1200" stroke="var(--color-accent)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/** The closing signature: the mark inside fine rings that draw around it. */
-function Signature() {
-  return (
-    <svg viewBox="0 0 200 200" className="amr-signature relative block h-auto w-[150px] md:w-[200px]" aria-hidden="true">
-      {[64, 80, 96].map((r, i) => (
-        <circle
-          key={r}
-          cx="100"
-          cy="100"
-          r={r}
-          className="amr-sig-ring"
-          fill="none"
-          stroke={i === 1 ? "var(--ink-ochre)" : "currentColor"}
-          strokeOpacity={i === 1 ? 1 : 0.25}
-          strokeWidth="1"
-          style={{ ["--i" as string]: i }}
-        />
-      ))}
-      <MarkDisc className="amr-signature-mark" x={62} y={62} size={76} clip="amr-signature-clip" />
+        }),
+      )}
+      <g className="amr-stack-top">
+        <rect x="168" y="82" width={W} height={H} rx={H / 2} fill="var(--ink-ochre)" />
+        <text className="amr-stack-label" x="246" y="114" textAnchor="middle" dominantBaseline="central" fontFamily="var(--font-display)" fontWeight="600" fontSize="19" fill="var(--color-ink)">
+          One question
+        </text>
+      </g>
     </svg>
   );
 }

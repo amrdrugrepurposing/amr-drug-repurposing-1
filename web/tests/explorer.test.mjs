@@ -125,9 +125,10 @@ test("on a phone the menu button opens every page, Escape closes it, and a link 
   assert.equal(await p.locator("nav.amr-navpill").isVisible(), false, "the capsule switch is hidden on a phone");
   await button.click();
   assert.equal(await menuOpen(), true);
-  for (const href of ["/", "/dashboard", "/methodology", "/future", "/credits"]) {
+  for (const href of ["/", "/dashboard", "/methodology", "/credits"]) {
     assert.equal(await p.locator(`#amr-menu a[href="${href}"]`).count(), 1, `menu lists ${href}`);
   }
+  assert.equal(await p.locator('#amr-menu a[href="/future"]').count(), 0, "Future Vision is not public");
   assert.equal(await p.locator('#amr-menu a[aria-current="page"]').getAttribute("href"), "/methodology");
   await p.keyboard.press("Escape");
   assert.equal(await menuOpen(), false);
@@ -137,4 +138,157 @@ test("on a phone the menu button opens every page, Escape closes it, and a link 
   await p.waitForURL(/\/credits$/);
   assert.equal(await menuOpen(), false, "the sheet closes on navigation");
   await ctx.close();
+});
+
+/* Task 003F: the client's four chapters. */
+const chapter = (p, i) => p.locator("dialog.amr-rx .amr-rx-chapter").nth(i);
+const pressed = (p) => p.locator('dialog.amr-rx .amr-rx-chapter[aria-pressed="true"] .amr-rx-chapter-label').textContent();
+
+test("the index holds the client's four chapters in order, opening on Medicines", async () => {
+  const p = await page();
+  await p.keyboard.press(`${MOD}+k`);
+  assert.deepEqual(await p.locator("dialog.amr-rx .amr-rx-chapter-label").allTextContents(), [
+    "Medicines",
+    "Pathogens",
+    "Investigational New Drug (IND)",
+    "Drug Combination",
+  ]);
+  assert.deepEqual(await p.locator("dialog.amr-rx .amr-rx-chapter-n").allTextContents(), ["01", "02", "03", "04"]);
+  assert.equal(await pressed(p), "Medicines");
+  await p.context().close();
+});
+
+for (const [i, name] of [[2, "Investigational New Drug (IND)"], [3, "Drug Combination"]]) {
+  test(`${name} says it is not available and offers no records`, async () => {
+    const p = await page();
+    await p.keyboard.press(`${MOD}+k`);
+    // By keyboard: the chapters are buttons in the tab order.
+    await chapter(p, i).focus();
+    await p.keyboard.press("Enter");
+    const text = await p.locator("dialog.amr-rx .amr-rx-main").innerText();
+    assert.match(text, /Not currently available/);
+    assert.match(text, /This research area is not currently available/);
+    assert.match(await p.locator('dialog.amr-rx [role="status"]').textContent(), /not currently available/);
+    assert.doesNotMatch(text, /\d+(\.\d+)?\s?%/, "no score of any kind");
+    const hrefs = await p.locator('dialog.amr-rx [role="option"]').evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    assert.ok(hrefs.length > 0 && !hrefs.some((h) => h.startsWith("/investigate/")), `links to pages, never to a compound: ${hrefs}`);
+    // Typing is a search, so it returns to a chapter that can answer one.
+    await input(p).fill("metformin");
+    await p.locator("dialog.amr-rx .amr-rx-medicine").first().waitFor({ timeout: 15000 });
+    assert.equal(await pressed(p), "Medicines");
+    await p.context().close();
+  });
+}
+
+test("a search that names an organism opens Pathogens; a chosen chapter is never overridden", async () => {
+  const p = await page();
+  await p.keyboard.press(`${MOD}+k`);
+  await input(p).fill("MRSA");
+  await p.locator("dialog.amr-rx .amr-rx-organism").first().waitFor({ timeout: 15000 });
+  assert.equal(await pressed(p), "Pathogens");
+  await chapter(p, 0).click();
+  await input(p).fill("klebsiella");
+  await p.locator("dialog.amr-rx .amr-rx-inline-btn").waitFor({ timeout: 15000 });
+  assert.equal(await pressed(p), "Medicines", "the reader chose Medicines");
+  await p.locator("dialog.amr-rx .amr-rx-inline-btn").click();
+  assert.equal(await pressed(p), "Pathogens");
+  await p.context().close();
+});
+
+test("the site's own pages still answer a search", async () => {
+  const p = await page();
+  await p.keyboard.press(`${MOD}+k`);
+  await input(p).fill("credits");
+  await p.locator('dialog.amr-rx [role="option"][href="/credits"]').waitFor({ timeout: 15000 });
+  await input(p).fill("future vision");
+  await p.locator("dialog.amr-rx .amr-rx-state").waitFor({ timeout: 15000 });
+  assert.equal(await p.locator('dialog.amr-rx [href^="/future"]').count(), 0);
+  await p.context().close();
+});
+
+test("the header is one row at every width, and no page or panel runs off the side", async () => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/investigate/XMAYWYJOQHXEEK-ZEQKJWHPSA-N`, { waitUntil: "networkidle" });
+  // 911 and 853 are 1366 and 1280 at 150% zoom; 1093 is 1366 at 125%.
+  for (const width of [1920, 1440, 1366, 1280, 1093, 1024, 911, 853, 820, 768, 430, 390, 360, 320]) {
+    await p.setViewportSize({ width, height: 768 });
+    const m = await p.evaluate(() => {
+      const row = document.querySelector("header.amr-header > div");
+      const kids = [...row.children].filter((c) => c.tagName !== "DIALOG" && c.getBoundingClientRect().width > 0).map((c) => c.getBoundingClientRect());
+      return {
+        height: row.parentElement.offsetHeight,
+        overlap: kids.some((k, i) => i > 0 && k.left < kids[i - 1].right - 1),
+        off: kids.some((k) => k.right > document.documentElement.clientWidth || k.left < 0),
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    assert.ok(m.height <= 72, `${width}px: header is ${m.height}px tall`);
+    assert.ok(!m.overlap && !m.off, `${width}px: header parts keep apart and on screen`);
+    assert.ok(m.page <= 0, `${width}px: page overflows by ${m.page}px`);
+    await p.keyboard.press(`${MOD}+k`);
+    for (const i of [2, 3]) {
+      await chapter(p, i).click();
+      const wide = await p.evaluate(() =>
+        [...document.querySelectorAll("dialog.amr-rx .amr-rx-chapter, dialog.amr-rx .amr-rx-main, dialog.amr-rx .amr-rx-index")]
+          .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 && el.matches(".amr-rx-chapter"))
+          .map((el) => el.className));
+      assert.deepEqual(wide, [], `${width}px, chapter ${i + 1}`);
+    }
+    await p.keyboard.press("Escape");
+  }
+  await ctx.close();
+});
+
+test("the library field names a medicine under the pointer and opens its dossier", async () => {
+  const p = await page();
+  const field = await (await fetch(`${BASE}/api/library`)).json();
+  const names = new Map(field.map((m) => [m[1], m[0]]));
+  const stage = await p.locator(".amr-field-canvas").boundingBox();
+  // Right of the words, where the field always is on a desktop.
+  const at = { x: stage.x + stage.width * 0.86, y: stage.y + stage.height * 0.4 };
+  await p.locator('.amr-field-key[aria-pressed="false"]').first().waitFor();
+  await p.waitForFunction(() => performance.getEntriesByName(`${location.origin}/api/library`).length > 0);
+  await p.mouse.move(at.x - 4, at.y);
+  await p.mouse.move(at.x, at.y);
+  const name = await p.locator(".amr-field-tip .font-display").textContent({ timeout: 10000 });
+  assert.ok(names.has(name), `${name} is a library medicine`);
+  await p.mouse.click(at.x, at.y);
+  await p.waitForURL(/\/investigate\//, { timeout: 20000 });
+  const dossier = new URL(p.url()).pathname.split("/").pop();
+  assert.ok(field.some((m) => m[0] === dossier && m[1] === name), "the dossier is that medicine's");
+  await p.context().close();
+});
+
+test("no editorial page runs off the side at any width", async () => {
+  await Promise.all(
+    ["/", "/dashboard", "/methodology", "/credits"].map(async (route) => {
+      const ctx = await browser.newContext({ reducedMotion: "reduce" });
+      const p = await ctx.newPage();
+      const errors = [];
+      p.on("pageerror", (x) => errors.push(String(x)));
+      p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      // Settled first: resizing while a streamed section is still being revealed
+      // makes the browser abort that reveal, which is not what this measures.
+      await p.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+      await p.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+      for (const width of [1920, 1440, 1366, 1280, 1024, 911, 820, 768, 430, 390, 360, 320]) {
+        await p.setViewportSize({ width, height: 768 });
+        const bad = await p.evaluate(() => {
+          const r = document.documentElement;
+          const cut = [...document.querySelectorAll("main h1, main h2, main h3, main dd, .amr-wordmark-text")].filter((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const b = range.getBoundingClientRect();
+            return b.width > 0 && b.right > r.clientWidth + 1 && !el.closest("details:not([open]), .sr-only, .overflow-x-auto");
+          });
+          return [r.scrollWidth - r.clientWidth, cut.map((el) => el.textContent.slice(0, 30))];
+        });
+        assert.ok(bad[0] <= 0, `${route} at ${width}px overflows by ${bad[0]}px`);
+        assert.deepEqual(bad[1], [], `${route} at ${width}px`);
+      }
+      assert.deepEqual(errors, [], `${route} logs no error`);
+      await ctx.close();
+    }),
+  );
 });

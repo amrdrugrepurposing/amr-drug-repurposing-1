@@ -66,7 +66,7 @@ export default function Error({
             Try again
           </button>
           <Link href="/" className="amr-btn-quiet">
-            Back to the dashboard
+            Back to the overview
           </Link>
         </div>
 

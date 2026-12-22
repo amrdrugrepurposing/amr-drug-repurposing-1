@@ -274,7 +274,7 @@ export const JOURNEY = [
     n: "06",
     title: "The road ahead",
     when: "Planned",
-    text: "Independent review, broader evidence and the products described on the vision page. Directions, not results.",
+    text: "Independent review and broader evidence. Directions, not results.",
     status: "planned" as const,
   },
 ];
