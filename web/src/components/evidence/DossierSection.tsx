@@ -6,7 +6,7 @@ import { EvidenceStatus } from "./EvidenceMark";
 /**
  * One lettered section of a medicine dossier: a rule, the letter, the title,
  * and the kind of evidence the section holds, named in words and drawn as a
- * shape. The letter gives the page a citable structure ("see section F").
+ * shape. The letter gives the page a citable structure ("see section C").
  *
  * A `folded` section keeps its heading, its evidence class and its lead in
  * view and opens its body on request. The body is in the served HTML either

@@ -5,12 +5,10 @@ import { CandidateList, ComputationalBlock } from "@/components/investigate";
 import { ClinicalEvidence } from "@/components/evidence/ClinicalEvidence";
 import { DossierNav, DossierSection } from "@/components/evidence/DossierSection";
 import { EvidenceSummary } from "@/components/evidence/EvidenceSummary";
-import { ExperimentalEvidence } from "@/components/evidence/ExperimentalEvidence";
 import { ApprovedUse, MedicalRecord } from "@/components/evidence/MedicalBackground";
 import { MedicineIntelligenceHeader } from "@/components/evidence/MedicineIntelligenceHeader";
 import { PredictionInterpretation } from "@/components/evidence/PredictionInterpretation";
 import { PredictionSummary } from "@/components/evidence/PredictionSummary";
-import { ResearchLimitations } from "@/components/evidence/ResearchLimitations";
 import { DockingExplainer, DockingProvenance, DockingRuler } from "@/components/evidence/StructuralEvidence";
 import { Page } from "@/components/primitives";
 import { RememberVisit } from "@/components/search/CommandSearch";
@@ -52,7 +50,7 @@ export const dynamic = "force-dynamic";
 const STUDY_STATUS = ["open", "finished", "stopped"] as const;
 
 /**
- * One medicine as a research dossier, sections A to I. Every medicine opens
+ * One medicine as a research dossier, sections A to F. Every medicine opens
  * at a URL that names it, so a result survives a refresh or a share. Each
  * section holds one kind of evidence (see `lib/evidence.ts`) and the sections
  * are never merged into a single score.
@@ -249,18 +247,16 @@ export default async function MedicinePage(props: {
   });
   const latest = predictions.map((p) => p.predictedAt).sort().at(-1);
 
-  // The letters follow the page, top to bottom: A is the identity header, and
-  // the evidence summary closes the dossier because it summarises what came
-  // before it. A letter names a position, so it is never left out of order.
+  // The letters follow the page, top to bottom: A is the header (identity,
+  // approved use, structure), and the evidence summary closes the dossier
+  // because it summarises what came before it.
   const nav = [
+    { id: "identity", letter: "A", label: "Medicine" },
     { id: "predictions", letter: "B", label: "Predictions" },
     { id: "structural", letter: "C", label: "Docking" },
     { id: "understanding", letter: "D", label: "Meaning" },
-    { id: "background", letter: "E", label: "Approved use" },
-    { id: "experimental", letter: "F", label: "Laboratory" },
-    { id: "clinical", letter: "G", label: "Studies" },
-    { id: "limitations", letter: "H", label: "Cannot show" },
-    { id: "summary", letter: "I", label: "Evidence summary" },
+    { id: "clinical", letter: "E", label: "Studies" },
+    { id: "summary", letter: "F", label: "Evidence summary" },
   ];
 
   return (
@@ -471,18 +467,13 @@ export default async function MedicinePage(props: {
         </ComputationalBlock>
         </div>
 
-        <DossierSection id="experimental" letter="F" title="Laboratory measurements" kind="experimental" folded>
-          <ExperimentalEvidence
-            moleculeId={moleculeId}
-            measured={measuredFailed ? undefined : measured}
-            pathogenLabels={Object.fromEntries(pathogens.map((p) => [p.key, p.label]))}
-            failed={measuredFailed}
-            chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null}
-            name={name}
-          />
-        </DossierSection>
-
-        <DossierSection id="clinical" letter="G" title="Registered studies" kind="registered" lead="A registry record shows a study was registered. It does not show what the study found.">
+        <DossierSection
+          id="clinical"
+          letter="E"
+          title="Registered studies"
+          kind="registered"
+          lead="A registry record shows a study was registered. It does not show what the study found: no published results are stored here, so Completed never means the study succeeded."
+        >
           <ClinicalEvidence
             path={path}
             params={params}
@@ -496,14 +487,16 @@ export default async function MedicinePage(props: {
           />
         </DossierSection>
 
-        <DossierSection id="limitations" letter="H" title="What this cannot show" kind="unavailable" kindLabel="What is unavailable" folded>
-          <ResearchLimitations />
-        </DossierSection>
-
-        {/* Section I last: the ledger reads as a conclusion once every kind of
+        {/* Section F last: the ledger reads as a conclusion once every kind of
             evidence above it has been seen. */}
-        <DossierSection id="summary" letter="I" title="Evidence summary" lead="Separate kinds of evidence, never added into one score." folded>
-          <EvidenceSummary rows={summary} />
+        <DossierSection
+          id="summary"
+          letter="F"
+          title="Evidence summary"
+          lead="Separate kinds of evidence, never added into one score. A missing record means not found or not captured here, never no effect."
+          folded
+        >
+          <EvidenceSummary rows={summary} chemblHref={medicine.chemblId ? chemblCompound(medicine.chemblId) : null} />
         </DossierSection>
       </div>
 

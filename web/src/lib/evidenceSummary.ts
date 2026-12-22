@@ -1,5 +1,5 @@
 /**
- * Section I. What is known and unknown about one medicine, as separate rows
+ * Section F. What is known and unknown about one medicine, as separate rows
  * rather than one combined score. Each row names its evidence class, says
  * what exists in words, and keeps "not yet checked", "none found" and "could
  * not load" apart.
@@ -30,8 +30,8 @@ export interface SummaryRow {
   title: string;
   state: SummaryState;
   text: string;
-  /** In-page anchor of the section that holds the detail. */
-  anchor: string;
+  /** In-page anchor of the section that holds the detail; null when this row is all the page says. */
+  anchor: string | null;
 }
 
 const n = (v: number) => v.toLocaleString("en-GB");
@@ -69,10 +69,10 @@ export function buildEvidenceSummary(i: SummaryInput): SummaryRow[] {
 
   rows.push(
     i.labRecords === null
-      ? { kind: "experimental", title: "Laboratory records", state: "could-not-load", text: "Could not load the laboratory records.", anchor: "experimental" }
+      ? { kind: "experimental", title: "Laboratory records", state: "could-not-load", text: "Could not load the laboratory records.", anchor: null }
       : i.labRecords === 0
-        ? { kind: "experimental", title: "Laboratory records", state: "none-found", text: "No laboratory measurement against the four organisms in the ChEMBL records loaded here.", anchor: "experimental" }
-        : { kind: "experimental", title: "Laboratory records", state: "present", text: `${n(i.labRecords)} recorded ${i.labRecords === 1 ? "measurement" : "measurements"}. Assay results, not patient outcomes.`, anchor: "experimental" },
+        ? { kind: "experimental", title: "Laboratory records", state: "none-found", text: "No laboratory measurement against the four organisms in the ChEMBL records loaded here.", anchor: null }
+        : { kind: "experimental", title: "Laboratory records", state: "present", text: `${n(i.labRecords)} recorded ${i.labRecords === 1 ? "measurement" : "measurements"}. Assay results, not patient outcomes.`, anchor: null },
   );
 
   rows.push(
@@ -100,7 +100,7 @@ export function buildEvidenceSummary(i: SummaryInput): SummaryRow[] {
     title: "Independent validation",
     state: "none-found",
     text: "None. Model validation is internal, on a held-out split of the same literature data.",
-    anchor: "limitations",
+    anchor: "understanding",
   });
 
   return rows;

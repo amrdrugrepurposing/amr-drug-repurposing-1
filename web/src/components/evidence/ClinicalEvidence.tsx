@@ -19,7 +19,7 @@ const STATUS_OPTIONS = [
 ];
 
 /**
- * Section G. Registered studies with search, condition and status filters.
+ * Section E. Registered studies with search, condition and status filters.
  * A registry record is a registration, never a result. Filters are a GET
  * form, so every view has a URL. The list itself stays folded until asked
  * for, or until a filter or a page of it was chosen.

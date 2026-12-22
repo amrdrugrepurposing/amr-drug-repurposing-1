@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { OrganismCell } from "@/components/story/diagrams";
 import { EvidenceMark } from "./EvidenceMark";
 import { EVIDENCE } from "@/lib/evidence";
@@ -22,6 +24,8 @@ const TRAINING_TEXT = {
  *   1. plain language, always visible once an organism is opened;
  *   2. the ten questions, each answer tagged with the kind of statement it is, folded;
  *   3. technical model transparency, folded away.
+ * The page's standing limits live here, under "What it cannot establish": the
+ * old `#limitations` anchor points at that list.
  * Every sentence is a deterministic template filled from stored records
  * (`lib/interpretation.ts`); none is written per molecule.
  */
@@ -44,13 +48,16 @@ export function PredictionInterpretation({
             <li>Whether a score is recall of training data or a prediction for an unseen molecule.</li>
           </ul>
         </section>
-        <section aria-labelledby="cannot-h" className="border-t border-rule-soft bg-sunken px-4 py-3.5 md:border-l md:border-t-0">
+        <section id="limitations" aria-labelledby="cannot-h" className="scroll-mt-28 border-t border-rule-soft bg-sunken px-4 py-3.5 md:border-l md:border-t-0">
           <h3 id="cannot-h" className="m-0 font-mono text-[10.5px] font-normal uppercase tracking-[0.14em] text-muted">What it cannot establish</h3>
           <ul className="m-0 mt-2 grid list-disc gap-1 pl-4 text-[12.5px] leading-snug text-ink-2 marker:text-rule-strong">
             {CANNOT_CONCLUDE.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
+          <p className="m-0 mt-2.5 text-[12.5px]">
+            <Link href="/methodology#evaluation">Methodology and known limitations</Link>
+          </p>
         </section>
       </div>
 
