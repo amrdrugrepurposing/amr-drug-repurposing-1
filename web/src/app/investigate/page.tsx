@@ -15,6 +15,7 @@ import {
 import { StudiesToggle } from "@/components/investigate/StudiesToggle";
 import { StudyTimeline } from "@/components/investigate/StudyTimeline";
 import { Page } from "@/components/primitives";
+import { FilterSelect } from "@/components/evidence/FilterSelect";
 import { OrganismCell } from "@/components/story/diagrams";
 import { medicineName } from "@/lib/format";
 import { getPathogens } from "@/lib/queries/core";
@@ -443,24 +444,22 @@ async function PathogenView({ pathogenKey, params }: { pathogenKey: PathogenKey;
             <Field label="Existing use">
               <input name="use" defaultValue={use} placeholder="e.g. depression" className="amr-finder-input" />
             </Field>
-            <Field label="AI-predicted activity">
-              <select name="range" defaultValue={range.value} className="amr-finder-input">
-                {RANGES.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Evidence">
-              <select name="evidence" defaultValue={evidence ?? ""} className="amr-finder-input">
-                {EVIDENCE.map((e) => (
-                  <option key={e.value} value={e.value}>
-                    {e.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <div className="amr-finder-field amr-finder-pick">
+              <FilterSelect
+                name="range"
+                label="AI-predicted activity"
+                options={RANGES.map((r) => ({ value: r.value, label: r.label }))}
+                defaultValue={range.value}
+              />
+            </div>
+            <div className="amr-finder-field amr-finder-pick">
+              <FilterSelect
+                name="evidence"
+                label="Evidence"
+                options={EVIDENCE}
+                defaultValue={evidence ?? ""}
+              />
+            </div>
             <div className="flex gap-2">
               <button type="submit" className="amr-btn">
                 Apply

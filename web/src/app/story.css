@@ -953,14 +953,18 @@
   background: var(--color-raised);
   box-shadow: 0 0 0 1px var(--color-rule-soft), 0 24px 48px -36px rgba(18, 19, 15, 0.35);
 }
-/* The species under the lens, cropped by the panel's own edge. */
+/* The species under the lens: a whole specimen held in the panel's right half,
+   never sliced by its edge. On a phone it sits behind the breadcrumb, quiet
+   enough to read through. */
 .amr-opening-cell {
   position: absolute;
-  top: -72px;
-  right: -92px;
+  top: -8px;
+  right: -16px;
+  opacity: 0.5;
 }
 .amr-opening-cell svg {
-  width: clamp(180px, 30vw, 400px);
+  display: block;
+  width: clamp(132px, 34vw, 200px);
   height: auto;
 }
 .amr-figure {
@@ -1041,6 +1045,28 @@
 .amr-finder-input:focus-visible {
   outline: none;
 }
+/* The two chosen filters use the site's own select, so the finder never opens
+   an operating-system menu. Its label matches the fields beside it. */
+.amr-finder-pick {
+  padding: 4px 8px;
+}
+.amr-finder-pick:focus-within {
+  background: transparent;
+}
+.amr-finder-pick .amr-fs > span {
+  padding-left: 8px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+.amr-finder-pick .amr-fs-button {
+  min-height: 34px;
+  padding: 0 10px 0 8px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 16px;
+}
 .amr-finder-field:has(:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -1050,8 +1076,12 @@
     padding: 48px 48px 56px;
   }
   .amr-opening-cell {
-    top: -150px;
-    right: -72px;
+    top: 8px;
+    right: 0;
+    opacity: 1;
+  }
+  .amr-opening-cell svg {
+    width: min(24vw, 32svh, 280px);
   }
 }
 @media (min-width: 768px) and (max-width: 1179px) {
