@@ -16,8 +16,7 @@ import { Reveal } from "./Reveal";
  * computed estimate, a clinical record — on its own line, so the sequence does
  * not need a second row repeating it. The line is solid as
  * far as the project went and dashed into laboratory testing, which was not
- * performed. A tracer runs the solid line once when the diagram is first seen
- * and stops at the last stage the project ran.
+ * performed.
  */
 export interface PipelineFigures {
   medicines: number;
@@ -51,17 +50,13 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
     { value: `${n(figures.registryChecked)} / ${n(figures.medicines)}`, text: "medicines checked for registered studies" },
   ];
   return (
-    <Reveal className="amr-process rounded-feature border border-rule bg-raised p-5 md:p-7">
-      <ol className="amr-nodes relative m-0 grid list-none grid-cols-1 gap-0 p-0 lg:grid-cols-6">
-        <span aria-hidden="true" className="amr-track" />
-        <span aria-hidden="true" className="amr-track-dashed" />
-        <span aria-hidden="true" className="amr-tracer" />
-
+    <Reveal className="amr-process">
+      <ol className="amr-nodes relative m-0 grid list-none p-0">
         {PIPELINE.map((s, i) => (
           <li
             key={s.verb}
             data-stage={i + 1}
-            style={{ ["--i" as string]: i, ["--t" as string]: `${500 + i * 580}ms` }}
+            style={{ ["--i" as string]: i, ["--t" as string]: `${200 + i * 520}ms`, ["--tone" as string]: `var(--color-${s.evidence})` }}
             className="amr-node"
           >
             <div className="amr-glyph">
@@ -69,22 +64,24 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
             </div>
             <div className="amr-node-text">
               <p className="m-0 font-mono text-[13px] tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</p>
-              <h3 className="m-0 mt-1 font-display text-[17px] font-semibold uppercase leading-tight tracking-[0.02em] text-ink">
+              <h3 className="m-0 mt-1 font-display text-[21px] font-semibold leading-tight tracking-[-0.02em] text-ink">
                 {s.verb}
               </h3>
-              <p className="m-0 mt-2 text-[14px] leading-snug text-ink">{s.line}</p>
+              <p className="m-0 mt-2 text-[15px] leading-snug text-ink">{s.line}</p>
               <p
-                className="m-0 mt-2.5 flex items-center gap-1.5 font-mono text-[11px]"
+                className="m-0 mt-3 flex items-start gap-2 text-[14px] font-medium leading-snug"
                 style={{ color: `var(--color-${s.evidence})` }}
               >
-                <EvidenceIcon kind={s.evidence} size={10} />
+                <span className="mt-[3px]">
+                  <EvidenceIcon kind={s.evidence} size={12} />
+                </span>
                 {s.evidenceLabel}
               </p>
-              <p className="m-0 mt-4 border-t border-rule-soft pt-3 text-[12px] leading-snug text-ink-2 lg:mt-auto">
-                <span className="mr-1.5 font-mono text-[14px] tabular-nums text-ink">{counts[i].value}</span>
+              <p className="m-0 amr-node-figure border-t border-rule text-[14px] leading-snug text-ink-2">
+                <span className="mb-1.5 block font-display whitespace-nowrap text-[26px] min-[1180px]:text-[clamp(20px,1.75vw,26px)] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">{counts[i].value}</span>
                 {counts[i].text}
                 {counts[i].flag ? (
-                  <span className="ml-1.5 whitespace-nowrap rounded-tag border border-accent px-1.5 py-px font-mono text-[10px] text-accent">
+                  <span className="mt-2 block w-fit rounded-full border border-accent px-2.5 py-0.5 text-[13px] text-accent">
                     {counts[i].flag}
                   </span>
                 ) : null}
@@ -93,21 +90,19 @@ export function Pipeline({ figures }: { figures: PipelineFigures }) {
           </li>
         ))}
 
-        <li data-stage={6} style={{ ["--i" as string]: 5 }} className="amr-node amr-node-lab">
+        <li data-stage={6} style={{ ["--i" as string]: 5 }} className="amr-node amr-node-lab amr-on-ink">
           <div className="amr-glyph">
             <StageGlyph stage={6} />
           </div>
           <div className="amr-node-text">
             <p className="m-0 font-mono text-[13px] text-muted">06</p>
-            <h3 className="m-0 mt-1 font-display text-[17px] font-semibold uppercase leading-tight tracking-[0.02em] text-ink-2">
+            <h3 className="m-0 mt-1 font-display text-[21px] font-semibold leading-tight tracking-[-0.02em] text-ink-2">
               Laboratory testing
             </h3>
-            <p className="m-0 mt-2 inline-block rounded-tag border border-dashed border-ink px-2 py-1 font-mono text-[12px] text-ink">
-              Not performed in this project
-            </p>
-            <p className="m-0 mt-2 text-[13px] leading-snug text-ink-2">
+            <p className="m-0 mt-2 text-[16px] leading-snug text-ink-2">
               No new patient or laboratory experiments were performed.
             </p>
+            <p className="m-0 mt-3 text-[14px] font-medium leading-snug text-ink">Not performed in this project</p>
           </div>
         </li>
       </ol>
@@ -143,7 +138,7 @@ export function StageGlyph({ stage }: { stage: number }) {
           {/* A medicine, and the laboratory records gathered with it. */}
           <g transform="rotate(-24 34 38)">
             <rect x="12" y="29" width="44" height="18" rx="9" fill="none" stroke={INK} strokeWidth="1.75" />
-            <path d="M34 29 h13 a9 9 0 0 1 0 18 H34 Z" fill="#f5e6d8" stroke="none" />
+            <path d="M34 29 h13 a9 9 0 0 1 0 18 H34 Z" fill="color-mix(in oklab, var(--color-accent) 22%, transparent)" stroke="none" />
             <rect x="12" y="29" width="44" height="18" rx="9" fill="none" stroke={INK} strokeWidth="1.75" />
             <path d="M34 29 V47" stroke={INK} strokeWidth="1.75" />
           </g>
@@ -199,7 +194,7 @@ export function StageGlyph({ stage }: { stage: number }) {
           {/* A molecule fitted into a protein's binding site. */}
           <path
             d="M18 62 V38 a30 25 0 0 1 60 0 V62 H62 V47 a14 11 0 0 0 -28 0 V62 Z"
-            fill="#e4e2f6"
+            fill="color-mix(in oklab, var(--color-computational) 16%, transparent)"
             stroke={INDIGO}
             strokeWidth="1.75"
             strokeLinejoin="round"

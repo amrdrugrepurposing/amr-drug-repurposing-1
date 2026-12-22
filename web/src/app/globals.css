@@ -339,7 +339,7 @@ table {
 
 /* Height of the sticky header, for anchors that should land below it. */
 :root {
-  --header-h: 73px;
+  --header-h: 68px;
 }
 
 /* The header is the reader's spatial anchor: content moves, chrome does
@@ -458,130 +458,138 @@ table {
   }
 }
 
-/* ── Glass section nav (/methodology) ───────────────────────────────────
-   A translucent capsule that stays under the site header. The bubble slides
-   to the chapter being read. Only transform and opacity animate, hover is
-   limited to devices that hover, and reduced motion turns all of it off. */
-.amr-glass {
+/* ── Chapters of a long page (/methodology) ────────────────────────────
+   A blister strip under the site header: one cell per chapter. The site's own
+   grammar carries the state — solid for a chapter read, ink for the chapter
+   being read, a dashed outline for one still ahead — so no separate progress
+   bar is needed. Only colour animates, hover is limited to devices that
+   hover, and reduced motion turns the movement off. */
+.amr-strip {
   position: sticky;
-  top: var(--glass-top, 82px);
+  top: var(--glass-top, 76px);
   z-index: 30;
-  margin: 2rem auto 0;
+  display: flex;
   width: fit-content;
   max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin: clamp(28px, 4vw, 48px) auto 0;
+  padding: 5px 5px 5px 14px;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0.72), rgba(246, 244, 239, 0.5));
-  -webkit-backdrop-filter: blur(20px) saturate(1.7);
-  backdrop-filter: blur(20px) saturate(1.7);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(246, 244, 239, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
   box-shadow:
-    0 0 0 1px rgba(18, 19, 15, 0.07),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 10px 28px -12px rgba(18, 19, 15, 0.28),
-    0 2px 6px -2px rgba(18, 19, 15, 0.1);
-  overflow: hidden;
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(18, 19, 15, 0.08),
+    0 16px 32px -20px rgba(18, 19, 15, 0.4);
 }
-.amr-glass-track {
-  position: relative;
-  display: flex;
-  gap: 2px;
+@media (prefers-reduced-transparency: reduce) {
+  .amr-strip {
+    background: var(--color-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* How far along, in the mono this site gives every count. */
+.amr-strip-of {
   margin: 0;
-  padding: 5px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.amr-strip-of > span {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.amr-strip-track {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.amr-glass-track::-webkit-scrollbar {
+.amr-strip-track::-webkit-scrollbar {
   display: none;
 }
-.amr-glass-bubble {
-  position: absolute;
-  left: 0;
-  top: 5px;
-  bottom: 5px;
-  width: 0;
-  opacity: 0;
-  border-radius: 999px;
-  background:
-    radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, rgba(18, 19, 15, 0.92), rgba(18, 19, 15, 0.82));
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 6px 14px -6px rgba(18, 19, 15, 0.55);
-  pointer-events: none;
-  transition:
-    transform 420ms cubic-bezier(0.34, 1.4, 0.5, 1),
-    width 420ms cubic-bezier(0.34, 1.4, 0.5, 1),
-    opacity 200ms ease;
+.amr-strip-track > li {
+  flex-shrink: 0;
 }
-.amr-glass-link {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  min-height: 40px;
+.amr-strip-track a {
+  display: flex;
+  min-height: 38px;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 0 14px;
+  border: 1.5px dashed var(--color-rule-strong);
   border-radius: 999px;
-  font-family: var(--font-display, inherit);
-  font-size: 13px;
-  font-weight: 600;
   color: var(--color-ink-2);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color 200ms ease,
-    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 200ms ease;
+    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.amr-glass-num {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--color-muted);
-  transition: color 200ms ease;
+.amr-strip-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.65;
 }
-.amr-glass-link[aria-current="location"] {
-  color: #fffdf8;
+/* Read: filled, as any documented thing on this site is. */
+.amr-strip-track [data-state="read"] a {
+  border-color: transparent;
+  border-style: solid;
+  background: rgba(18, 19, 15, 0.08);
 }
-.amr-glass-link[aria-current="location"] .amr-glass-num {
-  color: rgba(255, 253, 248, 0.7);
+/* Being read: ink, with the number in ochre. */
+.amr-strip-track [data-state="here"] a {
+  border-color: transparent;
+  background: var(--color-ink);
+  color: #fffef9;
 }
-.amr-glass-link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-.amr-glass-link:active {
-  transform: scale(0.96);
+.amr-strip-track [data-state="here"] .amr-strip-num {
+  color: var(--color-accent);
+  opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
-  .amr-glass-link:not([aria-current="location"]):hover {
+  .amr-strip-track a:hover {
+    border-color: var(--color-ink);
     color: var(--color-ink);
-    background-color: rgba(255, 255, 255, 0.7);
-    transform: translateY(-1px) scale(1.04);
+  }
+  .amr-strip-track [data-state="here"] a:hover {
+    border-color: transparent;
+    color: #fffef9;
   }
 }
-.amr-glass-progress {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-accent);
-  opacity: 0.8;
-  transform: scaleX(0);
-  transform-origin: left;
+.amr-strip-track a:focus-visible {
+  outline: 2.5px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* Narrow: numbers alone, and the chapter being read keeps its name. */
+@media (max-width: 899px) {
+  .amr-strip {
+    padding-left: 12px;
+  }
+  .amr-strip-track li:not([data-state="here"]) .amr-strip-label {
+    display: none;
+  }
+  .amr-strip-track li:not([data-state="here"]) a {
+    padding: 0 11px;
+  }
+  .amr-strip-num {
+    font-size: 12px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .amr-glass-bubble,
-  .amr-glass-link,
-  .amr-glass-num {
+  .amr-strip-track a {
     transition: none;
-  }
-  .amr-glass-link:active,
-  .amr-glass-link:hover {
-    transform: none;
   }
 }
 /* Tiles on the methodology page. One quiet surface: a soft tint,

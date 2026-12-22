@@ -22,7 +22,8 @@ exact.
 | Add or edit a page | `web/src/app/` (App Router) |
 | Add a model card page | `web/src/app/models/[version]/` |
 | Change a loading or not-found state | `web/src/app/*/loading.tsx`, `web/src/app/not-found.tsx`, `web/src/components/primitives/Skeleton.tsx` |
-| Change a future-vision diagram | `web/src/components/future/diagrams.tsx` |
+| Change the overview's field of medicines | `web/src/components/story/LibraryField.tsx` (drawing), `getLibraryField()` in `web/src/lib/queries/repurposing.ts` (data), `web/src/app/api/library/route.ts` |
+| Read the retired Future Vision page | `docs/history/future-vision-page/` (removed from the site in Task 003F; plans stay in `docs/product/`) |
 | Change the credits page (people, sources, software, journey) | `web/src/lib/credits.ts` (content, sourced) + `web/src/app/credits/page.tsx` |
 | Change an ink title card or its drawing | `web/src/components/story/InkCard.tsx` |
 | Change what `/docking` does when docking ops are off | `web/src/proxy.ts` (pages: branded 404; API: plain 404) |

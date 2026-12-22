@@ -255,6 +255,22 @@ Recorded so they are not re-investigated:
 
 - **Where:** `web/src/app/page.tsx`. **Fix:** one column below `md`.
 
+## D-022 · P2 · "Model scores computed" showed a raw date string
+
+- **Where:** `web/src/lib/queries/core.ts` (`String(Date)`, so the dossier read
+  "Tue Sep 29"). **Fix:** ISO date. Found in Task 003F.
+
+## D-023 · P2 · Research Explorer panel wider than the page at 1024px
+
+- **Where:** `story.css`, three-column explorer from 1024px. **Fix:** three
+  columns start at 1180px. Guarded by the header and overflow sweep in
+  `web/tests/explorer.test.mjs`.
+
+## D-024 · P3 · Overlapping labels in the learning diagram
+
+- **Where:** `Training.tsx`: "new medicine" ran into "AI-predicted activity".
+  **Fix:** the second label sits on its own line.
+
 ## Not defects (Task 003E)
 
 - **`/docking` returns 404 on the live site.** Intentional since `2dc08b9`

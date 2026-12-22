@@ -15,14 +15,14 @@ export function StudyTimeline({ data, total }: { data: { year: number; n: number
   const n = (v: number) => v.toLocaleString("en-GB");
 
   return (
-    <figure className="m-0 mb-8">
+    <figure className="m-0 flex flex-1 flex-col">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="font-display text-[17px] font-semibold text-ink">When these studies started</span>
         <span className="text-[14px] text-muted">
           {n(dated)} of {n(total)} have a start date · most in {peak.year} ({n(peak.n)})
         </span>
       </figcaption>
-      <div className="amr-timeline mt-5 flex h-[120px] border-b border-ink md:h-[180px] items-end gap-[2px]" aria-hidden="true">
+      <div className="amr-timeline mt-5 flex min-h-[132px] flex-1 items-end gap-px border-b border-ink" aria-hidden="true">
         {years.map((y, i) => {
           const v = byYear.get(y) ?? 0;
           return (

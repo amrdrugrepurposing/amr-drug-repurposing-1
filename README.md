@@ -288,9 +288,9 @@ npm run dev -- --port 3222
 |---|---|
 | `/` | Overview with live counts |
 | `/dashboard` | Pathogen coverage and candidate lists |
-| `/investigate/<id>` | One medicine as a nine-section evidence dossier: summary, model scores and how to read them, medical background, laboratory records, docking, registered studies, limitations |
+| `/investigate/<id>` | One medicine as a six-section evidence dossier, A to F: identity with approved medical use and structure, AI-predicted activity, docking, how to read the results, registered studies, evidence summary |
 | `/methodology` | What the platform does and does not do, sources, how the models were trained, model cards from stored records, how to read each kind of result, limits, versions. The old `/methods` page was merged into it and redirects |
-| `/future` | Future Vision: plans and research directions, each marked Implemented, In development, Planned, Research concept or Requires validation. No dates, benchmarks or partners |
+| `/credits` | The people, sources and software behind the project |
 
 Every statement on a medicine page is labelled by kind (documented medical
 information, laboratory record, computational prediction, structural estimate,

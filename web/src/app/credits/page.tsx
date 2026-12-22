@@ -22,10 +22,6 @@ export const metadata: Metadata = {
   title: "Behind the Research · AMR Drug Repurposing",
   description:
     "The people, public scientific resources and open-source software behind AMR Drug Repurposing, and the path the project took.",
-  openGraph: {
-    title: "Behind the Research · AMR Drug Repurposing",
-    description: "Science is never built alone: the people, sources and software behind the project.",
-  },
 };
 
 const CHAPTERS = 7;

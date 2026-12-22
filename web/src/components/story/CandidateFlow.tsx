@@ -1,11 +1,10 @@
 /**
- * How the repurposing candidates are counted, as a breaking pill.
+ * How the repurposing candidates are counted, as one capsule.
  *
- * The first row is one long capsule: the whole approved-medicine library.
- * Each row after it keeps a shorter capsule, and the medicines that leave at
- * that step snap off as a separate piece, labelled with how many and why.
- * Lengths are proportional to counts on one scale, so the kept capsule and the
- * broken-off piece always add back up to the row above.
+ * The capsule is the whole approved-medicine library, split to scale into the
+ * medicines that remain and the three groups set aside. Beneath it the same
+ * count runs step by step: each figure is the one before it, less the group
+ * named under it, so the four parts always add back up to the library.
  */
 
 interface Props {
@@ -19,85 +18,76 @@ interface Props {
 
 export function CandidateFlow(p: Props) {
   const n = (v: number) => v.toLocaleString("en-GB");
-  const pct = (v: number) => `${p.medicines ? (v / p.medicines) * 100 : 0}%`;
-  const afterAnti = p.withActivity - p.existingAntibacterials;
-
-  const rows: {
-    value: number;
-    label: string;
-    note?: string;
-    tone: string;
-    piece?: { value: number; label: string; tone: string };
-  }[] = [
-    {
-      value: p.medicines,
-      label: "Approved medicines",
-      note: "matched to the FDA Orange Book, antimicrobials included",
-      tone: "amr-pill-ink",
-    },
+  const parts = [
+    { key: "candidates", value: p.candidates, cls: "bg-computational" },
+    { key: "review", value: p.needsReview, cls: "amr-flow-review" },
+    { key: "antimicrobials", value: p.existingAntibacterials, cls: "bg-accent" },
+    { key: "below", value: p.medicines - p.withActivity, cls: "bg-rule" },
+  ];
+  const steps: { value: number; label: string; less?: { value: number; label: string; cls: string } }[] = [
+    { value: p.medicines, label: "Approved medicines" },
     {
       value: p.withActivity,
       label: `With AI-predicted activity ${p.threshold}`,
-      note: "against at least one of the four pathogens; each medicine counted once",
-      tone: "amr-pill-c1",
-      piece: { value: p.medicines - p.withActivity, label: `below ${p.threshold}, not counted`, tone: "amr-pill-grey" },
+      less: { value: p.medicines - p.withActivity, label: `below ${p.threshold} for all four pathogens`, cls: "bg-rule" },
     },
     {
-      value: afterAnti,
+      value: p.withActivity - p.existingAntibacterials,
       label: "Not already antimicrobials",
-      tone: "amr-pill-c2",
-      piece: {
-        value: p.existingAntibacterials,
-        label: "already antimicrobials, set aside",
-        tone: "amr-pill-ochre",
-      },
+      less: { value: p.existingAntibacterials, label: "already antimicrobials, set aside", cls: "bg-accent" },
     },
     {
       value: p.candidates,
       label: "Repurposing candidates",
-      tone: "amr-pill-c3",
-      piece: {
-        value: p.needsReview,
-        label: "needing review, kept in the library",
-        tone: "amr-pill-review",
-      },
+      less: { value: p.needsReview, label: "needing review, kept in the library", cls: "amr-flow-review" },
     },
   ];
 
   return (
-    <ol className="amr-breaks m-0 list-none p-0">
-      {rows.map((r, i) => (
-        <li
-          key={r.label}
-          style={{ ["--i" as string]: i }}
-          className="grid items-start gap-x-10 gap-y-3 border-t border-rule py-6 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] md:py-7"
-        >
-          <p className="m-0 md:row-span-2">
-            <span className={`amr-display-3 block tabular-nums ${i === rows.length - 1 ? "text-computational" : "text-ink"}`}>
-              {n(r.value)}
-            </span>
-            <span className="mt-2 block font-display text-[17px] font-semibold leading-snug text-ink">{r.label}</span>
-            {r.note ? <span className="mt-1 block text-[14px] leading-snug text-ink-2">{r.note}</span> : null}
+    <div className="amr-on-ink flex h-full flex-col text-ink">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h2 id="funnel-h" className="m-0 font-display text-[17px] font-semibold text-ink">
+            Repurposing candidates
+          </h2>
+          <p className="m-0 mt-4 font-display text-[clamp(80px,10.5vw,152px)] font-semibold tabular-nums leading-[0.8] tracking-[-0.055em] text-computational">
+            {n(p.candidates)}
           </p>
-          <div className="flex min-w-0 items-start pt-1">
-            <span className={`amr-pill ${r.tone}`} style={{ width: pct(r.value) }} />
-            {r.piece ? (
-              <span className="ml-2 flex min-w-0" style={{ width: pct(r.piece.value) }}>
-                <span className={`amr-pill amr-piece ${r.piece.tone}`} />
-              </span>
-            ) : null}
-          </div>
-          {r.piece ? (
-            // One label position at every width: a label pinned under its piece ran off the card edge.
-            <p className="m-0 flex items-center gap-2 text-[15px] leading-snug text-ink-2 md:col-start-2">
-              <span aria-hidden="true" className={`amr-pill ${r.piece.tone} !h-2.5 !w-5 shrink-0`} />
-              <span>
-                <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
-              </span>
+        </div>
+        <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed text-ink-2">
+          of {n(p.medicines)} approved medicines, matched to the FDA Orange Book. Each medicine is
+          counted once.
+        </p>
+      </div>
+
+      <div aria-hidden="true" className="mb-8 mt-8 flex h-[clamp(48px,6vw,80px)] gap-1 overflow-hidden rounded-full lg:mt-auto">
+        {parts.map((s, i) => (
+          <span
+            key={s.key}
+            className={`amr-prov-seg block h-full ${s.cls}`}
+            style={{ flexGrow: s.value, flexBasis: 0, ["--i" as string]: i }}
+          />
+        ))}
+      </div>
+
+      <ol className="m-0 grid list-none gap-x-6 gap-y-6 p-0 min-[420px]:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s) => (
+          <li key={s.label} className="min-w-0">
+            <p className="m-0 font-display text-[28px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-ink">
+              {n(s.value)}
             </p>
-          ) : null}
-        </li>
-      ))}
-    </ol>
+            <p className="m-0 mt-2 text-[14px] leading-snug text-ink">{s.label}</p>
+            {s.less ? (
+              <p className="m-0 mt-2 text-[13px] leading-snug text-muted">
+                <span aria-hidden="true" className={`mr-2 inline-block h-2 w-4 rounded-full ${s.less.cls}`} />
+                <span className="font-mono tabular-nums text-ink-2">{`− ${n(s.less.value)}`}</span> {s.less.label}
+              </p>
+            ) : (
+              <p className="m-0 mt-2 text-[13px] leading-snug text-muted">antimicrobials included</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

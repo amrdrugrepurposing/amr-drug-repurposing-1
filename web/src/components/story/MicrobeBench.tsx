@@ -64,7 +64,7 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
       <div
         role="tablist"
         aria-label="Pathogen coverage: the four pathogen species"
-        className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-rule bg-rule min-[420px]:grid-cols-2 lg:grid-cols-4"
+        className="amr-bench-tabs"
       >
         {items.map((p, i) => {
           const on = p.key === active;
@@ -82,23 +82,21 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
               tabIndex={on ? 0 : -1}
               onClick={() => select(p.key)}
               onKeyDown={(e) => onKey(e, i)}
-              className="amr-bench-tab flex items-center gap-3.5 bg-raised px-4 py-4 text-left md:gap-4 md:px-5"
+              className="amr-bench-tab flex items-center gap-3.5 text-left"
             >
-              <OrganismCell pathogen={p.key} size={52} />
+              <span className="amr-bench-dish"><OrganismCell pathogen={p.key} size={44} /></span>
               <span className="min-w-0">
                 <span
-                  className={`block break-words font-display text-[17px] font-semibold leading-tight text-ink md:text-[18px] ${
+                  className={`block break-words font-display text-[17px] font-semibold leading-tight md:text-[18px] ${
                     p.key === "mrsa" ? "" : "italic"
                   }`}
                 >
                   {p.label}
                 </span>
-                <span className="mt-1 block font-mono text-[11px] text-muted">
+                <span className="mt-0.5 block font-mono text-[11px] opacity-75">
                   {ORGANISMS[p.key].classification}
                 </span>
-                <span className="mt-0.5 hidden text-[12px] leading-snug text-ink-2 sm:block">
-                  {ORGANISMS[p.key].resistance}
-                </span>
+                <span className="mt-0.5 hidden text-[13px] leading-snug sm:block">{ORGANISMS[p.key].resistance}</span>
               </span>
             </button>
           );
@@ -109,16 +107,16 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
         role="tabpanel"
         id={`${base}-panel`}
         aria-labelledby={`${base}-tab-${it.key}`}
-        className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+        className="amr-bench-panel"
       >
         {/* The stage. */}
-        <figure className="m-0 flex flex-col rounded-card border border-rule bg-raised">
-          <div className="relative flex flex-1 items-center justify-center px-4 pb-2 pt-6">
+        <figure className="amr-bench-stage relative m-0 flex min-w-0 flex-col">
+          <div className="relative flex flex-1 items-center justify-center">
             <BenchDiagram key={`${it.key}-${run}`} pathogen={it.key} hot={hot} />
           </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-rule-soft px-4 py-3">
-            <span className="flex items-center gap-2 text-[12px] text-muted">
-              <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-accent" />
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 pt-4 lg:absolute lg:inset-x-0 lg:bottom-0 lg:items-end lg:pt-0">
+            <span className="flex items-center gap-2 text-[13px] leading-snug text-muted lg:max-w-[24ch] lg:items-start">
+              <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-accent lg:mt-1" />
               {it.key === "mrsa" ? "Beta-lactam antimicrobial" : it.key === "kpneumoniae" ? "Carbapenem antimicrobial" : "Drug molecule"}
               , schematic, not to scale
             </span>
@@ -129,24 +127,15 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
         </figure>
 
         {/* What the slide says, and what the project holds. */}
-        <div className="flex flex-col rounded-card border border-rule bg-raised p-5 md:p-6">
-          <p
-            className={`m-0 font-display text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink ${
-              it.key === "mrsa" ? "" : "italic"
-            }`}
-          >
-            {it.label}
+        <div className="flex min-w-0 flex-col">
+          <p className="m-0 flex flex-wrap items-baseline gap-x-3 text-[16px]">
+            <span className="font-mono text-[12px] text-accent">{o.resistanceLabel}</span>
+            <span className="italic text-ink-2">{o.scientific}</span>
           </p>
-          <p className="m-0 mt-2 text-[15px] italic text-ink-2">
-            {o.scientific} <span className="not-italic text-faint">·</span>{" "}
-            <span className="font-mono text-[12px] not-italic text-muted">{o.classification}</span>
-          </p>
+          <p className="m-0 mt-1.5 amr-display-4 text-ink">{o.resistance}</p>
+          <p className="m-0 mt-1.5 max-w-[52ch] text-[15px] leading-snug text-ink-2">{o.detail}</p>
 
-          <p className="m-0 mt-5 font-mono text-[12px] text-accent">{o.resistanceLabel}</p>
-          <p className="m-0 mt-1 font-display text-[17px] font-semibold leading-snug text-ink">{o.resistance}</p>
-          <p className="m-0 mt-2 text-[14px] leading-relaxed text-ink-2">{o.detail}</p>
-
-          <ol className="m-0 mt-5 flex list-none flex-col gap-1 border-t border-rule-soft p-0 pt-4">
+          <ol className="m-0 mt-[clamp(8px,1.8svh,20px)] flex list-none flex-col p-0">
             {notes.map((note, i) => (
               <li key={note.text}>
                 <button
@@ -155,7 +144,7 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
                   onMouseLeave={() => setHot(null)}
                   onFocus={() => setHot(i)}
                   onBlur={() => setHot(null)}
-                  className="amr-note flex w-full items-start gap-3 rounded-tag px-2 py-1.5 text-left text-[14px] leading-snug text-ink"
+                  className="amr-note flex w-full items-start gap-3 rounded-tag -mx-2 px-2 py-1.5 text-left text-[15px] leading-snug text-ink"
                   data-hot={hot === i ? "" : undefined}
                 >
                   <span className="mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent font-mono text-[11px] text-accent">
@@ -167,34 +156,33 @@ export function MicrobeBench({ items, threshold }: { items: OrganismData[]; thre
             ))}
           </ol>
 
-          <dl className="m-0 mt-auto grid gap-3 border-t border-rule-soft pt-4 [margin-top:1.25rem] sm:grid-cols-2">
+          <dl className="m-0 mt-[clamp(12px,2.4svh,32px)] grid gap-x-8 gap-y-5 border-t border-ink pt-[clamp(10px,2svh,24px)] sm:grid-cols-2">
             <div>
-              <dt className="flex items-center gap-1.5 font-mono text-[11px] text-computational">
+              <dt className="flex items-center gap-1.5 text-[13px] text-computational">
                 <EvidenceIcon kind="computational" size={10} />
                 Repurposing candidates {threshold}
               </dt>
-              <dd className="m-0 mt-1 font-display text-[22px] font-semibold tabular-nums leading-none tracking-[-0.025em] text-ink">
+              <dd className="amr-display-3 m-0 mt-1 tabular-nums text-computational">
                 {it.candidates.toLocaleString("en-GB")}
               </dd>
             </div>
             <div>
-              <dt className="flex items-center gap-1.5 font-mono text-[11px] text-computational">
+              <dt className="flex items-center gap-1.5 text-[13px] text-computational">
                 <EvidenceIcon kind="computational" size={10} />
                 Docking target used
               </dt>
-              <dd className="m-0 mt-1 text-[13px] leading-snug text-ink-2">
+              <dd className="m-0 mt-1 text-[15px] leading-snug text-ink-2">
                 {it.target
                   ? `${it.target.name}${it.target.pdbId ? ` (PDB ${it.target.pdbId})` : ""}`
                   : "Not yet checked"}
               </dd>
+              <dd className="m-0 mt-2">
+                <Link href={`/investigate?pathogen=${it.key}`} className="font-display text-[15px] font-semibold">
+                  See all {it.candidates.toLocaleString("en-GB")} candidates for {it.label} →
+                </Link>
+              </dd>
             </div>
           </dl>
-          <Link
-            href={`/investigate?pathogen=${it.key}`}
-            className="mt-4 self-start font-display text-[13px] font-semibold"
-          >
-            See all {it.candidates.toLocaleString("en-GB")} candidates for {it.label} →
-          </Link>
         </div>
       </div>
     </div>
@@ -245,8 +233,8 @@ function BenchDiagram({ pathogen, hot }: { pathogen: PathogenKey; hot: number | 
   const reduce = useReducedMotion();
   return (
     <svg
-      viewBox="0 0 400 300"
-      className={`amr-bench-svg h-auto w-full max-w-[520px] amr-play-${pathogen}`}
+      viewBox="6 8 388 256"
+      className={`amr-bench-svg w-full amr-play-${pathogen}`}
       role="img"
       aria-label={`${ORGANISMS[pathogen].scientific}: ${ORGANISMS[pathogen].resistance}. Schematic.`}
     >

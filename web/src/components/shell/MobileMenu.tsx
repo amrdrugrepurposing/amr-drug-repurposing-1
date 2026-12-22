@@ -49,7 +49,7 @@ export function MobileMenu({ items, at }: { items: Item[]; at: number }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="amr-menu"
-        className="amr-menu-btn inline-flex shrink-0 min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-rule-strong bg-raised px-3 font-display text-[13px] font-semibold text-ink min-[440px]:pl-4 md:hidden"
+        className="amr-menu-btn inline-flex shrink-0 min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-3 font-display text-[13px] font-semibold text-[#fffef9] min-[440px]:pl-4 md:hidden"
       >
         <span className="max-[439px]:sr-only">Menu</span>
         <span aria-hidden="true" className="amr-menu-icon" data-open={open ? "" : undefined}>

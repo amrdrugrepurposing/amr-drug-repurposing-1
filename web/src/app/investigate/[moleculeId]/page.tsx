@@ -43,6 +43,7 @@ import {
 } from "@/lib/science";
 import { isPathogenKey, PATHOGEN_KEYS, type PathogenKey } from "@/lib/types";
 import { chemblCompound, pdbStructure } from "@/lib/links";
+import { jsonLd, SITE_URL } from "@/lib/site";
 import { firstValue, numberParam, withParams, type RawSearchParams } from "@/lib/url";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +60,12 @@ const STUDY_STATUS = ["open", "finished", "stopped"] as const;
 export async function generateMetadata(props: { params: Promise<{ moleculeId: string }> }) {
   const { moleculeId } = await props.params;
   const medicine = await getMedicineByMoleculeId(decodeURIComponent(moleculeId)).catch(() => null);
-  return { title: medicine ? `${medicineName(medicine.genericName)} · AMR Drug Repurposing` : "Medicine not found · AMR Drug Repurposing" };
+  if (!medicine) return { title: "Medicine not found · AMR Drug Repurposing" };
+  const name = medicineName(medicine.genericName);
+  return {
+    title: `${name} · AMR Drug Repurposing`,
+    description: `${name}: recorded medical use, AI-predicted activity against four drug-resistant bacteria, and registered studies. A research record, not medical advice.`,
+  };
 }
 
 export default async function MedicinePage(props: {
@@ -262,6 +268,18 @@ export default async function MedicinePage(props: {
   return (
     <Page>
       <RememberVisit label={name} href={`/investigate/${encodeURIComponent(moleculeId)}`} note="Medicine dossier" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Overview", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name },
+            ],
+          }),
+        }}
+      />
       <MedicineIntelligenceHeader
         moleculeId={moleculeId}
         name={name}

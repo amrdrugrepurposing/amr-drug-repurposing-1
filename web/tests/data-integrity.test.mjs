@@ -928,9 +928,9 @@ describe("a condition page reconciles with its pathogen page", () => {
     const additional = all.size - overlap;
 
     const page = readable(await html("/investigate?condition=MRSA%20infection"));
-    assert.ok(page.includes(`${grouped(all.size)}</span> repurposing candidates, AI-predicted`), `the pill shows all ${all.size}`);
-    assert.ok(page.includes(`${grouped(additional)}</span> additional, not already listed above`), `the pill shows ${additional} additional`);
-    const text = page.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+    const text = page.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+    assert.ok(text.includes(`${grouped(all.size)} repurposing candidates, AI-predicted`), `the pill shows all ${all.size}`);
+    assert.ok(text.includes(`${grouped(additional)} additional, not already listed above`), `the pill shows ${additional} additional`);
     assert.ok(
       text.includes(`MRSA has ${grouped(all.size)} repurposing candidates in all. ${grouped(overlap)} ${overlap === 1 ? "is" : "are"} already listed above`),
       `the reconciliation states ${all.size} and ${overlap}`,

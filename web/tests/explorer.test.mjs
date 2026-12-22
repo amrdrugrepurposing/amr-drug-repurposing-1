@@ -268,7 +268,10 @@ test("no editorial page runs off the side at any width", async () => {
       const errors = [];
       p.on("pageerror", (x) => errors.push(String(x)));
       p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-      await p.goto(`${BASE}${route}`, { waitUntil: "load" });
+      // Settled first: resizing while a streamed section is still being revealed
+      // makes the browser abort that reveal, which is not what this measures.
+      await p.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+      await p.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
       for (const width of [1920, 1440, 1366, 1280, 1024, 911, 820, 768, 430, 390, 360, 320]) {
         await p.setViewportSize({ width, height: 768 });
         const bad = await p.evaluate(() => {

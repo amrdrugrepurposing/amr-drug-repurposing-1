@@ -35,12 +35,12 @@ export { EvidenceIcon } from "./icons";
 function BlockHead({ kind, title, tag }: { kind: EvidenceKind; title: string; tag: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 className="m-0 flex items-center gap-2.5 font-display text-[clamp(19px,2vw,24px)] font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="m-0 flex items-center gap-2.5 amr-display-4 text-ink">
         <EvidenceIcon kind={kind} size={16} />
         {title}
       </h2>
       <span
-        className="inline-flex items-center rounded-tag border px-2 py-0.5 text-[12px] font-medium"
+        className="inline-flex items-center rounded-full border px-3 py-1 text-[13px] font-medium"
         style={{
           color: `var(--color-${kind})`,
           borderColor: "currentColor",
@@ -71,11 +71,10 @@ export function DocumentedBlock({
   return (
     <section
       id={id}
-      className="scroll-mt-24 rounded-card border border-rule bg-raised p-4 shadow-[0_1px_2px_rgba(18,19,15,0.04)] md:p-6"
-      style={{ boxShadow: "inset 0 3px 0 var(--color-clinical)" }}
+      className="scroll-mt-24 border-t-[3px] border-clinical pt-6"
     >
       <BlockHead kind="clinical" title={title} tag={tag} />
-      <div className="mt-5">{children}</div>
+      <div className="mt-6">{children}</div>
     </section>
   );
 }
@@ -98,23 +97,21 @@ export function ComputationalBlock({
   return (
     <section
       id={id}
-      className="scroll-mt-24 overflow-hidden rounded-card border border-rule bg-paper"
+      className="scroll-mt-24"
     >
       {/* A dashed rule where the documented block has a solid one: the two
-          kinds stay apart in greyscale, without a dashed box around the page.
-          It follows the card's rounded corner instead of ending in a row of
-          dots above it. */}
+          kinds stay apart in greyscale. */}
       <span
         aria-hidden="true"
-        className="block h-[3px] w-full rounded-t-[inherit] opacity-70"
+        className="block h-[3px] w-full"
         style={{
           backgroundImage:
             "repeating-linear-gradient(90deg, var(--color-computational) 0 7px, transparent 7px 13px)",
         }}
       />
-      <div className="p-4 md:p-6">
+      <div className="pt-6">
         <BlockHead kind="computational" title={title} tag={tag} />
-        <div className="mt-5">{children}</div>
+        <div className="mt-6">{children}</div>
       </div>
     </section>
   );
@@ -241,47 +238,47 @@ export function CandidateList({
 
   return (
     <div>
-      <p className="m-0 mb-4 text-[13px] leading-relaxed text-muted">
+      <p className="m-0 mb-5 text-[14px] leading-relaxed text-muted">
         Sorted by AI-predicted activity, high to low. The order is not a ranking of which medicine
         is better.
       </p>
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
         {data.rows.map((c) => {
           const use = existingUseText(c.use, 3);
           return (
             <li key={c.moleculeId}>
               <Link
                 href={`/investigate/${encodeURIComponent(c.moleculeId)}?p=${data.pathogenKey}`}
-                className="amr-card group flex h-full flex-col rounded-card border border-rule bg-raised p-4 no-underline"
+                className="amr-panel amr-dish amr-specimen flex h-full flex-col no-underline"
               >
-                {/* Name and structure share the top line; the structure is a
-                    quiet tile, not a second focal point. */}
-                <span className="flex items-start justify-between gap-3">
-                  <span className="min-w-0 font-display text-[16px] font-semibold leading-tight tracking-[-0.01em] text-ink decoration-accent underline-offset-4 group-hover:underline">
-                    {medicineName(c.name)}
-                  </span>
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-control bg-sunken">
-                    <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
-                  </span>
+                {/* The specimen first: the medicine's own recorded structure. */}
+                <span className="amr-specimen-field">
+                  <StructureFigure moleculeId={c.moleculeId} hasStructure={c.hasStructure} label={medicineName(c.name)} compact />
                 </span>
 
-                <span className="mt-2 block text-[12.5px] leading-snug text-ink-2">
+                <span className="amr-display-4 mt-6 block break-words text-ink">{medicineName(c.name)}</span>
+                <span className="mb-7 mt-2 block text-[15px] leading-snug text-ink-2">
                   <span className="text-muted">Existing use: </span>
                   {use ?? <span className="text-muted">not recorded in the sources checked</span>}
                 </span>
 
-                {/* The score is the one large element, with its meaning under
-                    it rather than wrapped around it. */}
-                <span className="mt-auto block pt-5">
-                  <span className="block font-display text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-computational">
+                {/* The score, its meaning, and where it falls on 0 to 100%,
+                    with the discovery filter marked. */}
+                <span className="mt-auto flex items-end justify-between gap-4">
+                  <span className="amr-display-3 tabular-nums !leading-none text-computational">
                     {formatProbability(c.probability, 1)}
                   </span>
-                  <span className="mt-1.5 block font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted">
-                    {ACTIVITY_LABEL} · {pathogenLabel}
+                  <span className="text-right font-mono text-[11px] leading-snug text-muted">
+                    {ACTIVITY_LABEL}
+                    <br />
+                    {pathogenLabel}
                   </span>
                 </span>
+                <span aria-hidden="true" className="amr-score mt-4" style={{ ["--floor" as string]: `${DISCOVERY_THRESHOLD * 100}%` }}>
+                  <span style={{ width: `${c.probability * 100}%` }} />
+                </span>
 
-                <span className="mt-3.5 block border-t border-rule-soft pt-3">
+                <span className="mt-5 block">
                   <EvidenceLine labRecords={c.labRecords} studies={c.studies} />
                 </span>
               </Link>
@@ -313,7 +310,7 @@ export function CandidateList({
 function EvidenceLine({ labRecords, studies }: { labRecords: number; studies: number }) {
   if (labRecords === 0 && studies === 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: "var(--color-none)" }}>
+      <span className="inline-flex items-center gap-1.5 text-[13px] font-medium" style={{ color: "var(--color-none)" }}>
         <EvidenceIcon kind="none" size={10} />
         No documented evidence found
       </span>
@@ -322,13 +319,13 @@ function EvidenceLine({ labRecords, studies }: { labRecords: number; studies: nu
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {labRecords > 0 ? (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-experimental">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-experimental">
           <EvidenceIcon kind="experimental" size={10} />
           Lab records exist
         </span>
       ) : null}
       {studies > 0 ? (
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-clinical">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-clinical">
           <EvidenceIcon kind="clinical" size={10} />
           {studyCountText(studies)} registered {studies === 1 ? "study" : "studies"}
         </span>
@@ -560,14 +557,14 @@ export function DoesNotEstablish({ extra }: { extra?: string[] }) {
     ...(extra ?? []),
   ];
   return (
-    <aside aria-labelledby="not-established" className="rounded-card border border-rule bg-sunken p-4 md:p-6">
-      <h2 id="not-established" className="m-0 font-display text-[17px] font-semibold text-ink">
+    <aside aria-labelledby="not-established" className="border-t border-ink pt-6">
+      <h2 id="not-established" className="amr-display-4 m-0 text-ink">
         What this result does not establish
       </h2>
-      <ul className="m-0 mt-3 grid list-none gap-2 p-0 md:grid-cols-3 md:gap-6">
+      <ul className="m-0 mt-5 grid list-none gap-3 p-0 md:grid-cols-3 md:gap-10">
         {lines.map((line) => (
-          <li key={line} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2">
-            <span className="mt-[5px]">
+          <li key={line} className="flex gap-2.5 text-[15px] leading-relaxed text-ink-2">
+            <span className="mt-[7px]">
               <EvidenceIcon kind="none" size={12} />
             </span>
             {line}
@@ -581,11 +578,11 @@ export function DoesNotEstablish({ extra }: { extra?: string[] }) {
 /** A heading row for a section of the investigation view. */
 export function SectionHead({ title, note }: { title: string; note?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-2.5">
-      <h2 className="m-0 font-display text-[clamp(19px,2vw,24px)] font-semibold tracking-[-0.01em] text-ink">
+    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+      <h2 className="amr-display-3 m-0 text-ink">
         {title}
       </h2>
-      {note ? <p className="m-0 text-[13px] text-muted">{note}</p> : null}
+      {note ? <p className="m-0 text-[15px] text-ink-2">{note}</p> : null}
     </div>
   );
 }

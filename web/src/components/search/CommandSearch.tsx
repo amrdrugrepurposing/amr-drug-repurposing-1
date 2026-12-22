@@ -4,13 +4,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { EvidenceStatus } from "@/components/evidence/EvidenceMark";
+import { OrganismCell } from "@/components/story/diagrams";
 import { medicineName } from "@/lib/format";
+import { PATHOGEN_KEYS, type PathogenKey } from "@/lib/types";
 
 /**
  * The Research Explorer: the site's one search, opened from the navigation.
  *
- * It unfolds from beneath the header as part of the page rather than as a
- * floating palette: a numbered research index on the left, the search and its
+ * It grows out of the search button as one large sheet beneath the header: a
+ * numbered research index on the left, the search and its
  * results in the middle, and a preview on the right that describes whatever
  * result has the pointer or the keyboard.
  *
@@ -481,6 +483,7 @@ export function CommandSearch() {
         <div className="amr-rx-organisms">
           {options.map((o) => (
             <a key={o.key} {...optionProps(o)} className="amr-rx-organism">
+              {organismOf(o) ? <OrganismCell pathogen={organismOf(o)!} size={72} /> : null}
               <span className="amr-rx-organism-code"><Highlight text={o.code ?? ""} term={term} /></span>
               <span className="amr-rx-organism-name"><Highlight text={o.label} term={term} /></span>
             </a>
@@ -498,9 +501,8 @@ export function CommandSearch() {
     } else if (group === "examples") {
       body = (
         <p className="amr-rx-try">
-          {options.map((o, i) => (
+          {options.map((o) => (
             <span key={o.key}>
-              {i ? <span aria-hidden="true" className="amr-rx-try-sep">·</span> : null}
               <a {...optionProps(o)} className="amr-rx-try-link">{o.label}</a>
             </span>
           ))}
@@ -557,10 +559,8 @@ export function CommandSearch() {
       }}
     >
       <div className="amr-rx-panel">
-        <span aria-hidden="true" className="amr-rx-line" />
-
         {/* Research index: the chapters of the search. */}
-        <nav aria-label="Research index" className="amr-rx-index">
+        <nav aria-label="Research index" className="amr-rx-index amr-on-ink">
           <p className="amr-rx-kicker">Research index</p>
           <div className="amr-rx-chapters" style={{ "--at": at } as React.CSSProperties}>
             <span aria-hidden="true" className="amr-rx-marker" />
@@ -827,12 +827,63 @@ const INTRO: Record<SearchCategory, { lede: string; text: string }> = {
   },
 };
 
+/** The modelled species an option opens, read from its own link. */
+function organismOf(o: Option): PathogenKey | undefined {
+  const key = o.href?.match(/[?&]pathogen=([a-z]+)/)?.[1];
+  return PATHOGEN_KEYS.find((k) => k === key);
+}
+
+/** What was chosen, drawn: the medicine's recorded structure, or the species. */
+function OptionFigure({ option }: { option: Option }) {
+  const [missing, setMissing] = useState(false);
+  const organism = organismOf(option);
+  if (organism) {
+    return (
+      <div className="amr-rx-figure" aria-hidden="true">
+        <OrganismCell pathogen={organism} size={176} />
+      </div>
+    );
+  }
+  const id = option.group === "medicines" ? option.href?.match(/^\/investigate\/([^?#]+)/)?.[1] : undefined;
+  // A record without a usable structure shows none, never a stand-in.
+  if (!id || missing) return <div className="mt-6" />;
+  return (
+    <div className="amr-rx-figure">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/api/structure/${id}?size=sm`} alt={`Chemical structure of ${option.label}`} width={184} height={140} onError={() => setMissing(true)} />
+    </div>
+  );
+}
+
+/** One quiet drawing per chapter, in the shapes the rest of the site uses. */
+function IntroFigure({ category }: { category: SearchCategory }) {
+  if (category === "pathogens") {
+    return (
+      <div className="amr-rx-figure" aria-hidden="true">
+        <OrganismCell pathogen="mrsa" size={176} />
+      </div>
+    );
+  }
+  const empty = category !== "medicines";
+  return (
+    <div className="amr-rx-figure" aria-hidden="true">
+      <svg viewBox="0 0 220 176">
+        <g transform="rotate(-32 110 88)" stroke="var(--color-ink)" strokeWidth="2" strokeDasharray={empty ? "6 6" : undefined}>
+          <path d="M110 48h52a40 40 0 0 1 0 80h-52Z" fill={empty ? "none" : "var(--color-ink)"} stroke={empty ? undefined : "none"} />
+          <path d="M106 48H58a40 40 0 0 0 0 80h48Z" fill={empty ? "none" : "var(--color-raised)"} />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /** Describes the chosen result using only what it carries or what its page states. */
 function Preview({ option, category, onOpen }: { option: Option | undefined; category: SearchCategory; onOpen: (o: Option) => void }) {
   if (!option) {
     return (
       <div className="amr-rx-preview-body" key={`intro-${category}`}>
         <p className="amr-rx-kicker">How to read this</p>
+        <IntroFigure category={category} />
         <p className="amr-rx-preview-lede">{INTRO[category].lede}</p>
         <p className="amr-rx-preview-text">{INTRO[category].text}</p>
       </div>
@@ -875,8 +926,7 @@ function Preview({ option, category, onOpen }: { option: Option | undefined; cat
             </div>
           ) : null}
         </dl>
-        <p className="amr-rx-preview-text">The dossier keeps each kind of evidence in its own section:</p>
-        <DossierContents />
+        <p className="amr-rx-preview-text">The dossier keeps each kind of evidence in its own section.</p>
       </>
     );
     act = action("Open the dossier");
@@ -921,6 +971,7 @@ function Preview({ option, category, onOpen }: { option: Option | undefined; cat
   return (
     <div className="amr-rx-preview-body" key={option.key}>
       <p className="amr-rx-kicker">{kicker}</p>
+      <OptionFigure key={option.href} option={option} />
       <p className="amr-rx-preview-title">{option.group === "pathogens" ? option.code : option.label}</p>
       {body}
       {act}
@@ -929,10 +980,9 @@ function Preview({ option, category, onOpen }: { option: Option | undefined; cat
 }
 
 /**
- * The button that opens the explorer. `size="hero"` is the large trigger on
- * the overview and dashboard; the default sits in the header.
+ * The button in the header that opens the explorer.
  */
-export function SearchTrigger({ size = "compact" }: { size?: "compact" | "hero" }) {
+export function SearchTrigger() {
   // The shortcut label depends on the platform, which the server cannot know.
   // The server snapshot says "Ctrl K"; React swaps in the client's answer after
   // hydration, so there is no mismatch.
@@ -949,14 +999,17 @@ export function SearchTrigger({ size = "compact" }: { size?: "compact" | "hero" 
       aria-haspopup="dialog"
       aria-expanded={expanded}
       aria-keyshortcuts="Control+K Meta+K"
-      className={`amr-rx-trigger${size === "hero" ? " amr-rx-trigger-hero" : ""}`}
+      className="amr-rx-trigger"
     >
-      <svg aria-hidden="true" viewBox="0 0 16 16" width={size === "hero" ? 18 : 15} height={size === "hero" ? 18 : 15} className="shrink-0">
-        <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-      <span className="min-w-0 flex-1 truncate text-left">Search medicines and pathogens</span>
+      <span className="flex-1 text-left">
+        Search<span className="sr-only"> medicines and pathogens</span>
+      </span>
       <kbd aria-hidden="true" className="amr-rx-kbd">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+      <svg aria-hidden="true" viewBox="0 0 32 32" width={36} height={36} className="amr-rx-trigger-lens shrink-0">
+        <circle cx="16" cy="16" r="16" fill="var(--color-accent)" />
+        <circle cx="15" cy="15" r="4.6" fill="none" stroke="#fffef9" strokeWidth="1.7" />
+        <path d="M18.4 18.4 22 22" stroke="#fffef9" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
     </button>
   );
 }

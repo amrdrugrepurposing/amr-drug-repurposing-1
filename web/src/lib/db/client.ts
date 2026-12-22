@@ -293,8 +293,10 @@ export const dataVersion = cache(async (): Promise<string> => {
  * the update worker or the ETL commits, the next request carries a new version
  * and misses every cached read. The timer only bounds how long an entry lives
  * if a write ever bypassed the triggers (a restore run with triggers disabled).
+ * An hour, not five minutes: at five, unchanged aggregates that take the
+ * database up to a second were recomputed all day, and a reader waited for them.
  */
-const READ_CACHE_SECONDS = 300;
+const READ_CACHE_SECONDS = 3600;
 
 /*
   The cached read.

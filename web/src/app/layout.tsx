@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AppShell } from "@/components/shell/AppShell";
 import { getBuildInfo } from "@/lib/queries/build";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./story.css";
 
@@ -47,11 +48,17 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AMR Drug Repurposing",
+  metadataBase: new URL(SITE_URL),
+  // Resolved against each page's own path, so filter and sort variants all
+  // name the plain page as the original.
+  alternates: { canonical: "./" },
+  // Title and description are filled in from each page's own.
+  openGraph: { type: "website", siteName: "AMR Drug Repurposing", locale: "en_US", url: "./" },
+  twitter: { card: "summary_large_image" },
+  title: "AMR Drug Repurposing · Approved medicines against superbugs",
   description:
-    "Search approved medicines for AI-predicted antimicrobial activity against MRSA, " +
-    "E. coli, K. pneumoniae and M. tuberculosis, and see the documented evidence " +
-    "behind each one. Nothing here establishes clinical benefit.",
+    "Approved medicines screened by AI for activity against MRSA, E. coli, " +
+    "K. pneumoniae and M. tuberculosis. Research leads, not medical advice.",
 };
 
 export default async function RootLayout({

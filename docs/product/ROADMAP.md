@@ -3,8 +3,9 @@
 Phases, dependencies and gates. **No dates and no cost estimates are given or
 implied.** Order follows dependency and risk, not a calendar.
 
-Last reconciled: 2026-12-16 (Task 003C), against PRD-001 to PRD-012 and the
-public Future Vision page (`/future`, data in `web/src/lib/future.ts`).
+Last reconciled: 2026-12-22 (Task 003F), against PRD-001 to PRD-012. The public
+Future Vision page was removed at the client's request; these plans were not
+cancelled, and the page's source is kept in `docs/history/future-vision-page/`.
 
 ## Completed tasks
 
@@ -17,7 +18,8 @@ public Future Vision page (`/future`, data in `web/src/lib/future.ts`).
 | 003B | Calibration study (exploratory), docking provenance, premium UI pass, database profiling, PRD-012 | Done, merged to `master` 2026-12-15; migration 0006 applied by the owner | `docs/reports/TASK_003B_STATUS.md` |
 | 003C | Release closure: clean install, production build, regression, responsive and accessibility sweep, PRD and roadmap reconciliation | Done, merged to `master` | `docs/reports/AMR_V2_RELEASE_READINESS_REPORT.md` |
 | 003D | Product quality: dossier, explorer, design-system pass | Done, merged to `master` 2026-12-16 | `docs/reports/TASK_003D_PRODUCT_QUALITY_REPORT.md` |
-| 003E | Final craftsmanship: hydration fix, baseline CSP, diagram legibility at 320px, chapter markers, ink title cards, `/credits`, explorer regression tests, performance measurement | Done locally on `feat/amr-final-craftsmanship`; not pushed | `docs/reports/TASK_003E_FINAL_CRAFTSMANSHIP_REPORT.md` |
+| 003E | Final craftsmanship: hydration fix, baseline CSP, diagram legibility at 320px, chapter markers, ink title cards, `/credits`, explorer regression tests, performance measurement | Done, merged to `master` 2026-12-17 | `docs/reports/TASK_003E_FINAL_CRAFTSMANSHIP_REPORT.md` |
+| 003F | Client feedback: four explorer chapters, Future Vision page removed, CSV buttons removed, approved use in the dossier header, dossier A to F, plus the redesign of overview, dashboard, methodology and credits | Done locally on `feat/client-feedback-003f`; awaiting release approval | `docs/reports/TASK_003F_CLIENT_FEEDBACK_REPORT.md` |
 
 ## Owner actions still open (from Task 002, not scheduled work)
 
@@ -39,16 +41,16 @@ an institutional release, not for the research prototype.
 | 6 | Future infrastructure and scientific review requirements | PRD-007, PRD-011, PRD-012 | Planning and governance only | Independent scientific reviewer; validated comparison protocol before any model or engine change |
 | 7 | CI/CD and release engineering | PRD-006 §7 | **Deferred until separately approved** | — |
 
-### How this matches the Future Vision page
+### How this matches the retired Future Vision page
 
-`/future` shows **product stages**, not this work order: research prototype
+The page showed **product stages**, not this work order: research prototype
 (implemented), scientific intelligence website (in development), standalone
 software (planned), connected cloud ecosystem (planned), institutional research
 platform (research concept), broader validated research (requires validation).
 The page lists Studio before cloud because that is the product's shape; the
 work order puts Oracle feasibility (2) before Studio (3) because Studio's
-connected features depend on knowing where the services will run. No item on
-`/future` is described as built that is not built here.
+connected features depend on knowing where the services will run. The
+page is no longer public.
 
 ## Science-side rules (separate track)
 
