@@ -644,6 +644,39 @@ describe("the overview carries the presentation's figures and sections", () => {
   });
 });
 
+describe("the overview's library field draws the library, not a pattern", () => {
+  it("has one entry per approved medicine, each in the state the database gives it", async () => {
+    const floor = discoveryThreshold();
+    const res = await fetch(`${BASE_URL}/api/library`, { signal: AbortSignal.timeout(PAGE_DEADLINE_MS) });
+    assert.equal(res.status, 200);
+    const field = await res.json();
+    const lib = await sql`select distinct molecule_id from drugs where molecule_id is not null`;
+    assert.deepEqual(new Set(field.map((m) => m[0])), new Set(lib.map((r) => r.molecule_id)));
+    assert.equal(field.length, lib.length, "no medicine is drawn twice");
+
+    const of = (s) => new Set(field.filter((m) => m[2] === s).map((m) => m[0]));
+    const cand = await sql.unsafe(`select molecule_id from (${candidateSql()}) c`, [floor]);
+    assert.deepEqual(of("candidate"), new Set(cand.map((r) => r.molecule_id)));
+    const active = `select p.molecule_id from predictions p join model_versions m
+      on m.model_version = p.model_version and m.status = 'ACTIVE' where p.probability >= $1`;
+    const anti = await sql.unsafe(
+      `select molecule_id from medicine_use_status where is_antibacterial = 'true'
+         and molecule_id in (${active}) and molecule_id in (select molecule_id from drugs)`,
+      [floor],
+    );
+    assert.deepEqual(of("antimicrobial"), new Set(anti.map((r) => r.molecule_id)));
+
+    // The legend states the same four numbers, and they add up to the library.
+    const page = readable(await html("/"));
+    let sum = 0;
+    for (const s of ["candidate", "antimicrobial", "review", "below"]) {
+      sum += of(s).size;
+      assert.ok(page.includes(`>${grouped(of(s).size)}<`), `${s}: ${of(s).size}`);
+    }
+    assert.equal(sum, lib.length);
+  });
+});
+
 describe("the methodology page", () => {
   it("is linked from the overview's training section", async () => {
     assert.ok(/href="\/methodology"/.test(await html("/")));
@@ -725,9 +758,9 @@ describe("documented evidence links to its source", () => {
        limit 1`;
     const page = await html(`/investigate/${rec.molecule_id}`);
     assert.ok(page.includes("/chembl/explore/compound/CHEMBL8"), "compound link");
-    assert.ok(/laboratory records, with sources/.test(page), "the records panel is offered");
-
-    // The rows load when the panel is opened; they are the database's rows.
+    // Task 003F removed the dossier's laboratory section at the client's
+    // request. The records themselves are kept and still served, row for row.
+    assert.ok(!/laboratory records, with sources/.test(page), "the records panel is gone");
     const res = await fetch(`${BASE_URL}/api/lab-records/${rec.molecule_id}`);
     assert.equal(res.status, 200);
     const rows = await res.json();
@@ -995,37 +1028,123 @@ describe("the antimicrobial exclusion comes from classification data", () => {
   });
 });
 
+/** The approved-use panel of a dossier, as visible text. */
+function approvedUse(page) {
+  const start = page.indexOf('id="background"');
+  assert.ok(start > 0, "the approved-use panel is present");
+  return decode(page.slice(start, page.indexOf("</section>", start)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+}
+const decode = (t) => t.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+const flat = (t) => t.replace(/\s+/g, " ").trim().toLowerCase();
+
+describe("the approved medical use beside the medicine's identity (Task 003F)", () => {
+  const uses = (id) => sql`select indication from medicine_indications where molecule_id = ${id} order by indication`;
+
+  for (const [what, having] of [["one recorded use", "= 1"], ["a few recorded uses", "between 3 and 5"], ["many recorded uses", "> 40"]]) {
+    it(`${what}: the panel lists this medicine's own records`, async () => {
+      const [m] = await sql.unsafe(
+        `select molecule_id from medicine_indications where molecule_id in (select molecule_id from drugs)
+          group by molecule_id having count(*) ${having} order by molecule_id limit 1`,
+      );
+      const want = (await uses(m.molecule_id)).map((r) => flat(r.indication));
+      const page = readable(await html(`/investigate/${m.molecule_id}`));
+      const panel = flat(approvedUse(page));
+      assert.ok(panel.includes("approved medical use"));
+      for (const u of want.slice(0, 5)) assert.ok(panel.includes(u), `${m.molecule_id}: ${u}`);
+      if (want.length > 5) {
+        assert.ok(panel.includes(`and ${want.length - 5} more recorded`), "the remainder is counted");
+        const rest = flat(decode(page.slice(page.indexOf('id="approved-uses-more"')).replace(/<[^>]+>/g, " ")));
+        for (const u of want.slice(5)) assert.ok(rest.includes(u), `full record keeps: ${u}`);
+      }
+    });
+  }
+
+  it("no recorded use: said as a gap in the records, never as 'no approved use'", async () => {
+    const [m] = await sql`
+      select d.molecule_id from drugs d join medicine_use_status us on us.molecule_id = d.molecule_id
+       where not exists (select 1 from medicine_indications i where i.molecule_id = d.molecule_id)
+         and exists (select 1 from medicine_classes c where c.molecule_id = d.molecule_id)
+       order by d.molecule_id limit 1`;
+    const panel = approvedUse(readable(await html(`/investigate/${m.molecule_id}`)));
+    assert.ok(panel.includes("No approved-use information is recorded in the available sources."), panel);
+    assert.ok(panel.includes("A classification, not an approved use."), "a class is not offered as a use");
+    assert.ok(!/no approved use\b/i.test(panel) && !/not yet checked/i.test(panel));
+  });
+});
+
+describe("client feedback stays implemented (Task 003F)", () => {
+  it("/future is not public, and answers with the branded not-found page", async () => {
+    const res = await fetch(`${BASE_URL}/future`, { redirect: "manual" });
+    assert.equal(res.status, 404);
+    assert.ok(/This site holds no record at that address/.test(await res.text()));
+  });
+
+  for (const route of ["/", "/dashboard", "/methodology", "/credits", "/investigate?pathogen=mrsa", "/investigate/XMAYWYJOQHXEEK-ZEQKJWHPSA-N"]) {
+    it(`${route} links to neither /future nor a CSV download`, async () => {
+      const page = await html(route);
+      assert.ok(!/href="\/future/.test(page) && !/Future Vision/i.test(page), "no Future Vision");
+      assert.ok(!/href="\/api\/export/.test(page) && !/\(CSV\)/.test(page), "no download control");
+    });
+  }
+
+  it("the dossier runs A to F with no gap, and without the two removed sections", async () => {
+    const page = readable(await html("/investigate/XMAYWYJOQHXEEK-ZEQKJWHPSA-N"));
+    const letters = [...page.matchAll(/>Section ([A-Z])</g)].map((m) => m[1]);
+    assert.deepEqual(letters, ["A", "B", "C", "D", "E", "F"]);
+    assert.ok(!/Laboratory measurements</i.test(page), "no laboratory section");
+    assert.ok(!/What this cannot show/i.test(page), "no standalone limits section");
+    // Every in-page link has somewhere to land.
+    for (const [, id] of page.matchAll(/href="#([a-z-]+)"/g)) assert.ok(page.includes(`id="${id}"`), `#${id} exists`);
+    // Anchors people may have saved.
+    for (const id of ["limitations", "experimental", "background"]) assert.ok(page.includes(`id="${id}"`), `#${id} still resolves`);
+  });
+
+  it("the dossier keeps every limit the removed section stated", async () => {
+    const page = decode(readable(await html("/investigate/XMAYWYJOQHXEEK-ZEQKJWHPSA-N")));
+    for (const [limit, pattern] of [
+      ["a score is not a clinical probability", /never the chance that a patient responds/],
+      ["screening is not treatment", /That the medicine treats, cures or prevents an infection/],
+      ["docking is not binding", /does not show that the medicine binds/],
+      ["registration is not an outcome", /Completed never means the study succeeded/],
+      ["approval does not extend", /FDA approval for an existing use extends to a new indication/],
+      ["validation is internal", /checked only on a held-out split of the same literature data/],
+      ["species, not resistant strains", /The species, not the resistant phenotype/],
+      ["missing is not no effect", /not found or not captured here, never no effect/],
+      ["dose and safety", /safe for a new use/],
+    ]) assert.match(page, pattern, limit);
+  });
+});
+
 describe("the medicine view shows its existing use first", () => {
   // Task 003 deliberately re-ordered the dossier: the header already names the
   // classification, then the evidence summary, the model scores and how to read
   // them, and only then the documented medical background and the evidence.
-  it("classification first, then the computational results, then the documented evidence, then the summary", async () => {
+  it("classification and approved use first, then the computational results, then the studies, then the summary", async () => {
     const [row] = await sql.unsafe(
       `select c.molecule_id from (${candidateSql("mtb")}) c
          join medicine_indications mi on mi.molecule_id = c.molecule_id limit 1`,
       [discoveryThreshold()],
     );
     const page = readable(await html(`/investigate/${row.molecule_id}?p=mtb`));
-    // The reading order set in Task 003D: what the medicine already is, then
-    // the computational results and what they mean, then the medicines related
-    // to it, then the documented evidence, and last the summary of all of it.
+    // The reading order set in Task 003F: what the medicine already is and what
+    // it is approved for, then the computational results and what they mean,
+    // then the medicines related to it, then the registered studies, and last
+    // the summary of all of it.
     const order = [
       "Approved medicine, screened as a candidate",
+      'id="background"',
       'id="predictions"',
       'id="structural"',
       'id="understanding"',
       'id="candidates"',
-      'id="background"',
-      'id="experimental"',
       'id="clinical"',
-      'id="limitations"',
       'id="summary"',
     ].map((marker) => page.indexOf(marker));
     assert.ok(order.every((i) => i > 0), `all sections present: ${order}`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, "sections appear in the required order");
     assert.ok(/Approved for/.test(page), "the approved indications are listed");
-    assert.ok(/M\. tuberculosis/.test(page.slice(order[1], order[2])), "names the pathogen in the prediction overview");
-    assert.ok(/not a probability of benefit/.test(page.slice(order[1], order[2])), "a score is not presented as a probability of benefit");
+    assert.ok(/M\. tuberculosis/.test(page.slice(order[2], order[3])), "names the pathogen in the prediction overview");
+    assert.ok(/not a probability of benefit/.test(page.slice(order[2], order[3])), "a score is not presented as a probability of benefit");
   });
 
   it("an existing antibacterial says it is not a repurposing candidate", async () => {
@@ -1067,7 +1186,7 @@ describe("the downloads are the site's own data", () => {
     assert.ok(!rows.some((r) => r[cls] === "Existing antimicrobial"), "no existing antimicrobial");
 
     const dashboard = readable(await html("/dashboard"));
-    assert.ok(dashboard.includes(`${grouped(ids.size)} rows`), "the download is labelled with the dashboard count");
+    assert.ok(dashboard.includes(`>${grouped(ids.size)}<`), "the export holds the count the dashboard states");
 
     for (const k of PATHOGENS) {
       const want = await candidateIds(k);

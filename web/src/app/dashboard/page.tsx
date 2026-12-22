@@ -38,45 +38,22 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
 
   return (
     <Page>
-      <header className="max-w-[860px] pt-4 md:pt-10">
-        <h1 className="m-0 font-display text-[clamp(34px,5.4vw,64px)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink">
-          Research dashboard
-        </h1>
-        <p className="m-0 mt-4 max-w-[58ch] text-[16px] leading-relaxed text-ink-2">
+      <header className="amr-head pt-4 md:pt-10">
+        <h1 className="amr-display-2 m-0 text-ink">Research dashboard</h1>
+        <p className="amr-lede m-0 text-ink-2">
           Search approved medicines for AI-predicted activity against four drug-resistant
           pathogens, and see what evidence is already documented for each one.
         </p>
-        <div className="mt-8 max-w-[640px]">
-          <SearchTrigger size="hero" />
-        </div>
       </header>
+      <div className="mt-8 md:mt-10">
+        <SearchTrigger size="hero" />
+      </div>
 
-      {/* Phones: one row per figure, numbers in one column. From sm, three
-          columns whose label, number and note rows line up (subgrid). */}
-      <section aria-label="Dataset" className="mt-14 grid gap-px overflow-hidden rounded-card border border-rule bg-rule sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
-        <Figure
-          value={n(summary.medicines)}
-          label="Approved medicines"
-          note="Approved medicines matched to the FDA Orange Book, antimicrobials included"
-        />
-        <Figure
-          value={n(summary.withActivity)}
-          label={`Medicines with ${DISCOVERY_THRESHOLD_TEXT} AI-predicted activity`}
-          note="Against at least one of the four supported pathogens; each medicine counted once"
-        />
-        <Figure
-          value={n(summary.candidates)}
-          label="Repurposing candidates"
-          note="Of those, the medicines that are not already antimicrobials"
-          accent
-        />
-      </section>
-
-      <section aria-labelledby="funnel-h" className="mt-4 rounded-card border border-rule bg-raised p-4 md:p-6">
-        <h2 id="funnel-h" className="m-0 text-[13px] font-medium text-ink-2">
-          How the repurposing candidates are counted
+      <section aria-labelledby="funnel-h" className="mt-16 md:mt-20">
+        <h2 id="funnel-h" className="amr-display-3 m-0 max-w-[26ch] text-balance text-ink">
+          How {n(summary.medicines)} approved medicines become {n(summary.candidates)} candidates
         </h2>
-        <div className="mt-5">
+        <div className="mt-8 md:mt-10">
           <CandidateFlow
             medicines={summary.medicines}
             withActivity={summary.withActivity}
@@ -87,9 +64,9 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
           />
         </div>
         {/* The rule closes the count, set on the funnel's own two columns. */}
-        <div className="mt-6 grid gap-x-6 gap-y-1.5 border-t border-rule pt-4 md:mt-7 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:pt-5">
-          <p className="m-0 font-display text-[13.5px] font-semibold text-ink">How a medicine is set aside</p>
-          <p className="m-0 max-w-[76ch] text-[13px] leading-relaxed text-ink-2">
+        <div className="grid gap-x-10 gap-y-2 border-t border-ink pt-6 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+          <h3 className="m-0 font-display text-[17px] font-semibold text-ink">How a medicine is set aside</h3>
+          <p className="m-0 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
             Existing antimicrobials are identified from WHO ATC codes and FDA pharmacologic
             classes. Medicines needing review (neither source says whether they are
             antimicrobials) stay in the approved-medicine library, marked as needing review. They
@@ -98,85 +75,81 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         </div>
       </section>
 
-      <section aria-labelledby="pathogens" className="mt-12">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-2">
-          <h2 id="pathogens" className="m-0 font-display text-[clamp(19px,2vw,24px)] font-semibold tracking-[-0.01em] text-ink">
+      <section aria-labelledby="pathogens" className="amr-gap">
+        <div className="amr-head">
+          <h2 id="pathogens" className="amr-display-2 m-0 text-ink">
             Pathogen coverage
           </h2>
-          <p className="m-0 text-[13px] text-muted">A medicine can count under more than one</p>
+          <p className="amr-lede m-0 text-ink-2">
+            Every bar is drawn against the whole library, so the four compare. A medicine can count
+            under more than one.
+          </p>
         </div>
-        <ul className="amr-bento m-0 grid list-none gap-2.5 p-0 sm:gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {summary.pathogens.map((p) => (
-            <li key={p.key}>
-              <Link
-                href={`/investigate?pathogen=${p.key}`}
-                className="amr-card group flex h-full flex-col gap-4 rounded-card border border-rule bg-raised p-4 no-underline md:p-5"
-              >
-                {/* Icon above the name in the two-column phone bento, beside it from sm up. */}
-                <span className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-                  <OrganismCell pathogen={p.key} size={44} />
-                  <span className="min-w-0">
-                    <span className="block font-display text-[18px] font-semibold text-ink">
-                      {p.label}
+        <ul className="amr-head-gap mb-0 ml-0 mr-0 list-none border-t border-ink p-0">
+          {summary.pathogens.map((p) => {
+            const parts = [
+              { c: "bg-computational", v: p.candidates, t: "candidates" },
+              { c: "bg-accent", v: p.existingAntibacterials, t: "antimicrobials" },
+              { c: "bg-rule-strong", v: p.needsReview, t: "needing review" },
+            ];
+            return (
+              <li key={p.key} className="border-b border-rule">
+                <Link href={`/investigate?pathogen=${p.key}`} className="amr-lane group">
+                  <span className="flex min-w-0 items-center gap-4 md:gap-5">
+                    <OrganismCell pathogen={p.key} size={64} />
+                    <span className="min-w-0">
+                      <span className={`amr-display-4 block text-ink ${p.key === "mrsa" ? "" : "italic"}`}>{p.label}</span>
+                      <span className="mt-1 block text-[14px] italic leading-snug text-muted">{p.fullName}</span>
                     </span>
-                    <span className="block text-[12px] italic text-muted">{p.fullName}</span>
                   </span>
-                </span>
-                <span className="mt-auto">
-                  <span className="block font-display text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-computational">
-                    {n(p.candidates)}
-                  </span>
-                  <span className="mt-1.5 block text-[12px] leading-snug text-ink-2">
-                    Repurposing candidates with AI-predicted activity {DISCOVERY_THRESHOLD_TEXT}
-                  </span>
-                  {/* What reached the floor for this species, split three ways, on
-                      one scale (the whole library) so the cards compare. */}
-                  <span aria-hidden="true" className="amr-split mt-3 flex h-2 w-full">
-                    {[
-                      { v: p.candidates, c: "bg-computational" },
-                      { v: p.existingAntibacterials, c: "bg-accent" },
-                      { v: p.needsReview, c: "bg-faint" },
-                    ].map((seg, i) => (
-                      <span
-                        key={i}
-                        className={`block h-full ${seg.c}`}
-                        style={{ width: `${summary.medicines ? (seg.v / summary.medicines) * 100 : 0}%` }}
-                      />
-                    ))}
-                  </span>
-                  <span className="mt-3 block font-mono text-[11px] tabular-nums text-muted">
-                    <span className="block">{n(p.withActivity)} at {DISCOVERY_THRESHOLD_TEXT}</span>
-                    {[
-                      { c: "bg-computational", v: p.candidates, t: "candidates" },
-                      { c: "bg-accent", v: p.existingAntibacterials, t: "antimicrobials" },
-                      { c: "bg-faint", v: p.needsReview, t: "needing review" },
-                    ].map((row) => (
-                      <span key={row.t} className="mt-1 flex items-center gap-2 border-t border-rule-soft pt-1">
-                        <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 ${row.c}`} />
-                        <span className="text-ink">{n(row.v)}</span>
-                        <span>{row.t}</span>
+                  <span className="min-w-0">
+                    <span aria-hidden="true" className="flex h-4 w-full gap-[3px] rounded-full bg-sunken">
+                      {parts.map((s) => (
+                        <span
+                          key={s.t}
+                          className={`block h-full rounded-full ${s.c}`}
+                          style={{ width: `${summary.medicines ? (s.v / summary.medicines) * 100 : 0}%` }}
+                        />
+                      ))}
+                    </span>
+                    <span className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px] leading-snug text-ink-2">
+                      <span>
+                        <span className="tabular-nums text-ink">{n(p.withActivity)}</span> at {DISCOVERY_THRESHOLD_TEXT}
                       </span>
-                    ))}
+                      {parts.slice(1).map((s) => (
+                        <span key={s.t} className="flex items-center gap-1.5">
+                          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${s.c}`} />
+                          <span className="tabular-nums text-ink">{n(s.v)}</span> {s.t}
+                        </span>
+                      ))}
+                    </span>
                   </span>
-                </span>
-                <span className="text-[13px] font-medium text-ink decoration-accent underline-offset-4 group-hover:underline">
-                  See all {n(p.candidates)} candidates →
-                </span>
-              </Link>
-            </li>
-          ))}
+                  <span className="flex flex-wrap items-baseline gap-x-4 lg:block lg:text-right">
+                    <span className="amr-display-2 block tabular-nums text-computational">{n(p.candidates)}</span>
+                    <span className="block font-display text-[15px] font-semibold text-ink decoration-accent underline-offset-4 group-hover:underline lg:mt-1">
+                      See all {n(p.candidates)} candidates →
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
+        <p className="m-0 mt-5 max-w-[68ch] text-[14px] leading-relaxed text-muted">
+          Repurposing candidates have AI-predicted activity {DISCOVERY_THRESHOLD_TEXT} against that pathogen
+          and are not already antimicrobials.
+        </p>
       </section>
 
-      <section id="studies" aria-labelledby="studies-h" className="mt-12 scroll-mt-24">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule pb-2">
-          <h2 id="studies-h" className="m-0 font-display text-[clamp(19px,2vw,24px)] font-semibold tracking-[-0.01em] text-ink">
+      <section id="studies" aria-labelledby="studies-h" className="amr-gap scroll-mt-24">
+        <div className="amr-head">
+          <h2 id="studies-h" className="amr-display-2 m-0 text-ink">
             Registered studies
           </h2>
-          <p className="m-0 text-[13px] text-muted">{STUDY_NOTE}</p>
+          <p className="amr-lede m-0 text-ink-2">{STUDY_NOTE}</p>
         </div>
 
-        <form action="/dashboard#studies" method="get" className="mb-5 flex flex-wrap items-end gap-3">
+        <form action="/dashboard#studies" method="get" className="amr-head-gap mb-8 flex flex-wrap items-end gap-3">
           <div className="flex min-w-0 flex-1 basis-[300px] flex-col gap-1.5 sm:max-w-[620px]">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Condition</span>
             <div className="amr-filter flex items-center">
@@ -245,36 +218,11 @@ export default async function Dashboard(props: { searchParams: Promise<RawSearch
         </details>
       </section>
 
-      <p className="m-0 mt-12 max-w-[80ch] border-t border-rule pt-4 text-[12px] leading-relaxed text-muted">
+      <p className="m-0 mt-16 max-w-[68ch] text-[14px] leading-relaxed text-muted">
         AI-predicted activity is a model&rsquo;s estimate that a molecule is active against a
         pathogen in the laboratory. It is not clinical effectiveness. The models describe each
         pathogen species; the data behind them rarely records resistant strains.
       </p>
     </Page>
-  );
-}
-
-function Figure({
-  value,
-  label,
-  note,
-  accent = false,
-}: {
-  value: string;
-  label: string;
-  note?: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 bg-raised p-5 sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-3 md:p-6">
-      <p className="col-start-2 m-0 font-mono text-[10px] uppercase leading-snug tracking-[0.1em] text-muted sm:col-start-1">{label}</p>
-      <p
-        className="col-start-1 row-span-2 row-start-1 m-0 font-display text-[clamp(32px,3.6vw,46px)] font-semibold leading-none tracking-[-0.035em] tabular-nums sm:row-span-1 sm:row-start-2"
-        style={{ color: accent ? "var(--color-computational)" : "var(--color-ink)" }}
-      >
-        {value}
-      </p>
-      {note ? <p className="col-start-2 m-0 mt-1.5 max-w-[34ch] text-[12.5px] leading-snug text-ink-2 sm:col-start-1 sm:mt-0">{note}</p> : null}
-    </div>
   );
 }

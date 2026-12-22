@@ -15,14 +15,14 @@ export function StudyTimeline({ data, total }: { data: { year: number; n: number
   const n = (v: number) => v.toLocaleString("en-GB");
 
   return (
-    <figure className="m-0 mb-5 rounded-card border border-rule bg-raised px-4 pb-3 pt-4 md:px-5">
+    <figure className="m-0 mb-8">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="font-display text-[14px] font-semibold text-ink">When these studies started</span>
-        <span className="font-mono text-[11px] text-muted">
+        <span className="font-display text-[17px] font-semibold text-ink">When these studies started</span>
+        <span className="text-[14px] text-muted">
           {n(dated)} of {n(total)} have a start date · most in {peak.year} ({n(peak.n)})
         </span>
       </figcaption>
-      <div className="amr-timeline mt-4 flex h-[84px] items-end gap-[2px]" aria-hidden="true">
+      <div className="amr-timeline mt-5 flex h-[120px] border-b border-ink md:h-[180px] items-end gap-[2px]" aria-hidden="true">
         {years.map((y, i) => {
           const v = byYear.get(y) ?? 0;
           return (
@@ -36,7 +36,7 @@ export function StudyTimeline({ data, total }: { data: { year: number; n: number
           );
         })}
       </div>
-      <div className="mt-1.5 flex justify-between font-mono text-[10px] text-muted">
+      <div className="mt-2 flex justify-between font-mono text-[11px] text-muted">
         <span>{first}</span>
         <span>{Math.round((first + last) / 2)}</span>
         <span>{last}</span>

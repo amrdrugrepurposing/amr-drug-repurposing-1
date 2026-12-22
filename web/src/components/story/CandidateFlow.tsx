@@ -25,19 +25,26 @@ export function CandidateFlow(p: Props) {
   const rows: {
     value: number;
     label: string;
+    note?: string;
     tone: string;
     piece?: { value: number; label: string; tone: string };
   }[] = [
-    { value: p.medicines, label: "approved medicines", tone: "amr-pill-ink" },
+    {
+      value: p.medicines,
+      label: "Approved medicines",
+      note: "matched to the FDA Orange Book, antimicrobials included",
+      tone: "amr-pill-ink",
+    },
     {
       value: p.withActivity,
-      label: `with AI-predicted activity ${p.threshold} against at least one pathogen`,
+      label: `With AI-predicted activity ${p.threshold}`,
+      note: "against at least one of the four pathogens; each medicine counted once",
       tone: "amr-pill-c1",
       piece: { value: p.medicines - p.withActivity, label: `below ${p.threshold}, not counted`, tone: "amr-pill-grey" },
     },
     {
       value: afterAnti,
-      label: "not already antimicrobials",
+      label: "Not already antimicrobials",
       tone: "amr-pill-c2",
       piece: {
         value: p.existingAntibacterials,
@@ -47,7 +54,7 @@ export function CandidateFlow(p: Props) {
     },
     {
       value: p.candidates,
-      label: "repurposing candidates",
+      label: "Repurposing candidates",
       tone: "amr-pill-c3",
       piece: {
         value: p.needsReview,
@@ -58,22 +65,19 @@ export function CandidateFlow(p: Props) {
   ];
 
   return (
-    <ol className="amr-breaks m-0 flex list-none flex-col gap-5 p-0">
+    <ol className="amr-breaks m-0 list-none p-0">
       {rows.map((r, i) => (
         <li
           key={r.label}
           style={{ ["--i" as string]: i }}
-          className="grid items-start gap-x-6 gap-y-2 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
+          className="grid items-start gap-x-10 gap-y-3 border-t border-rule py-6 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] md:py-7"
         >
-          <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-            <span
-              className={`font-display text-[20px] font-semibold tabular-nums leading-none tracking-[-0.025em] ${
-                i === rows.length - 1 ? "text-computational" : "text-ink"
-              }`}
-            >
+          <p className="m-0 md:row-span-2">
+            <span className={`amr-display-3 block tabular-nums ${i === rows.length - 1 ? "text-computational" : "text-ink"}`}>
               {n(r.value)}
             </span>
-            <span className="text-[12px] leading-snug text-ink-2">{r.label}</span>
+            <span className="mt-2 block font-display text-[17px] font-semibold leading-snug text-ink">{r.label}</span>
+            {r.note ? <span className="mt-1 block text-[14px] leading-snug text-ink-2">{r.note}</span> : null}
           </p>
           <div className="flex min-w-0 items-start pt-1">
             <span className={`amr-pill ${r.tone}`} style={{ width: pct(r.value) }} />
@@ -85,8 +89,8 @@ export function CandidateFlow(p: Props) {
           </div>
           {r.piece ? (
             // One label position at every width: a label pinned under its piece ran off the card edge.
-            <p className="m-0 flex items-center gap-2 text-[12px] leading-snug text-ink-2 md:col-start-2">
-              <span aria-hidden="true" className={`amr-pill ${r.piece.tone} !h-2 !w-4 shrink-0`} />
+            <p className="m-0 flex items-center gap-2 text-[15px] leading-snug text-ink-2 md:col-start-2">
+              <span aria-hidden="true" className={`amr-pill ${r.piece.tone} !h-2.5 !w-5 shrink-0`} />
               <span>
                 <span className="font-mono tabular-nums text-ink">{`− ${n(r.piece.value)}`}</span> {r.piece.label}
               </span>

@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { Mark } from "@/components/shell/Mark";
-
 /**
  * The ink title card that opens the long editorial pages (methodology and
  * credits): paper type on ink, a faint dot field, and the page's own
@@ -17,20 +15,6 @@ export function InkCard({ kicker, figure, children }: { kicker: string; figure?:
       </div>
       {figure ? <div className="relative">{figure}</div> : null}
     </section>
-  );
-}
-
-/** The project's mark, clipped to its disc, for use inside a drawing. */
-export function MarkDisc({ x, y, size, className, clip }: { x: number; y: number; size: number; className?: string; clip: string }) {
-  return (
-    <svg className={className} x={x} y={y} width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <clipPath id={clip}>
-        <circle cx={size / 2} cy={size / 2} r={size / 2} />
-      </clipPath>
-      <g clipPath={`url(#${clip})`}>
-        <Mark size={size} />
-      </g>
-    </svg>
   );
 }
 
@@ -71,20 +55,16 @@ export function Sieve() {
         </g>
       ))}
       {field.map((d, k) => (
-        <circle
-          key={k}
-          className="amr-sieve-dot"
-          cx={d.x}
-          cy={d.y}
-          r="3.2"
-          fill="currentColor"
-          fillOpacity={0.3 + d.c * 0.18}
-          style={{ ["--i" as string]: d.c }}
-        />
+        <g key={k} className="amr-sieve-dot" style={{ ["--i" as string]: d.c }} stroke="currentColor" strokeOpacity={0.4 + d.c * 0.25} fill="none">
+          <rect x={d.x - 7} y={d.y - 3.5} width="14" height="7" rx="3.5" />
+          <path d={`M${d.x} ${d.y - 3.5}v7`} />
+        </g>
       ))}
       <g className="amr-sieve-lead">
-        <circle cx="436" cy="172" r="15" fill="none" stroke="var(--ink-ochre)" strokeOpacity="0.5" />
-        <circle cx="436" cy="172" r="6" fill="var(--ink-ochre)" />
+        <g transform="rotate(-34 436 172)" stroke="var(--ink-ochre)" strokeWidth="2">
+          <path d="M436 161h13a11 11 0 0 1 0 22h-13Z" fill="var(--ink-ochre)" />
+          <rect x="412" y="161" width="48" height="22" rx="11" fill="none" />
+        </g>
       </g>
     </svg>
   );
