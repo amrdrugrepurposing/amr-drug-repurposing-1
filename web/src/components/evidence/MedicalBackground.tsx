@@ -32,7 +32,7 @@ const isEmpty = (use: ExistingUse | undefined): use is undefined =>
  */
 export function ApprovedUse({ use, name, failed }: { use: ExistingUse | undefined; name: string; failed: boolean }) {
   return (
-    <section id="background" aria-labelledby="background-h" className="min-w-0 scroll-mt-28 border-t border-clinical pt-4 lg:border-l lg:border-t-0 lg:border-rule lg:pl-7 lg:pt-0">
+    <section id="background" aria-labelledby="background-h" className="min-w-0 scroll-mt-28 border-t border-rule-strong pt-5 md:col-span-2 md:row-start-3 lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:border-l lg:border-t-0 lg:border-rule lg:pl-7 lg:pt-0">
       <EvidenceStatus kind="documented" />
       <h2 id="background-h" className="m-0 mt-3 font-display text-[21px] font-semibold leading-tight tracking-[-0.02em] text-ink">
         Approved medical use
@@ -84,9 +84,9 @@ function Uses({ use, name, failed }: { use: ExistingUse | undefined; name: strin
   const more = use.indications.length - SHOWN;
   return (
     <>
-      <ul className="m-0 list-none border-t border-rule p-0">
+      <ul className="m-0 list-none gap-x-10 border-t border-rule p-0 md:max-lg:columns-2">
         {use.indications.slice(0, SHOWN).map((i) => (
-          <li key={i} className="border-b border-rule-soft py-2 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
+          <li key={i} className="break-inside-avoid border-b border-rule-soft py-2 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
             {capital(i)}
           </li>
         ))}

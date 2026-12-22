@@ -153,7 +153,8 @@ export async function getPredictionsForMolecule(moleculeId: string): Promise<Pre
     modelType: r.model_type == null ? null : String(r.model_type),
     datasetVersion: r.dataset_version == null ? null : String(r.dataset_version),
     featureVersion: r.feature_version == null ? null : String(r.feature_version),
-    predictedAt: String(r.predicted_at),
+    // The driver returns a Date, or an ISO string once the row was cached.
+    predictedAt: new Date(r.predicted_at as Date | string).toISOString(),
     inTrainingData: r.dataset_version == null ? null : r.member_id != null,
     trainingSplit: r.training_split == null ? null : String(r.training_split),
     trainingLabel: toNum(r.training_label),
