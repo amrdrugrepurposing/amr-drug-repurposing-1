@@ -279,7 +279,7 @@ export default function Credits() {
             {[
               { href: "/", label: "Overview" },
               { href: "/methodology", label: "Methodology" },
-              { href: "/future", label: "Future Vision" },
+              { href: "/dashboard", label: "Dashboard" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="amr-ink-pill">
                 {l.label}

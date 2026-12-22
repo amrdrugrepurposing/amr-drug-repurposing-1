@@ -1182,6 +1182,31 @@ select.amr-input {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.18);
 }
+/* In the header below lg, only the lens: the words stay for screen readers. */
+@media (max-width: 1023.98px) {
+  .amr-header-search .amr-rx-trigger {
+    justify-content: center;
+    width: 46px;
+    min-height: 46px;
+    padding: 0;
+  }
+  .amr-header-search .amr-rx-trigger > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .amr-header-search .amr-rx-kbd {
+    display: none;
+  }
+}
+/* A centred capsule leaves the search less room until xl: the words win. */
+@media (max-width: 1279.98px) {
+  .amr-header-search .amr-rx-kbd {
+    display: none;
+  }
+}
 .amr-rx-kbd {
   display: inline-flex;
   align-items: center;
@@ -2492,31 +2517,6 @@ select.amr-input {
   .amr-ink-hero > div:first-child > :nth-child(1) { animation-delay: 60ms; }
   .amr-ink-hero > div:first-child > :nth-child(2) { animation-delay: 140ms; }
   .amr-ink-hero > div:first-child > :nth-child(3) { animation-delay: 240ms; }
-
-  /* Future vision's orbits: they open out once, then each body turns, slowly
-     and at its own pace, for as long as the page is open. */
-  .amr-orbit-ring,
-  .amr-orbit-mark {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: amr-cred-ring 800ms var(--amr-ease-out) both;
-    animation-delay: calc(var(--i, 0) * 110ms + 300ms);
-  }
-  .amr-orbit-mark {
-    animation: amr-cred-land 600ms var(--amr-ease-out) both 200ms;
-  }
-  .amr-orbit-body {
-    transform-box: view-box;
-    transform-origin: 200px 160px;
-    animation:
-      amr-cred-fade 500ms ease both calc(var(--i, 0) * 110ms + 700ms),
-      amr-orbit-turn var(--s, 90s) linear infinite;
-  }
-  @keyframes amr-orbit-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 
   /* Methodology's sieve: the gates stand, then each wave of dots arrives
      after the last, and the lead lights at the end. */

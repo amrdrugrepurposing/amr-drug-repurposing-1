@@ -544,7 +544,7 @@ table {
   }
 }
 
-/* ── Glass section nav (/future, /methodology) ───────────────────────────
+/* ── Glass section nav (/methodology) ───────────────────────────────────
    A translucent capsule that stays under the site header. The bubble slides
    to the chapter being read. Only transform and opacity animate, hover is
    limited to devices that hover, and reduced motion turns all of it off. */
@@ -670,17 +670,7 @@ table {
     transform: none;
   }
 }
-/* Cards on the vision page lift their background on hover; nothing moves. */
-@media (hover: hover) and (pointer: fine) {
-  .amr-tile {
-    transition: background-color 220ms ease;
-  }
-  .amr-tile:hover {
-    background-color: var(--color-paper);
-  }
-}
-
-/* Tiles on the vision and methodology pages. One quiet surface: a soft tint,
+/* Tiles on the methodology page. One quiet surface: a soft tint,
    a large radius, no border, no shadow, nothing that moves. Hierarchy comes
    from type and space. */
 .amr-card {

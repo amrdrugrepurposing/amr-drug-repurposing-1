@@ -14,7 +14,6 @@ const EXPLORE = [
   { href: "/", label: "Overview" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/methodology", label: "Methodology" },
-  { href: "/future", label: "Future Vision" },
   { href: "/credits", label: "Credits & Acknowledgements" },
 ];
 

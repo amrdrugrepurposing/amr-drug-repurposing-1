@@ -463,7 +463,7 @@ export default async function Methodology() {
                 <li>{DOCKING_SCREENING_TARGET_KCAL_MOL.toFixed(1)} kcal/mol is this project&rsquo;s own mark, not a universal cutoff.</li>
               </Card>
               <Card tone="future" head="Later" dashed>
-                <li>Other engines need independent review. <Link href="/future#compute">Future Vision</Link></li>
+                <li>Other engines need independent review before any result could be shown here.</li>
               </Card>
             </div>
           </div>

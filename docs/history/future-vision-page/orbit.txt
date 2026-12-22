@@ -1,0 +1,77 @@
+/**
+ * Future vision: the project's mark with three orbits around it, each
+ * carrying one body, turning slowly. The ecosystem the page describes, drawn
+ * as an idea; it holds no data and its orbits are not products.
+ */
+export function Orbit() {
+  const RINGS = [
+    { r: 58, at: 20, s: 70, fill: true },
+    { r: 96, at: 200, s: 110, fill: false },
+    { r: 134, at: 300, s: 160, fill: false },
+  ];
+  return (
+    <svg
+      viewBox="0 0 400 320"
+      className="amr-orbit mx-auto block h-auto w-full max-w-[460px]"
+      role="img"
+      aria-label="The project's mark with three orbits around it. An illustration of the ecosystem idea, not data."
+    >
+      {RINGS.map((o, i) => (
+        <circle
+          key={o.r}
+          className="amr-orbit-ring"
+          cx="200"
+          cy="160"
+          r={o.r}
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity={0.26 - i * 0.06}
+          strokeDasharray={i === 2 ? "2 6" : undefined}
+          style={{ ["--i" as string]: i }}
+        />
+      ))}
+      {RINGS.map((o, i) => {
+        const a = (o.at * Math.PI) / 180;
+        return (
+          <g key={o.r} className="amr-orbit-body" style={{ ["--s" as string]: `${o.s}s`, ["--i" as string]: i }}>
+            <circle
+              cx={(200 + o.r * Math.cos(a)).toFixed(2)}
+              cy={(160 + o.r * Math.sin(a)).toFixed(2)}
+              r={o.fill ? 6 : 5}
+              fill={o.fill ? "var(--ink-ochre)" : "var(--color-ink)"}
+              stroke={o.fill ? "none" : "currentColor"}
+              strokeWidth="1.25"
+            />
+          </g>
+        );
+      })}
+      <MarkDisc className="amr-orbit-mark" x={172} y={132} size={56} clip="amr-orbit-clip" />
+    </svg>
+  );
+}
+
+
+/* story.css */
+  /* Future vision's orbits: they open out once, then each body turns, slowly
+     and at its own pace, for as long as the page is open. */
+  .amr-orbit-ring,
+  .amr-orbit-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: amr-cred-ring 800ms var(--amr-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 300ms);
+  }
+  .amr-orbit-mark {
+    animation: amr-cred-land 600ms var(--amr-ease-out) both 200ms;
+  }
+  .amr-orbit-body {
+    transform-box: view-box;
+    transform-origin: 200px 160px;
+    animation:
+      amr-cred-fade 500ms ease both calc(var(--i, 0) * 110ms + 700ms),
+      amr-orbit-turn var(--s, 90s) linear infinite;
+  }
+  @keyframes amr-orbit-turn {
+    to {
+      transform: rotate(360deg);
+    }

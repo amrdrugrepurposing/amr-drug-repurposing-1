@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { Mark } from "@/components/shell/Mark";
 
 /**
- * The ink title card that opens the long editorial pages (methodology, future
- * vision, credits): paper type on ink, a faint dot field, and the page's own
+ * The ink title card that opens the long editorial pages (methodology and
+ * credits): paper type on ink, a faint dot field, and the page's own
  * drawing on the right. Its text rises in on arrival (story.css, reduced
  * motion respected).
  */
@@ -30,58 +30,6 @@ export function MarkDisc({ x, y, size, className, clip }: { x: number; y: number
       <g clipPath={`url(#${clip})`}>
         <Mark size={size} />
       </g>
-    </svg>
-  );
-}
-
-/**
- * Future vision: the project's mark with three orbits around it, each
- * carrying one body, turning slowly. The ecosystem the page describes, drawn
- * as an idea; it holds no data and its orbits are not products.
- */
-export function Orbit() {
-  const RINGS = [
-    { r: 58, at: 20, s: 70, fill: true },
-    { r: 96, at: 200, s: 110, fill: false },
-    { r: 134, at: 300, s: 160, fill: false },
-  ];
-  return (
-    <svg
-      viewBox="0 0 400 320"
-      className="amr-orbit mx-auto block h-auto w-full max-w-[460px]"
-      role="img"
-      aria-label="The project's mark with three orbits around it. An illustration of the ecosystem idea, not data."
-    >
-      {RINGS.map((o, i) => (
-        <circle
-          key={o.r}
-          className="amr-orbit-ring"
-          cx="200"
-          cy="160"
-          r={o.r}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity={0.26 - i * 0.06}
-          strokeDasharray={i === 2 ? "2 6" : undefined}
-          style={{ ["--i" as string]: i }}
-        />
-      ))}
-      {RINGS.map((o, i) => {
-        const a = (o.at * Math.PI) / 180;
-        return (
-          <g key={o.r} className="amr-orbit-body" style={{ ["--s" as string]: `${o.s}s`, ["--i" as string]: i }}>
-            <circle
-              cx={(200 + o.r * Math.cos(a)).toFixed(2)}
-              cy={(160 + o.r * Math.sin(a)).toFixed(2)}
-              r={o.fill ? 6 : 5}
-              fill={o.fill ? "var(--ink-ochre)" : "var(--color-ink)"}
-              stroke={o.fill ? "none" : "currentColor"}
-              strokeWidth="1.25"
-            />
-          </g>
-        );
-      })}
-      <MarkDisc className="amr-orbit-mark" x={172} y={132} size={56} clip="amr-orbit-clip" />
     </svg>
   );
 }
