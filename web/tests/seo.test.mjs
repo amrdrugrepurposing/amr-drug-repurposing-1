@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3222";
-const SITE = "https://amr-drug-repurposing.vercel.app";
+const SITE = "https://amr-drug-repurposing.yaploft.tech";
 const get = async (path) => (await fetch(`${BASE}${path}`)).text();
 const attr = (html, pattern) => html.match(pattern)?.[1]?.replaceAll("&amp;", "&");
 const canonical = (html) => attr(html, /<link rel="canonical" href="([^"]*)"/);
@@ -20,7 +20,7 @@ test("the sitemap lists each public page, pathogen view and approved medicine on
 
 test("robots.txt names the sitemap and keeps crawlers out of the API", async () => {
   const robots = await get("/robots.txt");
-  assert.match(robots, /Sitemap: https:\/\/amr-drug-repurposing\.vercel\.app\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: https:\/\/amr-drug-repurposing\.yaploft\.tech\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/api\//);
 });
 
@@ -44,7 +44,7 @@ test("each page has its own title, description, canonical address and share imag
     seen.add(title).add(description);
     assert.equal(canonical(html), address, path);
     assert.equal(attr(html, /<meta property="og:url" content="([^"]*)"/), address, path);
-    assert.match(html, /<meta property="og:image" content="https:\/\/amr-drug-repurposing\.vercel\.app\/opengraph-image/, path);
+    assert.match(html, /<meta property="og:image" content="https:\/\/amr-drug-repurposing\.yaploft\.tech\/opengraph-image/, path);
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1, path);
     // A search result is read without the page around it, so it may not promise a treatment.
     assert.doesNotMatch(`${title} ${description}`, /\b(cure|effective|efficacy|success)/i, path);

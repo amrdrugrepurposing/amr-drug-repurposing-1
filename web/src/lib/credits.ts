@@ -227,7 +227,7 @@ export const STACK: { group: string; items: Tool[] }[] = [
   {
     group: "Delivery",
     items: [
-      { name: "Vercel", use: "Hosting the website", licence: "Service", href: "https://vercel.com/" },
+      { name: "Yaploft", use: "Hosting the website", licence: "Service", href: "https://yaploft.tech/" },
       { name: "Docker", use: "The docking and update workers", licence: "Apache-2.0", href: "https://www.docker.com/" },
     ],
   },
