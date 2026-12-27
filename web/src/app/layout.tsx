@@ -32,12 +32,23 @@ const display = localFont({
 });
 
 const body = localFont({
-  src: [
-    { path: "./fonts/Literata.woff2", style: "normal", weight: "400 700" },
-    { path: "./fonts/LiterataItalic.woff2", style: "italic", weight: "400 700" },
-  ],
+  src: "./fonts/Literata.woff2",
+  weight: "400 700",
+  style: "normal",
+  declarations: [{ prop: "font-family", value: "Literata" }],
   variable: "--font-body-loaded",
   display: "swap",
+});
+
+// Same family, loaded only where italics appear: preloading it held back the first screen's text.
+const bodyItalic = localFont({
+  src: "./fonts/LiterataItalic.woff2",
+  weight: "400 700",
+  style: "italic",
+  declarations: [{ prop: "font-family", value: "Literata" }],
+  variable: "--font-body-italic-loaded",
+  display: "swap",
+  preload: false,
 });
 
 const mono = localFont({
@@ -69,12 +80,12 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${display.variable} ${body.variable} ${bodyItalic.variable} ${mono.variable}`}
       style={{
         // Bind the loaded font variables into the design tokens, keeping the
         // system stack as the fallback the tokens already declare.
         ["--font-display" as string]: `var(--font-display-loaded), ui-sans-serif, system-ui, sans-serif`,
-        ["--font-body" as string]: `var(--font-body-loaded), Georgia, serif`,
+        ["--font-body" as string]: `Literata, var(--font-body-loaded), Georgia, serif`,
         ["--font-mono" as string]: `var(--font-mono-loaded), ui-monospace, monospace`,
       }}
     >
