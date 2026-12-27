@@ -38,6 +38,9 @@ const PAD_Y = 22;
 const GATHER = 1100;
 const SPREAD = 700;
 
+/** Where a capsule is tested along its body, in quarters of its half length: the ends meet a word first. */
+const ALONG = [-4, 4, 0, -2, 2, -3, 3, -1, 1];
+
 /** One place: at rest (x, y), and where it starts (sx, sy). */
 type Cap = { x: number; y: number; sx: number; sy: number; delay: number; wob: number };
 type Rect = { l: number; t: number; r: number; b: number };
@@ -122,35 +125,51 @@ export function LibraryField({
       return out;
     };
 
+    let laidOut = "";
     const layout = () => {
-      W = document.documentElement.clientWidth;
-      H = box.clientHeight;
+      const width = document.documentElement.clientWidth;
+      const height = box.clientHeight;
+      const rects = words();
+      // A font or a late size report that moved nothing asks for the same field again.
+      const key = [width, height, window.devicePixelRatio, ...rects.flatMap((r) => [r.l, r.t, r.r, r.b])].join();
+      if (key === laidOut) return;
+      laidOut = key;
+      W = width;
+      H = height;
       // Not laid out yet (a hidden or collapsing page): wait for the next size.
       if (W < 200 || H < 200) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       // The largest tilted capsule that clears the words and the edges.
-      const rects = words();
       const wide = W >= 768;
       tilt = wide ? -0.56 : -0.86;
       const [ux, uy] = [Math.cos(tilt), Math.sin(tilt)];
       const half = 0.56; // half the straight body, in diameters
       const M = 14;
-      const clear = (cx: number, cy: number, D: number) => {
-        for (let k = -4; k <= 4; k++) {
+      /** 0 when it fits, else how far it must move before it could. */
+      const blocked = (cx: number, cy: number, D: number) => {
+        for (const k of ALONG) {
           const px = cx + ux * half * D * (k / 4);
           const py = cy + uy * half * D * (k / 4);
-          if (px - D / 2 < M || px + D / 2 > W - M || py - D / 2 < M || py + D / 2 > H - M) return false;
+          if (px - D / 2 < M || px + D / 2 > W - M || py - D / 2 < M || py + D / 2 > H - M) return 1;
+          let short = 0;
           for (const r of rects) {
-            if (Math.hypot(Math.max(r.l - px, 0, px - r.r), Math.max(r.t - py, 0, py - r.b)) < D / 2) return false;
+            short = Math.max(short, D / 2 - Math.hypot(Math.max(r.l - px, 0, px - r.r), Math.max(r.t - py, 0, py - r.b)));
           }
+          if (short > 0) return short;
         }
-        return true;
+        return 0;
       };
       const place = (D: number) => {
         const fits: [number, number][] = [];
-        for (let x = W - M - D / 2; x > D / 2; x -= 8) for (let y = D / 2; y < H; y += 8) if (clear(x, y, D)) fits.push([x, y]);
+        for (let x = W - M - D / 2; x > D / 2; x -= 8) {
+          for (let y = D / 2; y < H; ) {
+            const short = blocked(x, y, D);
+            if (!short) fits.push([x, y]);
+            y += 8 * Math.max(1, Math.ceil(short / 8));
+          }
+        }
         // Of the places it fits, the one nearest the middle of them all.
         return fits.length ? { x: fits.reduce((s, f) => s + f[0], 0) / fits.length, y: fits.reduce((s, f) => s + f[1], 0) / fits.length, D } : null;
       };
@@ -169,11 +188,8 @@ export function LibraryField({
       const seam = at.D * 0.03;
       const R = at.D / 2;
       const body = half * at.D - seam;
-      let places: { u: number; v: number; rim: number }[] = [];
-      // No cell can be larger than an equal share of the capsule's area.
-      for (cw = Math.sqrt((Math.PI * R * R + 4 * body * R) / (total * 0.6)); cw > 3; cw -= 0.05) {
+      const fill = (each: (u: number, v: number, rim: number) => void) => {
         const ch = cw * 0.6;
-        places = [];
         const nu = Math.ceil((body + R) / cw);
         const nv = Math.ceil(R / ch);
         for (let i = -nu; i < nu; i++) {
@@ -181,11 +197,19 @@ export function LibraryField({
             const u = (i + 0.5) * cw;
             const v = j * ch;
             const rim = R - Math.hypot(Math.max(0, Math.abs(u) - body), v) - ch * 0.5;
-            if (rim > 0) places.push({ u, v, rim });
+            if (rim > 0) each(u, v, rim);
           }
         }
-        if (places.length >= total) break;
+      };
+      // The search only counts; the places are made once, at the size it finds.
+      // No cell can be larger than an equal share of the capsule's area.
+      for (cw = Math.sqrt((Math.PI * R * R + 4 * body * R) / (total * 0.6)); cw > 3; cw -= 0.05) {
+        let n = 0;
+        fill(() => n++);
+        if (n >= total) break;
       }
+      let places: { u: number; v: number; rim: number }[] = [];
+      fill((u, v, rim) => places.push({ u, v, rim }));
       places = places.sort((a, b) => b.rim - a.rim).slice(0, total).sort((a, b) => a.u - b.u || a.v - b.v);
       const aside = total - candidates;
       caps = places.map((p, i) => {
